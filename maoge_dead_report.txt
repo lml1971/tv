@@ -1,0 +1,86 @@
+======================================================================
+ maoge.txt 死链清理报告
+ 检测时间: 2026-12-11   原始: 98 条 → 保留: 80 条 → 剔除: 18 条
+======================================================================
+
+【已剔除死链清单】（共 18 条）
+----------------------------------------------------------------------
+  × 🇨🇳茂哥🇨🇳省心
+      https://iptv.catvod.com/catvod.json
+      原因: catvod 站点已失效，跳转到 backup.m3u8 占位视频流，非配置
+
+  × 🇨🇳茂哥🇨🇳真心
+      https://iptv.catvod.com/FongMi.json
+      原因: catvod 站点已失效，跳转到 backup.m3u8 占位视频流，非配置
+
+  × 🇨🇳茂哥🇨🇳PG
+      https://iptv.catvod.com/jsm.json
+      原因: catvod 站点已失效，跳转到 backup.m3u8 占位视频流，非配置
+
+  × 🇨🇳茂哥🇨🇳公子短剧
+      https://乐哥.xyz/dj.json
+      原因: 域名 xn--fjq53n.xyz 无法解析（DNS 失效）
+
+  × 🇨🇳茂哥🇨🇳集多短剧
+      https://jd.3116598.xyz/home/
+      原因: 返回 HTML 网站页面（疑似被跳转/镜像站），非配置
+
+  × 🇨🇳茂哥🇨🇳日后1
+      http://rihou.cc:88/demo.php
+      原因: 服务器 502，连接失败（服务已下线）
+
+  × 🇨🇳茂哥🇨🇳饭太硬
+      http://www.饭太硬.cc/tv
+      原因: 返回 JPEG 图片，非配置内容
+
+  × 🇨🇳茂哥🇨🇳如意
+      https://gitee.com/wynp/ys/raw/master/yc.json
+      原因: Gitee 仓库已被官方封禁（The Repository has been blocked）
+
+  × 🇨🇳茂哥🇨🇳日后2
+      http://rihou.cc:555/nzk/nzk0722.json
+      原因: 服务器 502，连接失败（服务已下线）
+
+  × 🇨🇳茂哥🇨🇳道长
+      https://gitlab.com/duomv/dzhipy/-/raw/main/index.json
+      原因: 仓库尚存但 index.json 已不存在（文件被删除/迁移）
+
+  × 🇨🇳茂哥🇨🇳欧歌2
+      https://xn--dkw0c.v.nxog.top/m/
+      原因: 稳定返回 403 Forbidden（疑似地区/IP 限制或已失效）
+
+  × 🇨🇳茂哥🇨🇳欧歌
+      http://a.nxog.top/m/
+      原因: 稳定返回 403 Forbidden（疑似地区/IP 限制或已失效）
+
+  × 🇨🇳茂哥🇨🇳龙伊
+      https://龙伊.top
+      原因: 返回 HTML 网站页面（疑似被跳转/镜像站），非配置
+
+  × 🇨🇳茂哥🇨🇳黄金
+      https://gitlab.com/lzc1021lzc/hjfggzs.hjys/-/raw/main/hjys.free.json
+      原因: 该文件实际是一张 PNG 图片（188KB），非配置
+
+  × 🇨🇳茂哥🇨🇳饭太硬2
+      http://fty.xxooo.cf/tv
+      原因: 服务器 502，连接失败（服务已下线）
+
+  × 🇨🇳茂哥🇨🇳备份·X4少儿频道
+      https://0.12yue.de5.net/tvbox/X4少儿频道.json
+      原因: 文件不存在，返回站点默认 HTML 页面
+
+  × 🇨🇳茂哥🇨🇳备份·更新专用接口
+      https://0.12yue.de5.net/tvbox/更新专用接口.json
+      原因: 文件不存在，返回站点默认 HTML 页面
+
+  × 🇨🇳茂哥🇨🇳备份·菠菜pro
+      https://0.12yue.de5.net/5/x4pro.json
+      原因: 文件不存在，返回站点默认 HTML 页面
+
+----------------------------------------------------------------------
+说明:
+  • 判定标准：抓取响应后校验是否为有效 TVBox 配置（明文 JSON / hex / base64 加密配置）。
+  • 对返回 M3U8、图片、HTML 落地页、错误页、4xx/5xx、DNS 失效等均判为死链。
+  • 欧歌/欧歌2 返回 403，可能是地区/IP 限制；若你的网络可访问可手动恢复。
+  • catvod（省心/真心/PG）整站跳转到占位视频流，已失效。
+  • 清理后的配置文件: maoge_clean.txt（保持原顺序，仅移除死链）。

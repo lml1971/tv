@@ -6,6 +6,16 @@
       "reason": "明文JSON"
     },
     {
+      "name": "🇨🇳茂哥🇨🇳酷佬",
+      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/Jsnzkpg/Jsnzkpg/Jsnzkpg/Jsnzkpg",
+      "reason": "hex加密配置"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳肥猫",
+      "url": "http://肥猫.net/",
+      "reason": "hex加密配置"
+    },
+    {
       "name": "🇨🇳茂哥🇨🇳老刘",
       "url": "https://gh-proxy.org/https://raw.githubusercontent.com/liu673cn/box/main/m.json",
       "reason": "关键字(\"sites\",\"lives\",\"spider\")"
@@ -41,6 +51,11 @@
       "reason": "明文JSON"
     },
     {
+      "name": "🇨🇳茂哥🇨🇳南风",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/yoursmile66/TVBox/main/XC.json",
+      "reason": "hex加密配置"
+    },
+    {
       "name": "🇨🇳茂哥🇨🇳初秋语",
       "url": "https://gh-proxy.com/https://raw.githubusercontent.com/gaotianliuyun/gao/master/js.json",
       "reason": "明文JSON"
@@ -58,7 +73,7 @@
     {
       "name": "🇨🇳茂哥🇨🇳小马",
       "url": "https://szyyds.cn/tv/x.json",
-      "reason": "关键字(\"sites\",\"lives\",\"spider\")"
+      "reason": "明文JSON"
     },
     {
       "name": "🇨🇳茂哥🇨🇳俊佬",
@@ -139,6 +154,11 @@
       "name": "🇨🇳茂哥🇨🇳小凯",
       "url": "https://jihulab.com/jyqhkd/kd/-/raw/main/kai.json",
       "reason": "明文JSON"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳传说2",
+      "url": "http://tjf1100.serv00.net/",
+      "reason": "关键字(\"sites\",\"lives\",\"spider\")"
     },
     {
       "name": "🇨🇳茂哥🇨🇳南风",
@@ -383,18 +403,6 @@
   ],
   "dead": [
     {
-      "name": "🇨🇳茂哥🇨🇳酷佬",
-      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/Jsnzkpg/Jsnzkpg/Jsnzkpg/Jsnzkpg",
-      "reason": "未识别配置",
-      "preview": "24236468786a66726223242f607b983680ac44a73b6c6d8c7d5624804cb23b2c7d936e615c4dc2b759c962dd9f236b8120249cbd27c138612acba55e4fabd2959428c7ca0460be90a4b2f4c33b11f3de98af79601257b82b0836b3095d9501dc0260e164"
-    },
-    {
-      "name": "🇨🇳茂哥🇨🇳肥猫",
-      "url": "http://肥猫.net/",
-      "reason": "HTML页面",
-      "preview": "<!doctype html>\n<html lang=\"zh-CN\" data-theme=\"light\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>肥猫接口</title>\n  <meta name=\"descri"
-    },
-    {
       "name": "🇨🇳茂哥🇨🇳省心",
       "url": "https://iptv.catvod.com/catvod.json",
       "reason": "M3U8占位",
@@ -411,12 +419,6 @@
       "url": "https://iptv.catvod.com/jsm.json",
       "reason": "M3U8占位",
       "preview": "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:8\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:8.333333,\nsegment_000.ts\n#EXTINF:8.333333,\nsegment_001.ts\n#EXTINF:8.333333,\nsegment_002.ts\n#EXTINF:8.333333,\nsegment_00"
-    },
-    {
-      "name": "🇨🇳茂哥🇨🇳南风",
-      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/yoursmile66/TVBox/main/XC.json",
-      "reason": "未识别配置",
-      "preview": "242332333623242dea9452accdbca9d9ce007d1e56711a025b2be618cc67d3cbf614c9b94425e8bbdc72d263f867fe789d48e9e2a8c1b1be8b054c05b3b8ad2945ed0ac4ec0149adead2bf232c068e444896c6f5e0576381ce86b4e7d5acc3993378b111"
     },
     {
       "name": "🇨🇳茂哥🇨🇳公子短剧",
@@ -439,7 +441,7 @@
     {
       "name": "🇨🇳茂哥🇨🇳饭太硬",
       "url": "http://www.饭太硬.cc/tv",
-      "reason": "返回图片",
+      "reason": "未识别配置",
       "preview": "����\u0000\u0010JFIF\u0000\u0001\u0001\u0000\u0000\u0001\u0000\u0001\u0000\u0000��\u0000�\u0000\u0006\u0006\u0006\u0006\u0006\u0006\u0006\u0007\u0007\u0006\t\n\t\n\t\r\f\u000b\u000b\f\r\u0014\u000e\u000f\u000e\u000f\u000e\u0014\u001f\u0013\u0016\u0013\u0013\u0016\u0013\u001f\u001b!\u001b\u0019\u001b!\u001b1&\"\"&18/-/8D==DVQVpp�\u0001\u0006\u0006\u0006\u0006\u0006\u0006\u0006\u0007\u0007\u0006\t\n\t\n\t\r\f\u000b\u000b\f\r\u0014\u000e\u000f\u000e\u000f\u000e\u0014\u001f\u0013\u0016\u0013\u0013\u0016\u0013\u001f\u001b!\u001b\u0019\u001b!\u001b1&\"\"&18/-/8D==DVQVpp���\u0000\u0011\b\u0000d\u0000d\u0003\u0001\u0011\u0000\u0002\u0011\u0001\u0003\u0011\u0001��\u0000\u001d\u0000\u0000\u0001\u0004\u0003\u0001\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0005\u0006\u0007\b\u0001"
     },
     {
@@ -483,12 +485,6 @@
       "url": "https://gitlab.com/lzc1021lzc/hjfggzs.hjys/-/raw/main/hjys.free.json",
       "reason": "错误页:rate limit exceeded",
       "preview": "Rate limit exceeded; see https://docs.gitlab.com/user/gitlab_com/rate_limits/ for more details\n"
-    },
-    {
-      "name": "🇨🇳茂哥🇨🇳传说2",
-      "url": "http://tjf1100.serv00.net/",
-      "reason": "返回图片",
-      "preview": "﻿//资源来自网络，南风的jar加上其他大神资源，介意请联系删除。\r\n{\r\n\"sites\":[\r\n\r\n\r\n\r\n\r\n{\"key\":\"t42直播转点播\",\"name\":\"♥️Q群621399056\",\"type\":4,\"api\":\"http://120.53.102.254/dsp999\",\"searchable\":1,\"quickSearch\":1,\"filterable\":0},\r\n{\"key\":"
     },
     {
       "name": "🇨🇳茂哥🇨🇳饭太硬2",
