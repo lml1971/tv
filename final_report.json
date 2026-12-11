@@ -1,0 +1,888 @@
+{
+  "alive": [
+    {
+      "name": "🇨🇳茂哥🇨🇳挺好",
+      "url": "https://ztha.top/TVBox/thdjk.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 15829,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳老刘",
+      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/liu673cn/box/main/m.json",
+      "alive": true,
+      "reason": "关键字匹配(\"sites\",\"lives\",\"spider\")",
+      "status": 200,
+      "len": 57874,
+      "ct": "text/plain; charset=utf-8"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳茄子",
+      "url": "https://700sjro44343.vicp.fun/eggp/qzku/tv.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 27529,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳医工",
+      "url": "https://tv.203511.xyz/0821.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 13167,
+      "ct": "application/json; charset=utf-8"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳聚玩盒4k",
+      "url": "http://xhztv.top/4k.json",
+      "alive": true,
+      "reason": "关键字匹配(\"sites\",\"lives\",\"spider\")",
+      "status": 200,
+      "len": 30612,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳纽特帅",
+      "url": "https://gh-proxy.com/raw.githubusercontent.com/Newtxin/tvbox/main/2.json",
+      "alive": true,
+      "reason": "关键字匹配(\"sites\",\"lives\",\"spider\")",
+      "status": 200,
+      "len": 51172,
+      "ct": "text/plain; charset=utf-8"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳香雅情",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/XYQTVBox.json",
+      "alive": true,
+      "reason": "关键字匹配(\"sites\",\"lives\",\"spider\")",
+      "status": 200,
+      "len": 24889,
+      "ct": "text/plain; charset=utf-8"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳王二小",
+      "url": "https://9280.kstore.vip/aiwex.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 33620,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳初秋语",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/gaotianliuyun/gao/master/js.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 51621,
+      "ct": "text/plain; charset=utf-8"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳小马",
+      "url": "https://szyyds.cn/tv/x.json",
+      "alive": true,
+      "reason": "关键字匹配(\"sites\",\"lives\",\"spider\")",
+      "status": 200,
+      "len": 30571,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳俊佬",
+      "url": "http://home.jundie.top:81/top98.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 16543,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳分享者线",
+      "url": "http://hucongrong.web3v.work/风水/fxz/fxz.json",
+      "alive": true,
+      "reason": "关键字匹配(\"sites\",\"lives\",\"spider\")",
+      "status": 200,
+      "len": 95836,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳夏夜4K",
+      "url": "https://11405.kstore.space/xiaye/qk4k.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 21864,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳盒子迷",
+      "url": "https://xn--i8sz35d1yr.top/%E7%A6%81%E6%AD%A2%E8%B4%A9%E5%8D%96",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 13291,
+      "ct": "application/octet-stream"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳真心2",
+      "url": "https://www.252035.xyz/z/FongMi.json",
+      "alive": true,
+      "reason": "关键字匹配(\"sites\",\"lives\",\"spider\")",
+      "status": 200,
+      "len": 18346,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳PG2",
+      "url": "https://www.252035.xyz/p/jsm.json",
+      "alive": true,
+      "reason": "关键字匹配(\"sites\",\"lives\",\"spider\")",
+      "status": 200,
+      "len": 34366,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳XYQ",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/debaters6/XYQ/master/0821.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 30282,
+      "ct": "text/plain; charset=utf-8"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳宝盒",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/guot55/yg/main/pg/bh.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 31134,
+      "ct": "text/plain; charset=utf-8"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳东篱",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/chitue/dongliTV/main/api.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 54884,
+      "ct": "text/plain; charset=utf-8"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳心魔",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/yw88075/tvbox/main/yw.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 46130,
+      "ct": "text/plain; charset=utf-8"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳雷蒙",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/n3rddd/N3RD/master/JN/lemj.json",
+      "alive": true,
+      "reason": "关键字匹配(\"sites\",\"lives\",\"spider\")",
+      "status": 200,
+      "len": 511279,
+      "ct": "text/plain; charset=utf-8"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳拾光趣乐屋1",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/xmbjm/svip/refs/heads/main/svip.json",
+      "alive": true,
+      "reason": "关键字匹配(\"sites\",\"lives\",\"spider\")",
+      "status": 200,
+      "len": 108349,
+      "ct": "text/plain; charset=utf-8"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳Clun",
+      "url": "https://clun.top/box.json",
+      "alive": true,
+      "reason": "关键字匹配(\"sites\",\"lives\",\"spider\")",
+      "status": 200,
+      "len": 31314,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳宝盒资源",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/guot55/yg/main/max.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 31205,
+      "ct": "text/plain; charset=utf-8"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳小凯",
+      "url": "https://jihulab.com/jyqhkd/kd/-/raw/main/kai.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 20844,
+      "ct": "text/plain; charset=utf-8"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳南风",
+      "url": "https://gitlab.com/noimank/tvbox/-/raw/main/tvbox1.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 34512,
+      "ct": "text/plain; charset=utf-8"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·裤佬线路",
+      "url": "https://0.12yue.de5.net/tvbox/裤佬线路.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 5760,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·幸福年年",
+      "url": "https://0.12yue.de5.net/tvbox/幸福年年.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 47295,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·宝盒",
+      "url": "https://0.12yue.de5.net/tvbox/宝盒.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 33056,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·饭太硬",
+      "url": "https://0.12yue.de5.net/tvbox/饭太硬.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 16993,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·饭太硬2线",
+      "url": "https://0.12yue.de5.net/tvbox/饭太硬2线.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 16976,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·饭太硬3线",
+      "url": "https://0.12yue.de5.net/tvbox/饭太硬3线.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 16993,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·饭太硬5线",
+      "url": "https://0.12yue.de5.net/tvbox/饭太硬5线.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 16942,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·饭太硬6线",
+      "url": "https://0.12yue.de5.net/tvbox/饭太硬6线.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 16942,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·嗷呜",
+      "url": "https://0.12yue.de5.net/tvbox/嗷呜.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 22787,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·嗷呜2线",
+      "url": "https://0.12yue.de5.net/tvbox/嗷呜2线.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 22449,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·嗷呜3线",
+      "url": "https://0.12yue.de5.net/tvbox/嗷呜3线.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 22355,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·王二小",
+      "url": "https://0.12yue.de5.net/tvbox/王二小.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 25878,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·王二小2线",
+      "url": "https://0.12yue.de5.net/tvbox/王二小2线.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 25890,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·王二小3线",
+      "url": "https://0.12yue.de5.net/tvbox/王二小3线.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 25782,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·摸鱼",
+      "url": "https://0.12yue.de5.net/tvbox/摸鱼.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 30324,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·摸鱼3线",
+      "url": "https://0.12yue.de5.net/tvbox/摸鱼3线.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 30324,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·摸鱼5线",
+      "url": "https://0.12yue.de5.net/tvbox/摸鱼5线.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 30324,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·摸鱼6线",
+      "url": "https://0.12yue.de5.net/tvbox/摸鱼6线.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 30324,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·南风",
+      "url": "https://0.12yue.de5.net/tvbox/南风.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 50747,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·南风2线",
+      "url": "https://0.12yue.de5.net/tvbox/南风2线.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 50054,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·老张",
+      "url": "https://0.12yue.de5.net/tvbox/老张.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 9341,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·挺好",
+      "url": "https://0.12yue.de5.net/tvbox/挺好.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 16293,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·小马",
+      "url": "https://0.12yue.de5.net/tvbox/小马.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 33438,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·周J",
+      "url": "https://0.12yue.de5.net/tvbox/周J.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 10870,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·小米",
+      "url": "https://0.12yue.de5.net/tvbox/小米.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 25392,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·菜妮丝",
+      "url": "https://0.12yue.de5.net/tvbox/菜妮丝.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 11580,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·心魔",
+      "url": "https://0.12yue.de5.net/tvbox/心魔.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 59806,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·俊宇",
+      "url": "https://0.12yue.de5.net/tvbox/俊宇.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 17244,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·clun",
+      "url": "https://0.12yue.de5.net/tvbox/clun.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 31414,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·夏夏影视",
+      "url": "https://0.12yue.de5.net/tvbox/夏夏影视.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 16268,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·凯弟3线",
+      "url": "https://0.12yue.de5.net/tvbox/凯弟3线.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 23948,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·东篱",
+      "url": "https://0.12yue.de5.net/tvbox/东篱.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 39137,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·聚玩",
+      "url": "https://0.12yue.de5.net/tvbox/聚玩.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 23178,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·哈吉米",
+      "url": "https://0.12yue.de5.net/tvbox/哈吉米.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 43380,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·真六",
+      "url": "https://0.12yue.de5.net/tvbox/真六.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 20991,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·动漫",
+      "url": "https://0.12yue.de5.net/tvbox/动漫.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 9135,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·天神",
+      "url": "https://0.12yue.de5.net/tvbox/天神.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 39857,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·星微Vip",
+      "url": "https://0.12yue.de5.net/tvbox/星微Vip.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 33031,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·健康家用",
+      "url": "https://0.12yue.de5.net/tvbox/健康家用.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 23172,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·FongMI线路",
+      "url": "https://0.12yue.de5.net/tvbox/FongMI线路.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 10042,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·高天流云js",
+      "url": "https://0.12yue.de5.net/tvbox/高天流云js.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 108474,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·高天流云_XYQ",
+      "url": "https://0.12yue.de5.net/tvbox/高天流云_XYQ.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 21115,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·凯弟1线",
+      "url": "https://0.12yue.de5.net/tvbox/凯弟1线.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 23202,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·潇洒",
+      "url": "https://0.12yue.de5.net/tvbox/潇洒.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 39340,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·肥猫",
+      "url": "https://0.12yue.de5.net/tvbox/肥猫.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 17190,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·小虎斑",
+      "url": "https://0.12yue.de5.net/tvbox/小虎斑.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 40319,
+      "ct": "application/json"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·香雅情",
+      "url": "https://0.12yue.de5.net/tvbox/香雅情.json",
+      "alive": true,
+      "reason": "明文JSON",
+      "status": 200,
+      "len": 23350,
+      "ct": "application/json"
+    }
+  ],
+  "dead": [
+    {
+      "name": "🇨🇳茂哥🇨🇳酷佬",
+      "url": "https://gh-proxy.org/https://raw.githubusercontent.com/Jsnzkpg/Jsnzkpg/Jsnzkpg/Jsnzkpg",
+      "alive": false,
+      "reason": "未识别出配置内容",
+      "status": 200,
+      "len": 11600,
+      "ct": "text/plain; charset=utf-8"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳肥猫",
+      "url": "http://肥猫.net/",
+      "alive": false,
+      "reason": "HTML页面(非JSON配置)",
+      "status": 200,
+      "len": 36154,
+      "ct": "text/html; charset=utf-8"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳省心",
+      "url": "https://iptv.catvod.com/catvod.json",
+      "alive": false,
+      "reason": "跳转M3U8占位(非配置)",
+      "status": 200,
+      "len": 1276,
+      "ct": "application/vnd.apple.mpegurl"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳真心",
+      "url": "https://iptv.catvod.com/FongMi.json",
+      "alive": false,
+      "reason": "跳转M3U8占位(非配置)",
+      "status": 200,
+      "len": 1276,
+      "ct": "application/vnd.apple.mpegurl"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳PG",
+      "url": "https://iptv.catvod.com/jsm.json",
+      "alive": false,
+      "reason": "跳转M3U8占位(非配置)",
+      "status": 200,
+      "len": 1276,
+      "ct": "application/vnd.apple.mpegurl"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳南风",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/yoursmile66/TVBox/main/XC.json",
+      "alive": false,
+      "reason": "未识别出配置内容",
+      "status": 200,
+      "len": 71625,
+      "ct": "text/plain; charset=utf-8"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳胜寒",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/hanhan8127/TVBox/main/hanXC.json",
+      "alive": false,
+      "reason": "错误页(域名)",
+      "status": 200,
+      "len": 23457,
+      "ct": "text/plain; charset=utf-8"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳菜妮丝",
+      "url": "https://tv.xn--yhqu5zs87a.top",
+      "alive": false,
+      "reason": "HTML页面(非JSON配置)",
+      "status": 200,
+      "len": 13370,
+      "ct": "text/html; charset=utf-8"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳公子短剧",
+      "url": "https://乐哥.xyz/dj.json",
+      "alive": false,
+      "reason": "无法访问:SSLError",
+      "status": null,
+      "len": 0,
+      "ct": ""
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳集多短剧",
+      "url": "https://jd.3116598.xyz/home/",
+      "alive": false,
+      "reason": "HTML页面(非JSON配置)",
+      "status": 200,
+      "len": 38640,
+      "ct": "text/html"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳日后1",
+      "url": "http://rihou.cc:88/demo.php",
+      "alive": false,
+      "reason": "HTTP 502",
+      "status": 502,
+      "len": 60,
+      "ct": ""
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳饭太硬",
+      "url": "http://www.饭太硬.cc/tv",
+      "alive": false,
+      "reason": "HTML页面(非JSON配置)",
+      "status": 200,
+      "len": 12486,
+      "ct": "text/html"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳如意",
+      "url": "https://gitee.com/wynp/ys/raw/master/yc.json",
+      "alive": false,
+      "reason": "HTTP 423",
+      "status": 423,
+      "len": 95,
+      "ct": "text/plain; charset=UTF-8"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳日后2",
+      "url": "http://rihou.cc:555/nzk/nzk0722.json",
+      "alive": false,
+      "reason": "HTTP 502",
+      "status": 502,
+      "len": 60,
+      "ct": ""
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳道长",
+      "url": "https://gitlab.com/duomv/dzhipy/-/raw/main/index.json",
+      "alive": false,
+      "reason": "HTTP 429",
+      "status": 429,
+      "len": 95,
+      "ct": "text/plain"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳拾光趣乐屋2",
+      "url": "https://jiekou.netlify.app/svip.json",
+      "alive": false,
+      "reason": "无法访问:SSLError",
+      "status": null,
+      "len": 0,
+      "ct": ""
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳欧歌2",
+      "url": "https://xn--dkw0c.v.nxog.top/m/",
+      "alive": false,
+      "reason": "HTTP 403",
+      "status": 403,
+      "len": 146,
+      "ct": "text/html"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳欧歌",
+      "url": "http://a.nxog.top/m/",
+      "alive": false,
+      "reason": "HTTP 403",
+      "status": 403,
+      "len": 146,
+      "ct": "text/html"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳龙伊",
+      "url": "https://龙伊.top",
+      "alive": false,
+      "reason": "HTML页面(非JSON配置)",
+      "status": 200,
+      "len": 30939,
+      "ct": "text/html"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳黄金",
+      "url": "https://gitlab.com/lzc1021lzc/hjfggzs.hjys/-/raw/main/hjys.free.json",
+      "alive": false,
+      "reason": "HTTP 429",
+      "status": 429,
+      "len": 95,
+      "ct": "text/plain"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳传说2",
+      "url": "http://tjf1100.serv00.net/",
+      "alive": false,
+      "reason": "HTML页面(非JSON配置)",
+      "status": 200,
+      "len": 9891,
+      "ct": "text/html"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳饭太硬2",
+      "url": "http://fty.xxooo.cf/tv",
+      "alive": false,
+      "reason": "HTTP 502",
+      "status": 502,
+      "len": 60,
+      "ct": ""
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·X4少儿频道",
+      "url": "https://0.12yue.de5.net/tvbox/X4少儿频道.json",
+      "alive": false,
+      "reason": "错误页(域名)",
+      "status": 200,
+      "len": 84605,
+      "ct": "text/html; charset=utf-8"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·更新专用接口",
+      "url": "https://0.12yue.de5.net/tvbox/更新专用接口.json",
+      "alive": false,
+      "reason": "错误页(域名)",
+      "status": 200,
+      "len": 84605,
+      "ct": "text/html; charset=utf-8"
+    },
+    {
+      "name": "🇨🇳茂哥🇨🇳备份·菠菜pro",
+      "url": "https://0.12yue.de5.net/5/x4pro.json",
+      "alive": false,
+      "reason": "错误页(域名)",
+      "status": 200,
+      "len": 84605,
+      "ct": "text/html; charset=utf-8"
+    }
+  ]
+}

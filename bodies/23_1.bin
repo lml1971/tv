@@ -1,0 +1,711 @@
+<!doctype html><!-- This web page is copied by "https://bazhan.wang" -->
+<html lang="en">
+    <head>
+        <meta name="360-analysis-id" content="1k1c1k1e39331c2v">
+        <meta charset="utf-8"><!--!‫‭‬‫‬‪‫‭‬‫‬‬‭‫‭‭‪‭‫‬‪‬‏‫-->
+        <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+        <meta name="viewport" id="viewport" content="width=device-width, initial-scale=1,user-scalable=no">
+        <link rel="shortcut icon" type="image/x-icon" href="z/favicon.ico">
+        <title>集多 | 导航</title>
+        <meta name="description" content="集多的自留地">
+        <meta name="keywords" content="集多">
+        <link rel="stylesheet" type="text/css" href="z/css/h.9c69ed6c.css">
+        <link rel="stylesheet" type="text/css" href="z/css/nekotora.99cf6f8c.css">
+        <script async src="https://www.googletagmanager.com/gtag/js?id=UA-137340638-1"></script><!--!‫‭‬‫‬‪‫‭‬‫‬‬‭‫‭‭‪‭‫‬‪‬‏‫-->
+        <script>function a() { dataLayer.push(arguments) } window.dataLayer = window.dataLayer || [], a("js", new Date), a("config", "UA-137340638-1");</script>
+        <style>
+    .toast-bottom-center {
+        position: absolute;
+        left: 30px;
+        right: 10px;
+        top: 20px;
+    }
+    .time-content {
+        width: 100%;
+        height: 140px;
+        padding: 10px;
+        box-sizing: border-box;
+        margin: 10% auto;
+        border-radius: 4px;
+        text-align: center;
+        font-size: 20px;
+        font-weight: bold;
+        letter-spacing: .1em;
+    }
+    .time-content .week {
+        margin-left: 15px;
+    }
+    .lunar {
+        font-size: 16px;
+    }
+    .hour-minut-second {
+        font-size: 40px;
+        font-family: Times New Roman;
+    }
+    
+</style>
+    </head>
+    <body>
+        <div class="background">
+            <canvas id="startrack"></canvas>
+            <div class="cover"></div>
+        </div>
+        <div class="main">
+            <div class="ch intro">
+                <div class="container">
+                    <div class="time-content">
+                        <p><span class="year-month-day"></span> <span class="week"></span></p>
+                        <p class="hour-minut-second"></p>
+                        <p class="lunar"></p>
+                    </div>
+                    <div class="hello">
+                        <h1 id="hitokoto">:D 获取中...</h1>
+                        <script src="https://v1.hitokoto.cn/?encode=js&amp;select=%23hitokoto" defer></script>
+                        <div class="circle">
+                            <span></span> <span></span> <span></span>
+                        </div> 集多
+                    </div>
+                </div>
+            </div>
+            <div class="ch about">
+                <div class="container">
+                    <h2 class="chtitle">Embrace a brand new beginning <span> </span></h2>
+                    <div class="clear">
+                        <div class="introduct">
+                            <img class="avatar" src="https://ricolj.github.io/tp/jd.jpg">
+                            <p>生命是一种缘，你刻意追求的东西也许终生得不到，而你不曾期遇的灿烂，反而会在你的淡泊从容中不期而至！</p>
+                            <p>你好，这里是集多小站 ，当你手中抓住一件东西不放时，你只能拥有这件东西，如果你肯放手，你就有机会选择别的。人的心若死执自己的观念，不肯放下，那么他的智慧也只能达到某种程度而已。</p>
+                            <p>茫茫人海，期待着与你不期而遇。</p>
+                            <div class="chatbox">
+                              <div class="line loading">
+                              <span></span> <span></span> <span></span>
+                              </div>
+                            </div>
+                        </div>
+                        <ul class="skill clear">
+                            <li><p>梦想实现</p>
+                              <div class="progress">
+                              <div style="width:50%;"></div> <span>相距很远 努力实现</span>
+                              </div></li>
+                            <li><p>生活态度</p>
+                              <div class="progress">
+                              <div style="width:80%;"></div> <span>颇为满意 小有不足</span>
+                              </div></li>
+                            <li><p>未来期望</p>
+                              <div class="progress">
+                              <div style="width:88%;"></div> <span>实现理想 彼此幸福~</span>
+                              </div></li>
+                            <li><p>迷茫指数</p>
+                              <div class="progress">
+                              <div style="width:35%;"></div> <span>时而清醒 时而迷茫</span>
+                              </div></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="find ch">
+                <div class="container links">
+                    <h2 class="chtitle">TVbox <span>接口（点击复制）</span></h2>
+                    <div class="clear col-3">
+                        <div class="item">
+                            <div class="bg" style="background-color:#5499C7"></div>
+                            <div class="inner copy-btn" id="xiaoya" data-clipboard-text="http://rihou.cc:88/demo.php">
+                              <span>VOX</span>
+                            </div>
+                        </div>
+                        <div class="item">
+                            <div class="bg" style="background-color:#2ECC71"></div>
+                            <div class="inner copy-btn" id="xiaoya" data-clipboard-text="http://hb.小虎斑.site:25252/仅供测试">
+                              <span>虎斑</span>
+                            </div>
+                        </div>
+                        <div class="item">
+                            <div class="bg" style="background-color:#f30b0b"></div>
+                            <div class="inner copy-btn" id="shenqi" data-clipboard-text="https://cnb.cool/fish2018/xs/-/git/raw/main/api.json">
+                              <span>潇洒线路</span>
+                            </div>
+                        </div>
+                        <div class="item">
+                            <div class="bg" style="background-color:#d50cf0"></div>
+                            <div class="inner copy-btn" id="yunxing" data-clipboard-text="https://www.252035.xyz/z/FongMi.json">
+                              <span>真心</span>
+                            </div>
+                        </div>
+                        <div class="item">
+                            <div class="bg" style="background-color:#d50cf0"></div>
+                            <div class="inner copy-btn" id="yunxing" data-clipboard-text="https://gh-proxy.com/https://raw.githubusercontent.com/yoursmile66/TVBox/main/XC.json">
+                              <span>南风</span>
+                            </div>
+                        </div>
+                        <div class="item">
+                            <div class="bg" style="background-color:#28a9e0"></div>
+                            <div class="inner copy-btn" id="yunxing" data-clipboard-text="http://www.饭太硬.art/tv">
+                              <span>饭太硬</span>
+                            </div>
+                        </div>
+                        <div class="item">
+                            <div class="bg" style="background-color:#F7DC6F"></div>
+                            <div class="inner copy-btn" id="yunxing" data-clipboard-text="https://www.252035.xyz/p/jsm.json">
+                              <span>PG</span>
+                            </div>
+                        </div>
+                        <div class="item">
+                            <div class="bg" style="background-color:#c4e00f"></div>
+                            <div class="inner copy-btn" id="junyu" data-clipboard-text="http://tvbox.王二小放牛娃.top">
+                              <span>放牛</span>
+                            </div>
+                        </div>
+                        <div class="item">
+                            <div class="bg" style="background-color:#1f3cfb"></div>
+                            <div class="inner copy-btn" id="qiaoer" data-clipboard-text="http://cdn.qiaoji8.com/tvbox.json">
+                              <span>巧技</span>
+                            </div>
+                        </div>
+                        <div class="item">
+                            <div class="bg" style="background-color:#0ff9ca"></div>
+                            <div class="inner copy-btn" id="cainisi" data-clipboard-text="http://lgz.sld.tw/donglitv/api.json">
+                              <span>东篱</span>
+                            </div>
+                        </div>
+                        <div class="item">
+                            <div class="bg" style="background-color:#2ECC71"></div>
+                            <div class="inner copy-btn" id="xiaoya" data-clipboard-text="http://www.mpanso.com/小米/DEMO.json">
+                              <span>小米</span>
+                            </div>
+                        </div>
+                        <div class="item">
+                            <div class="bg" style="background-color:#E74C3C"></div>
+                            <div class="inner copy-btn" id="xiaoya" data-clipboard-text="http://hello.肥猫.com/">
+                              <span>肥猫</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="gate ch">
+                <div class="container links">
+                    <h2 class="chtitle">集多推荐 <span>一些热门网站，好用的工具。</span></h2>
+                              <div class="clear col-3">
+                              <a href="https://h5.gantanhao.com/wMeg" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/电话卡.jpeg">
+                              </div>
+                              <div class="inner">
+                              <h5>热铁盒检查</h5>
+                              <p>浏览器详情</p>
+                              </div>
+                              </div> </a> <a href="http://新浪.网.hz.cz/api/" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/cs.png">
+                              </div>
+                              <div class="inner">
+                              <h5>传说工具</h5>
+                              <p>传说解密工具</p>
+                              </div>
+                              </div> </a> <a href="https://link3.cc/lzoq/" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/lgz.png">
+                              </div>
+                              <div class="inner">
+                              <h5>刘公子主页</h5>
+                              <p>爱心整理TV直播源</p>
+                              </div>
+                              </div> </a> <a href="https://tophub.today" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/jrrb.png">
+                              </div>
+                              <div class="inner">
+                              <h5>今日热榜</h5>
+                              <p>热点话题 焦点资讯</p>
+                              </div>
+                              </div> </a> <a href="https://bazhan.net/" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/bz.png">
+                              </div>
+                              <div class="inner">
+                              <h5>扒站</h5>
+                              <p>逮住网站就扒</p>
+                              </div>
+                              </div> </a> <a href="https://pan.quark.cn/s/360cfd728e0e" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/ysc.png">
+                              </div>
+                              <div class="inner">
+                              <h5>软件杂货</h5>
+                              <p>安卓软件更新</p>
+                              </div>                              
+                              </div> </a> <a href="https://www.hezipie.com/" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/hezipai.png">
+                              </div>
+                              <div class="inner">
+                              <h5>盒子派</h5>
+                              <p>一些安卓类的应用</p>
+                              </div>
+                              </div> </a> <a href="https://bbs.binmt.cc" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/mt.png">
+                              </div>
+                              <div class="inner">
+                              <h5>MT论坛</h5>
+                              <p>逆向交流社区</p>
+                              </div>
+                              </div> </a> <a href="https://miaogongzi.lanzout.com/b01rgkhhe" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/kyyd.jpeg">
+                              </div>
+                              <div class="inner">
+                              <h5>开源阅读</h5>
+                              <p>测试版实时发布</p>
+                              </div>
+                              </div> </a> <a href="http://www.yckceo.com/" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/ts3.png">
+                              </div>
+                              <div class="inner">
+                              <h5>阅读源仓库</h5>
+                              <p>阅读书源订阅源</p>
+                              </div>
+                              </div> </a> <a href="https://github.com/shidahuilang/shuyuan" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/ts.jpeg">
+                              </div>
+                              <div class="inner">
+                              <h5>阅读＋源</h5>
+                              <p>GitHub</p>
+                              </div>
+                              </div> </a> <a href="https://liber3.eth.limo/" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/ys2.png">
+                              </div>
+                              <div class="inner">
+                              <h5>Liber3电子书</h5>
+                              <p>正版书下载</p>
+                              </div>
+                              </div> </a> <a href="https://haikuo.lanzouq.com/u/GoldRiver" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/hk.png">
+                              </div>
+                              <div class="inner">
+                              <h5>海阔视界</h5>
+                              <p>小棉袄发布地址</p>
+                              </div>
+                              </div> </a> <a href="http://159.75.152.41:88/" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/jm.jpeg">
+                              </div>
+                              <div class="inner">
+                              <h5>集多解密</h5>
+                              <p>接口解密下载</p>
+                              </div>
+                              </div> </a> <a href="https://flac.music.hi.cn/" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/xm.jpg">
+                              </div>
+                              <div class="inner">
+                              <h5>无损音乐网</h5>
+                              <p>能听能下</p>
+                              </div>
+                              </div> </a> <a href="https://www.gequbao.com/" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/yy.jpg">
+                              </div>
+                              <div class="inner">
+                              <h5>歌曲宝</h5>
+                              <p>能下能听</p>
+                              </div>
+                              </div> </a> <a href="https://searchemoji.app/zh-hans#Symbols" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/Emoji.jpeg">
+                              </div>
+                              <div class="inner">
+                              <h5>表情图标</h5>
+                              <p>小表情</p>
+                              </div> 
+                              </div> </a> <a href="https://wallhaven.cc/" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/f.png">
+                              </div>
+                              <div class="inner">
+                              <h5>高清壁纸下载</h5>
+                              <p>海量的高清壁纸</p>
+                              </div>
+                              </div> </a> <a href="https://www.superbed.cn" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/o.png">
+                              </div>
+                              <div class="inner">
+                              <h5>聚合图床</h5>
+                              <p>免费无限图片上传</p>
+                              </div>
+                              </div> </a> <a href="http://24mail.chacuo.net" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/email.jpeg">
+                              </div>
+                              <div class="inner">
+                              <h5>24小时邮箱</h5>
+                              <p>临时邮箱注册工具</p>
+                              </div>
+                              </div> </a> <a href="https://www.linshi-email.com/" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/duanx.png">
+                              </div>
+                              <div class="inner">
+                              <h5>临时邮箱</h5>
+                              <p>十分钟邮箱</p>
+                              </div>
+                              </div> </a> <a href="https://greasyfork.org/zh-CN/scripts" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/yh.jpeg">
+                              </div>
+                              <div class="inner">
+                              <h5>油猴脚本</h5>
+                              <p>浏览器增强</p>
+                              </div>
+                              </div> </a> <a href="https://yandex.ru/images/search" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/Yandex.png">
+                              </div>
+                              <div class="inner">
+                              <h5>Yandex搜图</h5>
+                              <p>你懂得以图搜图</p>
+                              </div>
+                              </div> </a> <a href="https://cili.uk" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/cl1.png">
+                              </div>
+                              <div class="inner">
+                              <h5>无极磁力</h5>
+                              <p>神秘代码磁力</p>
+                              </div>
+                              </div> </a> <a href="https://unblockit.pages.dev" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/cl2.png">
+                              </div>
+                              <div class="inner">
+                              <h5>磁力</h5>
+                              <p>国外磁力大全</p>
+                              </div>
+                              </div> </a> <a href="https://www.cuppaso.com/" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/s3.png">
+                              </div>
+                              <div class="inner">
+                              <h5>咔帕搜索</h5>
+                              <p>综合云盘资源</p>
+                              </div>
+                              </div> </a> <a href="https://www.aichunjing.com" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/windows..png">
+                              </div>
+                              <div class="inner">
+                              <h5>纯净系统</h5>
+                              <p> Windows下载</p>
+                              </div>
+                              </div> </a> <a href="https://apkpure.com/cn" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/sd.jpeg">
+                              </div>
+                              <div class="inner">
+                              <h5>APKpure</h5>
+                              <p>安卓软件下载</p>
+                              </div>
+                              </div> </a> <a href="https://www.ossnav.com/" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/kyrg.jpeg">
+                              </div>
+                              <div class="inner">
+                              <h5>开源精选</h5>
+                              <p>开源软件下载</p>
+                              </div>
+                              </div> </a> <a href="https://jiduo666.dpdns.org/JM/" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/jiema.jpeg">
+                              </div>
+                              <div class="inner">
+                              <h5>接口工具</h5>
+                              <p>接口加密解密</p>
+                              </div>
+                              </div> </a> <a href="https://tool.ip138.com/gzip/" target="_blank">
+                            <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/gzip.jpg">
+                              </div>
+                              <div class="inner">
+                              <h5>Gzip解码</h5>
+                              <p>Gzip编码/解码</p>
+                              </div>
+                              </div> </a> <a href="https://www.dejs.vip/2obfuscator" target="_blank">
+                            <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/JS.png">
+                              </div>
+                              <div class="inner">
+                              <h5>JS解码</h5>
+                              <p>JS反混淆</p>
+                              </div>
+                              </div> </a> <a href="https://www.mpimg.cn/" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/wp6.png">
+                              </div>
+                              <div class="inner">
+                              <h5>惜染外联</h5>
+                              <p>免费外联网盘</p>
+                              </div>
+                              </div> </a> <a href="https://pan.gt68.cn/" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/wp1.jpg">
+                              </div>
+                              <div class="inner">
+                              <h5>大白外联</h5>
+                              <p>方便的网盘外联工具</p>
+                              </div>
+                              </div> </a> <a href="https://ps.gitapp.cn" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/ps.jpeg">
+                              </div>
+                              <div class="inner">
+                              <h5>PS网页版</h5>
+                              <p>在线PS</p>
+                              </div>
+                              </div> </a> <a href="https://www.sojson.com/zz/portscan.html" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/dksm.jpg">
+                              </div>
+                              <div class="inner">
+                              <h5>端口扫描</h5>
+                              <p>网络应用</p>
+                              </div>
+                             </div> </a> <a href="https://www.itdog.cn" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/wzcs.jpeg">
+                              </div>
+                              <div class="inner">
+                              <h5>ITDOG</h5>
+                              <p>网站测试</p>
+                              </div>
+                              </div> </a> <a href="https://test-ipv6.com/index.html.zh_CN" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/ipv6.png">
+                              </div>
+                              <div class="inner">
+                              <h5>IPV6测试</h5>
+                              <p>网络应用</p>
+                              </div>
+                              </div> </a> <a href="https://github.com/fandangos/Kodi-HDR-Edition/releases" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/kodi.png">
+                              </div>
+                              <div class="inner">
+                              <h5>KODI</h5>
+                              <p>加强版开源地址</p>
+                              </div>
+                              </div> </a> <a href="https://www.uhsea.com" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/wuzi.png">
+                              </div>
+                              <div class="inner">
+                              <h5>屋舍</h5>
+                              <p>安全的文件管理</p>
+                              </div>
+                              </div> </a> <a href="https://zhugeculture.com/tool/" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/bianm.jpg">
+                              </div>
+                              <div class="inner">
+                              <h5>编码解码</h5>
+                              <p>编码解码工具</p>
+                              </div>
+                              </div> </a> <a href="https://iptv.hacks.tools" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/iptv7.jpeg">
+                              </div>
+                              <div class="inner">
+                              <h5>直播源</h5>
+                              <p>全球优质直播源</p>
+                              </div>
+                              </div> </a> <a href="https://yang-1989.eu.org" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/iptv2.jpg">
+                              </div>
+                              <div class="inner">
+                              <h5>佛系分享</h5>
+                              <p>直播源集萃</p>
+                              </div>
+                              </div> </a> <a href="https://github.com/suxuang/myIPTV" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/iptvss.png">
+                              </div>
+                              <div class="inner">
+                              <h5>直播源订阅</h5>
+                              <p>直播源订阅</p>
+                              </div>
+                              </div> </a> <a href="https://github.com/mursor1985/LIVE?tab=readme-ov-file/" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/iptv3.jpeg">
+                              </div>
+                              <div class="inner">
+                              <h5>Mursor</h5>
+                              <p>直播源</p>
+                              </div>
+                              </div> </a> <a href="http://lzo.xh.sd/epg/m3u.php/" target="_blank">
+                              <div class="item">
+                              <div class="avatar">
+                              <img src="https://ricolj.github.io/tp/iptvzh.png">
+                              </div>
+                              <div class="inner">
+                              <h5>直播源转换</h5>
+                              <p>刘公子工具</p>
+                              </div>
+                            </div> </a>
+                    </div> <!--底部波浪-->
+                    <div id="hans-bolang"></div>
+                    <script src="https://api.vvhan.com/api/bolang"></script>
+                </div>
+                <div class="push"></div><!--push在此为footer占位，高度和footer的一样-->
+            </div>
+            <div class="footer ch">
+                <div class="container">
+                    <h4>© 2023 Powered by 集多</h4>
+                    <div class="footer ch">
+                        <div class="container">
+                            <h3>星辰大海 不负遇见</h3>
+                            <script async src="https://cdn.ly522.com/js/jilei.pure.mini.js"></script> 
+                            <div style="text-align: center;font-size:18px">
+                              <span id="jilei_container_site_pv">本站总访问量<span id="jilei_value_site_pv"></span>次</span> 
+                              <span class="post-meta-divider">|</span> 
+                              <span id="jilei_container_site_uv">本站访客数<span id="jilei_value_site_uv"></span>人</span></p>
+                                              <script>
+// 定义一个变量来存储网站开始运行的时间
+var start_time = new Date("2024-09-12T22:32:00"); // 请替换为网站实际开始运行的时间
+
+function show_runtime() {
+    // 获取当前时间
+    var Y = new Date();
+    // 计算网站运行时间
+    var T = Y.getTime() - start_time.getTime();
+    var M = 24 * 60 * 60 * 1000; // 一天的毫秒数
+    var a = T / M;
+    var A = Math.floor(a);
+    var b = (a - A) * 24;
+    var B = Math.floor(b);
+    var c = (b - B) * 60;
+    var C = Math.floor(c);
+    var D = Math.floor((c - C) * 60);
+
+    // 将运行时间显示在页面上
+    var runtime_span = document.getElementById("runtime");
+    runtime_span.innerHTML = "本站勉强运行 ： " + A + "天" + B + "小时" + C + "分" + D + "秒";
+}
+
+// 页面加载时调用函数显示运行时间
+window.onload = show_runtime;
+</script>
+
+<!-- 页脚 -->
+<footer>
+    <h6><span id="runtime" style="font-size: 18px; color: #999999;"></span></h6>
+    <h6 style="text-align: center;"><span style="font-size: 14px; color: #999999;">免责声明：本站上所有网站资料、信息、资源、广告等均取之于互联网，仅供参考。其真实性、准确性，合法性，均与本站无关，本站不承担任何相关法律责任。</span></h6>
+</footer>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <script src="z/js/page.3a0791a3.js"></script> <!--以下为点击复制调用js-->
+                <script src="z/js/jquery.min.js"></script><!--!‫‭‬‫‬‪‫‭‬‫‬‬‭‫‭‭‪‭‫‬‪‬‏‫-->
+                <script src="z/js/clipboard.min.js"></script><!--!‫‭‬‫‬‪‫‭‬‫‬‬‭‫‭‭‪‭‫‬‪‬‏‫-->
+                <script>
+        $('.copy-btn').click(function () {
+            let id = $(this).attr('id')
+            copy('#' + id)
+        })
+        function copy(id) {
+            let clipboard = new ClipboardJS(id);
+            clipboard.on('success', function (e) {
+                console.log(e);
+                alert('复制成功，请前往壳设置里粘贴接口')
+                clipboard.destroy();//解决多次弹窗问题
+            });
+            clipboard.on('error', function (e) {
+                console.log(e);
+                alert('请重新复制')
+                clipboard.destroy();//解决多次弹窗问题
+            });
+        }
+    </script><!--!‫‭‬‫‬‪‫‭‬‫‬‬‭‫‭‭‪‭‫‬‪‬‏‫-->
+            </div> <!--播放器--> <!--播放器-->
+            <script id="myhk" src="https://myhkw.cn/api/player/1698460979130" key="1698460979130" m="1"></script>
+            <div id="myhk"></div>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/lunar-javascript/1.6.5/lunar.min.js"></script>
+            <script>
+    let lunar = Solar.fromDate(new Date()).getLunar().toString()
+    let times
+    const domYear = document.getElementsByClassName('year-month-day')
+    const domHour = document.getElementsByClassName('hour-minut-second')
+    const domWeek = document.getElementsByClassName('week')
+    const domLunar = document.getElementsByClassName('lunar')
+    const weekObj = {
+        1: '一',
+        2: '二',
+        3: '三',
+        4: '四',
+        5: '五',
+        6: '六',
+        0: '日',
+    }
+    setInterval(() => {
+        times = dayjs().format('YYYY年MM月DD HH:mm:ss').split(' ')
+        domYear[0].innerText = times[0]
+        domHour[0].innerText = times[1]
+        domWeek[0].innerText = `星期${weekObj[dayjs().day()]}`
+        domLunar[0].innerText = lunar
+    }, 1000)
+</script> <!--雪花API-->
+            <script src="https://api.vvhan.com/api/snow"></script>
+            <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
+        </div>
+    </body>
+</html><!--!‫‭‬‫‬‪‫‭‬‫‬‬‭‫‭‭‪‭‫‬‪‬‏‫-->
