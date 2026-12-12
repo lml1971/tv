@@ -11,14 +11,149 @@ merge_group_name() 将上游含关键词的组名合并到统一分组名。
 
 组名 / 频道名里若混入逗号、引号、换行，会破坏 txt / m3u 行结构，
 写出前统一清洗（逗号 → 全角，引号 → 单引号）。
+
+tv.m3u 在表头挂 EPG 节目单地址，并为每个频道写 tvg-id（节目单匹配 ID）
+与 tvg-logo（节目图标）；图标地址在写出时并发校验，只保留真实存在的图，
+避免客户端显示裂图。
 """
 
+import json
+import os
 import re
+import tempfile
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 M3U_HEAD = "#EXTM3U"
 CENTRAL_GROUP = "央视频道"
 _MGOU_GROUP = "茂哥TV"
 _CENTRAL_RE = re.compile(r"^(CCTV|央视|CGTN|CETV|CHC|中国教育)", re.I)
+
+# ==================== 节目单（EPG）====================
+# 频道 id 即频道名（CCTV1 / CCTV5+ / 湖南卫视 …）
+EPG_URL = "https://live.fanmingming.cn/e.xml"
+
+_EPG_IDS = frozenset({
+    "4K少儿专区", "4K纪实专区", "4K视界专区",
+    "CCTV1", "CCTV2", "CCTV3", "CCTV4", "CCTV5", "CCTV5+", "CCTV6", "CCTV7",
+    "CCTV8", "CCTV9", "CCTV10", "CCTV11", "CCTV12", "CCTV13", "CCTV14",
+    "CCTV15", "CCTV16", "CCTV17", "CCTV4K", "CCTV8K",
+    "CETV1", "CETV2", "CGTN英语", "CGTN法语", "CGTN西班牙语",
+    "CHC动作电影", "CHC家庭影院", "CHC影迷电影",
+    "SCTV2", "SCTV3", "SCTV4", "SCTV5", "SCTV7", "SCTV科教",
+    "三沙卫视", "东南卫视", "东方卫视", "东方财经", "中国交通", "中国天气",
+    "乐游", "书画频道", "云南卫视", "优漫卡通", "全球大片专区", "兵团卫视",
+    "内蒙古卫视", "凤凰中文", "凤凰资讯", "动漫秀场", "动画", "北京卫视",
+    "北京纪实科教", "华语影院专区", "卡酷少儿", "厦门卫视", "吉林卫视",
+    "四川乡村", "四川卫视", "四海钓鱼", "天元围棋", "天津卫视", "宁夏卫视",
+    "安多卫视", "安徽卫视", "宝宝动画专区", "家庭理财", "山东卫视",
+    "山东教育卫视", "山西卫视", "峨眉电影", "广东卫视", "广西卫视",
+    "康巴卫视", "延边卫视", "快乐垂钓", "戏曲精选专区", "新疆卫视",
+    "星光院线专区", "梨园", "求索频道", "江苏卫视", "江西卫视", "河北卫视",
+    "河南卫视", "法治天地", "浙江卫视", "海南卫视", "深圳卫视", "游戏风云",
+    "湖北卫视", "湖南卫视", "热播剧场", "环球旅游", "甘肃卫视", "百变课堂专区",
+    "看天下精选专区", "精彩影视", "经典电影", "西藏卫视", "谍战剧场专区",
+    "财富天下", "贵州卫视", "辽宁卫视", "都市剧场", "重庆卫视", "金色学堂",
+    "金鹰卡通", "金鹰纪实", "陕西卫视", "青春动漫专区", "青海卫视",
+    "魅力时尚", "黑龙江卫视",
+})
+
+# ==================== 节目图标 ====================
+LOGO_BASE = "https://tb.zbds.top/logo/"
+_LOGO_UA = "Mozilla/5.0 (compatible; IPTV-Aggregator/2.0)"
+_LOGO_TIMEOUT = 8
+_LOGO_WORKERS = 16
+_logo_cache = {}  # 频道名 -> 图标地址 / None（进程内缓存）
+_LOGO_CACHE_FILE = os.environ.get(
+    "LOGO_CACHE_FILE", os.path.join(tempfile.gettempdir(), "iptv_logo_cache.json"))
+
+
+def epg_id(name: str):
+    """频道名 → 节目单 id（仅返回 EPG 中存在的 id，否则 None）。"""
+    n = (name or "").strip()
+    if not n:
+        return None
+    m = re.match(r"^CCTV\s*-?\s*(\d)\s*[Kk]\b", n)
+    if m:
+        return _pick(f"CCTV{m.group(1)}K")
+    m = re.match(r"^CCTV\s*-?\s*(\d{1,2})\s*(\+)?", n, re.I)
+    if m:
+        return _pick(f"CCTV{int(m.group(1))}{'+' if m.group(2) else ''}")
+    if re.match(r"^CGTN\s*-", n, re.I):
+        return _pick("CGTN" + n.split("-", 1)[1].strip())
+    if n.upper() == "CGTN":
+        return _pick("CGTN英语")
+    if re.match(r"^(CETV|CHC)", n, re.I):
+        return _pick(n.replace("-", "").replace(" ", ""))
+    return _pick(n)
+
+
+def _pick(cid: str):
+    return cid if cid in _EPG_IDS else None
+
+
+def _logo_keys(name: str):
+    """频道名 → 图标文件名的候选（按优先级）。"""
+    n = (name or "").strip()
+    m = re.match(r"^CCTV\s*-?\s*(\d)\s*[Kk]\b", n)
+    if m:
+        return [f"CCTV{m.group(1)}K"]
+    m = re.match(r"^CCTV\s*-?\s*(\d{1,2})\s*(\+)?", n, re.I)
+    if m:
+        return [f"CCTV{int(m.group(1))}{'+' if m.group(2) else ''}"]
+    if n.upper().startswith("CCTV"):
+        body = n[4:].lstrip("- ").strip()
+        return [f"CCTV{body}", f"CCTV-{body}"]
+    if re.match(r"^(CETV|CHC)", n, re.I):
+        return [n.replace("-", "").replace(" ", ""), n.replace(" ", "")]
+    keys = [n]
+    if " " in n:
+        keys.append(n.replace(" ", ""))
+    return keys
+
+
+def _logo_exists(url: str) -> bool:
+    try:
+        req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": _LOGO_UA})
+        with urllib.request.urlopen(req, timeout=_LOGO_TIMEOUT) as resp:
+            return resp.status == 200 and \
+                resp.headers.get("Content-Type", "").startswith("image/")
+    except Exception:
+        return False
+
+
+def _resolve_one(name: str):
+    if name in _logo_cache:
+        return _logo_cache[name]
+    found = None
+    for key in _logo_keys(name):
+        url = LOGO_BASE + urllib.parse.quote(key) + ".png"
+        if _logo_exists(url):
+            found = url
+            break
+    _logo_cache[name] = found
+    return found
+
+
+def resolve_logos(names):
+    """批量校验频道图标（并发），返回 {频道名: 图标地址}（无图的不在结果中）。"""
+    if not _logo_cache and os.path.exists(_LOGO_CACHE_FILE):
+        try:
+            with open(_LOGO_CACHE_FILE, encoding="utf-8") as f:
+                _logo_cache.update(json.load(f))
+        except Exception:
+            pass
+    uniq = list(dict.fromkeys(n for n in names if n and n not in _logo_cache))
+    if uniq and os.environ.get("DISABLE_LOGOS", "").lower() not in ("1", "true", "yes"):
+        with ThreadPoolExecutor(max_workers=_LOGO_WORKERS) as ex:
+            list(ex.map(_resolve_one, uniq))
+        try:
+            with open(_LOGO_CACHE_FILE, "w", encoding="utf-8") as f:
+                json.dump(_logo_cache, f, ensure_ascii=False)
+        except Exception:
+            pass
+    return {n: _logo_cache[n] for n in names if _logo_cache.get(n)}
 
 
 def is_central_channel(name: str) -> bool:
@@ -221,15 +356,27 @@ def write_txt(groups, path: str):
 
 
 def write_m3u(groups, path: str):
-    """写 tv.m3u：与 tv.txt 同一组名、同一条目、同一顺序。"""
-    lines = [M3U_HEAD]
+    """写 tv.m3u：与 tv.txt 同一组名、同一条目、同一顺序。
+
+    · 表头挂 EPG 节目单地址（url-tvg / x-tvg-url）
+    · 每条写 tvg-id（节目单 ID）、tvg-logo（已校验存在的图标）
+    """
+    logos = resolve_logos([nm for _, items in groups for nm, _ in items])
+    lines = [f'{M3U_HEAD} url-tvg="{EPG_URL}" x-tvg-url="{EPG_URL}"']
     for g, items in groups:
         if not items:
             continue
         gs = _sanitize(g)
         for nm, url in items:
             ns = _sanitize(nm)
-            lines.append(f'#EXTINF:-1 tvg-name="{ns}" group-title="{gs}",{ns}')
+            attrs = ""
+            eid = epg_id(ns)
+            if eid:
+                attrs += f'tvg-id="{eid}" '
+            logo = logos.get(nm)
+            if logo:
+                attrs += f'tvg-logo="{logo}" '
+            lines.append(f'#EXTINF:-1 {attrs}tvg-name="{ns}" group-title="{gs}",{ns}')
             lines.append(url.strip())
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
