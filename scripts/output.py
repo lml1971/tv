@@ -21,6 +21,7 @@ import json
 import os
 import re
 import tempfile
+import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -114,13 +115,19 @@ def _logo_keys(name: str):
 
 
 def _logo_exists(url: str) -> bool:
-    try:
-        req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": _LOGO_UA})
-        with urllib.request.urlopen(req, timeout=_LOGO_TIMEOUT) as resp:
-            return resp.status == 200 and \
-                resp.headers.get("Content-Type", "").startswith("image/")
-    except Exception:
-        return False
+    """HEAD 校验图标是否存在；404 直接判无，其余异常重试一次。"""
+    for attempt in range(2):
+        try:
+            req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": _LOGO_UA})
+            with urllib.request.urlopen(req, timeout=_LOGO_TIMEOUT) as resp:
+                return resp.status == 200 and \
+                    resp.headers.get("Content-Type", "").startswith("image/")
+        except urllib.error.HTTPError as e:
+            return e.code == 200
+        except Exception:
+            if attempt == 0:
+                continue
+    return False
 
 
 def _resolve_one(name: str):
