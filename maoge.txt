@@ -57,10 +57,6 @@
       "name": "🇨🇳茂哥🇨🇳俊佬"
     },
     {
-      "url": "http://hucongrong.web3v.work/风水/fxz/fxz.json",
-      "name": "🇨🇳茂哥🇨🇳分享者线"
-    },
-    {
       "url": "https://11405.kstore.space/xiaye/qk4k.json",
       "name": "🇨🇳茂哥🇨🇳夏夜4K"
     },
