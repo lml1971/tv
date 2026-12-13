@@ -24,6 +24,7 @@ on:
       - "group_blacklist.txt"
       - "name_blacklist.txt"
       - "scripts/**"
+      - ".github/workflows/**"
 
 concurrency:
   group: live-aggregator
@@ -34,6 +35,12 @@ permissions:
 
 env:
   PYTHONUNBUFFERED: "1"
+  MIN_HEIGHT: ${{ github.event.inputs.min_height || 720 }}
+  FORCE_KEEP: "true"
+  # ★ 无效源剔除参数（阶段 A / B 共用，只写一处）
+  VALIDATE_TIMEOUT: "3"       # 单条探测超时（秒）
+  VALIDATE_WORKERS: "32"      # 并发线程数
+  VALIDATE_MAX_ITEMS: "3000"  # 单轮最多探测条数
 
 jobs:
   aggregate:
@@ -76,15 +83,9 @@ jobs:
 
       - name: A1 聚合（不探测 / 不测速）
         env:
-          MIN_HEIGHT: ${{ github.event.inputs.min_height || '720' }}
           DISABLE_PROBE: "1"
           DISABLE_SPEED: "1"
-          # ★ 无效源剔除：连接失败 / 404 / 410 判死（可变量：预算与上限在此调整）
-          VALIDATE_TIMEOUT: "3"       # 单条探测超时（秒）
-          VALIDATE_WORKERS: "32"      # 并发线程数
-          VALIDATE_MAX_ITEMS: "3000"  # 单轮最多探测条数
           VALIDATE_BUDGET_SEC: "180"  # 单轮探测总耗时上限（秒）
-          FORCE_KEEP: "true"
           MAX_RETRY: "1"
           REQUEST_TIMEOUT: "15"
         run: |
@@ -108,26 +109,7 @@ jobs:
       # if: always() —— 即使 A3 标红也要把产物推上去，保证订阅端不断源
       - name: A4 提交并推送（保命提交）
         if: always()
-        run: |
-          [ -s tv.txt ] || { echo "::warning::无 tv.txt 可提交"; exit 0; }
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f tv.txt
-          [ -f tv.m3u ] && git add -f tv.m3u || true
-          if git diff --cached --quiet; then
-            echo "::notice::tv.txt 无变化，跳过提交"
-            exit 0
-          fi
-          git commit -m "chore: daily update tv.txt + tv.m3u [$(date -u +%Y-%m-%dT%H:%M:%SZ)]"
-          for i in 1 2 3; do
-            git pull --rebase origin "$GITHUB_REF_NAME" \
-              && git push origin "HEAD:$GITHUB_REF_NAME" \
-              && { echo "推送成功"; exit 0; }
-            echo "推送失败，第 $i 次重试..."
-            sleep 3
-          done
-          echo "::error::推送失败（已重试 3 次）"
-          exit 1
+        run: 'bash .github/scripts/commit_push.sh "chore: daily update tv.txt + tv.m3u"'
 
       # ==========================================================
       #  阶段 B · 增强通道（可选）
@@ -140,12 +122,6 @@ jobs:
         continue-on-error: true
         timeout-minutes: 30      # ★ 超时兜底：测速/探测再慢也不会拖垮整个 job
         env:
-          MIN_HEIGHT: ${{ github.event.inputs.min_height || '720' }}
-          FORCE_KEEP: "true"
-          # ★ 无效源剔除（同阶段 A；缓存生效后很快）
-          VALIDATE_TIMEOUT: "3"
-          VALIDATE_WORKERS: "32"
-          VALIDATE_MAX_ITEMS: "3000"
           VALIDATE_BUDGET_SEC: "240"
           PROBE_TIMEOUT: "8"        # 单条 ffprobe 上限
           PROBE_WORKERS: "8"        # 并发数
@@ -170,25 +146,7 @@ jobs:
       # 断言不通过就不推送，避免把脏数据写回仓库
       - name: B3 提交优化结果
         if: github.event.inputs.enable_enhance != 'false' && steps.enhance_check.outcome == 'success'
-        run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f tv.txt
-          [ -f tv.m3u ] && git add -f tv.m3u || true
-          if git diff --cached --quiet; then
-            echo "::notice::优化后无变化，跳过提交"
-            exit 0
-          fi
-          git commit -m "chore: optimize tv.txt + tv.m3u (probe+speed) [$(date -u +%Y-%m-%dT%H:%M:%SZ)]"
-          for i in 1 2 3; do
-            git pull --rebase origin "$GITHUB_REF_NAME" \
-              && git push origin "HEAD:$GITHUB_REF_NAME" \
-              && { echo "推送成功"; exit 0; }
-            echo "推送失败，第 $i 次重试..."
-            sleep 3
-          done
-          echo "::error::推送失败（已重试 3 次）"
-          exit 1
+        run: 'bash .github/scripts/commit_push.sh "chore: optimize tv.txt + tv.m3u (probe+speed)"'
 
       - name: 保存探测 / 测速 / 校验缓存
         if: always()
