@@ -294,6 +294,7 @@ CCTV-11 戏曲,http://82.157.146.229:8900/play/667987558
 CCTV-11 戏曲,http://mg.cttv.vip/migu.php?pid=667987558
 CCTV-12 社会与法,http://74.91.26.218:82/live/cctv12hd.m3u8
 CCTV-12 社会与法,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv12hd
+CCTV-12 社会与法,http://104.152.209.49:8181/720p/cctv12.m3u8
 CCTV-12 社会与法,http://113.195.172.192:1808/hls/171/index.m3u8
 CCTV-12 社会与法,http://8.138.7.223/so/tool/live/20261107125831_00024.m3u8
 CCTV-12 社会与法,http://47.103.64.145:8014/673168185
@@ -318,12 +319,12 @@ CCTV-12 社会与法,http://8.134.101.151/cctvnews.php?id=cctv12
 CCTV-12 社会与法,http://113.98.11.46:3000/673168185
 CCTV-12 社会与法,http://124.165.251.82:85/tsfile/live/0012_1.m3u8?key=txiptv&playlive=1&authid=0
 CCTV-12 社会与法,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-12-HQ/G_CCTV-12-HQ.m3u8
-CCTV-12 社会与法,http://104.152.209.49:8181/720p/cctv12.m3u8
 CCTV-12 社会与法,http://8.134.101.151/cctv12-m
 CCTV-12 社会与法,http://8.134.101.151/cctv12
 CCTV-12 社会与法,http://82.157.146.229:8900/play/673168185
 CCTV-12 社会与法,http://mg.cttv.vip/migu.php?pid=673168185
 CCTV-13 新闻,http://74.91.26.218:82/live/cctv13hd.m3u8
+CCTV-13 新闻,https://epg.pw/stream/5d3d047c64e44d0a24dc33e5700e579457201d2960036b43819bd930a0bb76a7.m3u8
 CCTV-13 新闻,http://112.27.5.218:9901/tsfile/live/0013_1.m3u8?key=txiptv&playlive=1&authid=0
 CCTV-13 新闻,http://120.76.248.139/live/bfgd/4200000067.m3u8
 CCTV-13 新闻,http://110.72.84.47:808/hls/106/index.m3u8
@@ -342,7 +343,6 @@ CCTV-13 新闻,http://119.39.9.8:9901/tsfile/live/0013_1.m3u8?key=txiptv&playliv
 CCTV-13 新闻,http://ali-m-l.cztv.com/channels/lantian/channel21/1080p.m3u8
 CCTV-13 新闻,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-13-HQ/G_CCTV-13-HQ.m3u8
 CCTV-13 新闻,http://219.147.245.238:25480/newlive/live/hls/14/live.m3u8
-CCTV-13 新闻,https://epg.pw/stream/5d3d047c64e44d0a24dc33e5700e579457201d2960036b43819bd930a0bb76a7.m3u8
 CCTV-13 新闻,https://ysp.lml1971.ccwu.cc/cctv13/playlist.m3u8
 CCTV-13 新闻,http://8.134.101.151/cctv13
 CCTV-13 新闻,http://82.157.146.229:8900/play/608807423
@@ -951,6 +951,7 @@ CHC-高清电影,http://124.165.232.26:8085/rtp/226.0.2.93:8004
 河北卫视,https://tv.pull.hebtv.com/jishi/weishipindao.m3u8?t=1854721069&k=ca557faf4d869ca5959ee951a3da2817
 河北卫视,http://mg.cttv.vip/migu.php?pid=962042070
 河北卫视,http://82.157.146.229:8900/play/962042070
+河南卫视,http://107.150.60.122/live/hawshd.m3u8
 河南卫视,http://38.75.136.137:98/gslb/dsdqbv/hawshd.m3u8?auth=test20251009
 河南卫视,http://113.195.172.192:1808/hls/199/index.m3u8
 河南卫视,http://36.136.38.87:9901/tsfile/live/0139_1.m3u8?key=txiptv&playlive=1&authid=0
@@ -959,7 +960,6 @@ CHC-高清电影,http://124.165.232.26:8085/rtp/226.0.2.93:8004
 河南卫视,http://38.75.136.137:98/gslb/dsdqpub/hawshd.m3u8?auth=testpub
 河南卫视,https://dxtx.hntv.tv/live/lypd.m3u8?txSecret=10c771842a0be59e8b575d765173ec96&txTime=7B923E0A&wsSecret=985ebb910dd1e9ad9603ffd7670bd155&wsTime=1791183481
 河南卫视,http://27.129.145.110:4433/hls/33/index.m3u8
-河南卫视,http://107.150.60.122/live/hawshd.m3u8
 河南卫视,http://219.147.245.238:25480/newlive/live/hls/91/live.m3u8
 河南卫视,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=hawshd
 河南卫视,http://113.96.132.23/tvcdn.stream3.hndt.com/tv/65c4a6d5017e1000b2b6ea2500000000_transios/playlist.m3u8?wsSecret=5ebaab7dc65af8f95fcc1e60249cf8c4&wsTime=1797105984&wsSession=b426b3b83725a1a2e94ac75a-179709158471191&wsIPSercert=f1ed5e80c31ab65580d88c6bbb451005&wsBindIP=2&wsserid=1168295647829026346
@@ -982,8 +982,8 @@ CHC-高清电影,http://124.165.232.26:8085/rtp/226.0.2.93:8004
 浙江卫视,https://ali-m-l.cztv.com/channels/lantian/channel001/1080p.m3u8
 浙江卫视,https://ali-m-l.cztv.com/channels/lantian/channel001/1080p.m3u8?
 浙江卫视,http://45.192.97.170:8880/play/1869.m3u8
-浙江卫视,http://38.75.136.137:98/gslb/dsdqpub/zjwshd.m3u8?auth=testpub
 浙江卫视,http://45.192.97.170:8880/play/344.m3u8
+浙江卫视,http://38.75.136.137:98/gslb/dsdqpub/zjwshd.m3u8?auth=testpub
 浙江卫视,http://222.90.21.30:9901/hls/21/index.m3u8
 浙江卫视4K,http://192.151.150.154/live/zjws4k.m3u8
 浙江卫视4K,http://192.187.124.34:81/live/zjws4k.m3u8
@@ -1176,6 +1176,7 @@ CHC-高清电影,http://124.165.232.26:8085/rtp/226.0.2.93:8004
 青海卫视,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=qhws
 青海卫视,http://120.76.248.139/live/bfgd/4200000111.m3u8
 青海卫视,http://139.213.240.6:4203/rtp/239.0.2.42:5670
+黑龙江卫视,https://epg.pw/stream/c6c1262d0b35e59eac22bf513395f00f8b60cc5eab41f598412cdf8269312f32.m3u8
 黑龙江卫视,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=hljwshd
 黑龙江卫视,http://118.122.144.115:8888/newlive/live/hls/38/live.m3u8
 黑龙江卫视,http://113.195.172.192:1808/hls/201/index.m3u8
@@ -1193,7 +1194,6 @@ CHC-高清电影,http://124.165.232.26:8085/rtp/226.0.2.93:8004
 黑龙江卫视,http://112.99.195.122:65000/tsfile/live/0143_1.m3u8?key=txiptv&playlive=1&authid=0
 黑龙江卫视,http://219.147.245.238:25480/newlive/live/hls/106/live.m3u8
 黑龙江卫视,http://120.40.39.246:352/newlive/live/hls/38/live.m3u8
-黑龙江卫视,https://epg.pw/stream/c6c1262d0b35e59eac22bf513395f00f8b60cc5eab41f598412cdf8269312f32.m3u8
 黑龙江卫视,http://mg.cttv.vip/migu.php?pid=738906901
 
 地方频道,#genre#
