@@ -24,7 +24,10 @@ import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
+
+from speed_test_lite import speed_sort_key
 
 M3U_HEAD = "#EXTM3U"
 CENTRAL_GROUP = "央视频道"
@@ -169,10 +172,10 @@ def is_central_channel(name: str) -> bool:
 
 
 # ==================== 分组合并：按关键词将上游组名归并 ====================
-# 顺序很重要：先匹配更具体的关键词（港澳台），再匹配更宽泛的（香港、台湾）
+# 顺序很重要：先匹配更具体的关键词，再匹配更宽泛的。
+# 「港澳台」「港台」是混合地域统称，无法判定归属，保留原名交给
+# classify_channel() 按频道名逐个精确分流到香港/台湾/澳门，避免整组误并入香港。
 _GROUP_MERGE_RULES = [
-    ("港澳台", "香港频道"),
-    ("港台", "香港频道"),
     ("央视", "央视频道"),
     ("卫视", "卫视频道"),
     ("地方", "地方频道"),
@@ -186,7 +189,8 @@ def merge_group_name(group: str) -> str:
     """将上游组名合并到统一分组名。
 
     · 含「央视」→ 央视频道；含「卫视」→ 卫视频道；含「地方」→ 地方频道
-    · 含「香港」/「港澳台」/「港台」→ 香港频道；含「台湾」→ 台湾频道；含「澳门」→ 澳门频道
+    · 含「香港」→ 香港频道；含「台湾」→ 台湾频道；含「澳门」→ 澳门频道
+    · 「港澳台」「港台」等混合地域统称保留原名，交给 classify_channel 按频道名分流
     · 「茂哥TV」「其他」「未分组」等保留原名，不合并
     · 其余组名原样返回
     """
@@ -197,6 +201,56 @@ def merge_group_name(group: str) -> str:
         if kw in g:
             return target
     return g
+
+
+# 组内排序：CCTV 按编号升序，其余按名称（aggregate / normalize 共用）
+_CCTV_RE = re.compile(r"CCTV[- ]?(\d+)")
+
+
+def channel_sort_key(name: str):
+    """组内频道排序键：CCTV 按编号升序（带 + 的排同号之后），其余按名称。"""
+    m = _CCTV_RE.search(name or "")
+    if m:
+        return (0, int(m.group(1)), 1 if "+" in name else 0, (name or "").lower())
+    return (1, 0, 0, (name or "").lower())
+
+
+def build_groups(items, mgou_items=None, speed_results=None, sort=True):
+    """把扁平 [(组名, 频道名, 地址), ...] 组装成有序分组结构（全场唯一实现）。
+
+    ★ aggregate（保底写出 / 最终写出）与 normalize_tv 共用本函数，
+      分组归类、去重、排序、组间排队只此一份，杜绝多处逻辑漂移。
+
+    步骤：
+        1. 频道名→分组归类：classify_channel 命中则用其分组，否则 merge_group_name。
+        2. 组内按 (频道名, 地址) 去重，保留首次出现顺序。
+        3. 茂哥TV 强制置顶（条目顺序由 mgou_tv.txt 人工维护，不排序）。
+        4. 其余组组内排序（CCTV 编号序 + 测速快者在前），组间按档排队。
+    items 里的频道名应已 canonical 归一（调用方负责）。
+    返回 [(组名, [(频道名, 地址), ...]), ...]。
+    """
+    speed_results = speed_results or {}
+    mgou_items = mgou_items or []
+    buckets = OrderedDict()
+    for g, nm, url in items:
+        classified = classify_channel(nm, g)
+        target = classified if classified is not None else merge_group_name(g)
+        bucket = buckets.setdefault(target, OrderedDict())
+        bucket.setdefault(nm, OrderedDict())  # 同 (组, 频道名) 下按 URL 去重
+        bucket[nm].setdefault(url, None)
+
+    groups = []
+    if mgou_items:
+        groups.append((_MGOU_GROUP, list(mgou_items)))  # ★ 茂哥TV 永远置顶
+    for g, by_name in buckets.items():
+        flat = [(nm, url) for nm, urls in by_name.items() for url in urls]
+        if sort:
+            flat = sorted(flat, key=lambda nu: (
+                channel_sort_key(nu[0]),
+                speed_sort_key(nu[1], speed_results)))
+        groups.append((g, flat))
+    groups = [(g, it) for g, it in groups if it]        # 空组剔除
+    return order_groups(groups, pin_first=(_MGOU_GROUP,))
 
 
 # ==================== 频道名→分组归类 ====================

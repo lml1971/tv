@@ -22,11 +22,11 @@ import sys
 from collections import OrderedDict
 
 from canonical import canonical_name
+from grouping_common import is_genre_line, clean_group_name, MGOU_GROUP
 
 DEFAULT = "tv.txt"
 STRICT = os.environ.get("CI_STRICT", "0").lower() in ("1", "true", "yes")
 MGOU_FILE = "mgou_tv.txt"
-MGOU_GROUP = "茂哥TV"
 
 
 def warn(msg: str):
@@ -48,8 +48,8 @@ def _load_txt(path: str):
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
-        if line.endswith("#genre#"):
-            cur = line[:-len("#genre#")].strip().rstrip(",").strip()
+        if is_genre_line(line):
+            cur = clean_group_name(line)
             groups.setdefault(cur, [])
             continue
         if "," not in line:
@@ -90,8 +90,8 @@ def _load_mgou_names():
         line = raw.strip()
         if not line:
             continue
-        if line.endswith("#genre#"):
-            started = line[:-len("#genre#")].strip().rstrip(",").strip() == MGOU_GROUP
+        if is_genre_line(line):
+            started = clean_group_name(line) == MGOU_GROUP
             continue
         if started and "," in line:
             names.append(line.split(",", 1)[0].strip())

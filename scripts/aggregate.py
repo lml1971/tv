@@ -31,14 +31,17 @@ import urllib.request
 from collections import OrderedDict
 
 from canonical import canonical_name
-from output import write_txt, write_m3u, order_groups, classify_channel, merge_group_name
+from output import write_txt, write_m3u, build_groups
 from validate_lite import validate_urls
 from speed_test_lite import (
     speed_test as lite_speed_test,
     cached_results as cached_speed_results,
-    speed_sort_key,
 )
 from probe_resolution import probe_batch, relabel_name
+from grouping_common import (
+    VALID_SCHEMES, HTTP_SCHEMES, DIRTY_NAME_MARKERS, UNGROUPED, MGOU_GROUP,
+    parse_txt_groups, parse_m3u_groups, looks_like_m3u,
+)
 
 SOURCES_FILE = "sources.txt"             # ★ 上游源列表（可修改：仓库根目录 sources.txt）
 MGOU_FILE = "mgou_tv.txt"                # ★ 茂哥TV 置顶节目（可修改：仓库根目录 mgou_tv.txt）
@@ -46,8 +49,6 @@ GROUP_BLACKLIST_FILE = os.environ.get("GROUP_BLACKLIST", "group_blacklist.txt")
 NAME_BLACKLIST_FILE = os.environ.get("NAME_BLACKLIST", "name_blacklist.txt")
 OUTPUT = "tv.txt"
 RAW_OUTPUT = "tv_raw.txt"
-MGOU_GROUP = "茂哥TV"
-UNGROUPED = "未分组"
 
 REQUEST_TIMEOUT = float(os.environ.get("REQUEST_TIMEOUT", "20"))
 MAX_RETRY = int(os.environ.get("MAX_RETRY", "2"))
@@ -55,15 +56,6 @@ PROBE_WORKERS = int(os.environ.get("PROBE_WORKERS", "8"))
 USER_AGENT = "Mozilla/5.0 (compatible; IPTV-Aggregator/2.0)"
 
 MIN_HEIGHT = int(os.environ.get("MIN_HEIGHT", "720"))
-
-VALID_SCHEMES = ("http://", "https://", "rtp://", "rtsp://", "udp://")
-HTTP_SCHEMES = ("http://", "https://")
-DIRTY_NAME_MARKERS = (
-    '"', "group-title=", "tvg-logo=", "tvg-name=",
-    "tvg-id=", "response-time=", "#EXT",
-)
-
-_GROUP_TITLE_RE = re.compile(r"""group-title\s*=\s*["']([^"']*)["']""", re.I)
 
 
 # ==================== [1] 抓取与解析（自动识别 txt / m3u）====================
@@ -101,62 +93,17 @@ def load_sources(path: str = SOURCES_FILE):
     return lines
 
 
-def _clean_group(g: str) -> str:
-    """组名清洗：去掉引号 / 逗号 / 空白，空组名归「未分组」。"""
-    g = (g or "").strip().strip('"\'').replace(",", "，")
-    g = g.replace("\t", " ").strip()
-    return g or UNGROUPED
-
-
 def parse_m3u_or_txt(text: str):
     """自适应解析 m3u / txt，返回 [(组名, 频道名, 地址), ...]。
 
     · txt：以「组名,#genre#」行为分组头，头前条目归「未分组」。
     · m3u：取 #EXTINF 的 group-title 属性（兼容 #EXTGRP: 行），缺失归「未分组」。
     · 格式按内容自动识别（#EXTM3U / #EXTINF 计数），与文件后缀无关。
+    · 解析实现委托 grouping_common（与 normalize / ci 共用一份），此处只做分发。
     """
-    items = []
-    lines = text.splitlines()
-    is_m3u = any(l.strip().startswith("#EXTM3U") for l in lines[:20]) or \
-             sum(1 for l in lines if "#EXTINF" in l) > 3
-
-    if is_m3u:
-        pending_name = None
-        pending_group = UNGROUPED
-        for raw in lines:
-            line = raw.strip()
-            if not line:
-                continue
-            if line.startswith("#EXTINF"):
-                _, _, title = line.partition(",")
-                m = _GROUP_TITLE_RE.search(line)
-                pending_group = _clean_group(m.group(1)) if m else UNGROUPED
-                pending_name = title.strip() or None
-            elif line.startswith("#EXTGRP:"):
-                pending_group = _clean_group(line[len("#EXTGRP:"):])
-            elif line.startswith("#") or not pending_name:
-                continue
-            elif line.startswith(VALID_SCHEMES):
-                items.append((pending_group, pending_name or "unknown", line))
-                pending_name = None
-            else:
-                pending_name = None
-    else:
-        current = UNGROUPED
-        for raw in lines:
-            line = raw.strip().rstrip(",")
-            if not line or line.startswith("#"):
-                continue
-            if line.endswith("#genre#"):
-                current = _clean_group(line[:-len("#genre#")].rstrip(","))
-                continue
-            if "," not in line:
-                continue
-            nm, _, url = line.partition(",")
-            nm, url = nm.strip(), url.strip()
-            if nm and url:
-                items.append((current, nm, url))
-    return items
+    if looks_like_m3u(text):
+        return parse_m3u_groups(text)
+    return parse_txt_groups(text)
 
 
 def aggregate(sources):
@@ -176,11 +123,9 @@ def aggregate(sources):
             print(f"[WARN] 解析失败，跳过: {src} ({e})", file=sys.stderr)
             sources_items.append([])
             continue
-        dedup = OrderedDict()
-        for g, nm, url in items:
-            if nm and url.startswith(VALID_SCHEMES):
-                dedup.setdefault(url, (g, nm, url))
-        lst = list(dedup.values())
+        # 源内按 URL 去重（保留首次出现的组名/频道名）
+        lst = list(_dedup_by_url((g, nm, u) for g, nm, u in items
+                                 if nm and u.startswith(VALID_SCHEMES)).values())
         groups = len({g for g, _, _ in lst})
         sources_items.append(lst)
         ok += 1
@@ -303,6 +248,14 @@ def write_raw(items, path: str = RAW_OUTPUT):
     print(f"[DONE] 调试中间产物 {path}（{len(items)} 条，跳过正式写出）")
 
 
+def _dedup_by_url(items):
+    """按 URL 去重，保留首次出现顺序 → OrderedDict[url] = (组名, 频道名, 地址)。"""
+    out = OrderedDict()
+    for g, nm, u in items:
+        out.setdefault(u, (g, nm, u))
+    return out
+
+
 def _load_mgou_items() -> list:
     """读取受版本控制的茂哥TV 置顶节目；缺失则返回空（不阻断）。"""
     if not os.path.exists(MGOU_FILE):
@@ -347,26 +300,11 @@ def _strip_mgou(items):
 
 _LABEL_H_RE = re.compile(r"[\(（](\d{2,4})[ip]p?[\)）]", re.I)
 _TAG_RE = re.compile(r"[\(（]\d{2,4}[ip]p?[\)）]|HD|UHD", re.I)
-_CCTV_RE = re.compile(r"CCTV[- ]?(\d+)")
 
 
 def _label_height(nm: str) -> int:
     m = _LABEL_H_RE.search(nm or "")
     return int(m.group(1)) if m else 0
-
-
-def _sort_key(name: str):
-    m = _CCTV_RE.search(name)
-    if m:
-        return (0, int(m.group(1)), 1 if "+" in name else 0, name.lower())
-    return (1, 0, 0, name.lower())
-
-
-def _sort_items(items, speed_results=None):
-    """组内排序：CCTV 按编号升序，其余按名称；有测速数据时快者在前。"""
-    if not speed_results:
-        return sorted(items, key=lambda x: _sort_key(x[0]))
-    return sorted(items, key=lambda x: (_sort_key(x[0]), speed_sort_key(x[1], speed_results)))
 
 
 def validate_stage(items):
@@ -396,33 +334,10 @@ def m3u_path_of(txt_path: str) -> str:
 def _write_out(items, mgou_items, dst, speed_results=None, label="[DONE]"):
     """组装分组 → 排序 → 写 tv.txt + tv.m3u，返回总条数。
 
-    ★ 频道按名称归类（classify_channel）：央视合并、香港/台湾准确分组、
-      「其他频道」中的节目按名称重新归类到体育/影视/新闻等。
-    ★ 其余分组按关键词合并（卫视→卫视频道，地方→地方频道 等）。
+    分组归类 / 去重 / 排序 / 组间排队全部委托 output.build_groups（唯一实现），
+    与 normalize_tv.py 共用同一套规则，避免多处逻辑漂移。
     """
-    speed_results = speed_results or {}
-    buckets = OrderedDict()
-    for g, nm, url in items:
-        # 频道名→分组归类（央视合并、香港/台湾准确分组、其他频道重分类）
-        classified = classify_channel(nm, g)
-        if classified is not None:
-            g = classified
-        else:
-            g = merge_group_name(g)
-        buckets.setdefault(g, OrderedDict())
-        buckets[g].setdefault(nm, OrderedDict())
-        if url not in buckets[g][nm]:
-            buckets[g][nm][url] = (speed_results.get(url) or {}).get("response_time")
-
-    groups = []
-    if mgou_items:
-        groups.append((MGOU_GROUP, list(mgou_items)))   # ★ 茂哥TV 永远置顶
-    for g, grp in buckets.items():
-        flat = [(nm, url) for nm, urls in grp.items() for url in urls]
-        groups.append((g, _sort_items(flat, speed_results or None)))
-    groups = [(g, it) for g, it in groups if it]        # 空组剔除
-    groups = order_groups(groups, pin_first=(MGOU_GROUP,))  # ★ 茂哥TV 置顶；其余 央视→卫视→地方→港澳台/国际→其他
-
+    groups = build_groups(items, mgou_items=mgou_items, speed_results=speed_results)
     write_txt(groups, dst)
     write_m3u(groups, m3u_path_of(dst))
     total = sum(len(it) for _, it in groups)
@@ -434,7 +349,15 @@ def regroup_and_write(items, dst: str, mgou_items=None):
     """主管线：黑名单 → 门槛 → 剔除无效源 → 保底写出 → 实测 → 测速 → 最终写出。"""
     if mgou_items is None:
         mgou_items = []
-    other = _strip_mgou(items)  # ★ 硬隔离
+    # ★ 硬隔离：置顶区只认「首个茂哥TV 分组」的条目，保持 mgou_tv.txt 的人工顺序；
+    #   上游同名组条目由 _strip_mgou 剥离，不参与置顶/排序。
+    first = next((i for i, (g, _, _) in enumerate(items) if g == MGOU_GROUP), len(items))
+    fetched_mgou = [(nm, u) for g, nm, u in items[:first] if g == MGOU_GROUP]
+    if fetched_mgou:
+        # 上游同名组条目不并入置顶区（名称顺序无法保证与人工维护一致），
+        # 由 _strip_mgou 剥回普通区，置顶区完全由 mgou_tv.txt 决定。
+        print(f"[MGOU] 忽略上游「{MGOU_GROUP}」组 {len(fetched_mgou)} 条，置顶区以 {MGOU_FILE} 为准")
+    other = _strip_mgou(items)
 
     # ---- [阶段 0a] 频道名黑名单 ----
     name_bl = _name_blacklist()
@@ -454,12 +377,7 @@ def regroup_and_write(items, dst: str, mgou_items=None):
             print(f"[INFO] 名称标签门槛 <{MIN_HEIGHT}p 预筛 {before - len(other)} 条")
 
     # ---- [阶段 0c] 去重（按 URL 完全相同去重，不同 URL 全部保留）----
-    seen_urls, dedup = set(), []
-    for g, nm, u in other:
-        if u not in seen_urls:
-            seen_urls.add(u)
-            dedup.append((g, nm, u))
-    other = dedup
+    other = list(_dedup_by_url(other).values())
 
     # ---- [阶段 0d] 剔除无效源（并发探测，带缓存与预算）----
     other, _vdropped = validate_stage(other)
@@ -492,8 +410,8 @@ def regroup_and_write(items, dst: str, mgou_items=None):
                 relabelled.append((g, new_nm, url))
             other = relabelled
             print(f"[INFO] 清晰度修正 {changed} 条（DISABLE_PROBE=1 可关闭）")
-            probe_info = {url: info for _, url in to_probe
-                          for info in (results.get(url),) if info}
+            probe_info = {u: results[u] for u in dict.fromkeys(u for _, u in to_probe)
+                          if results.get(u)}
         else:
             print("[INFO] 无标注清晰度的源，跳过抓流实测")
 

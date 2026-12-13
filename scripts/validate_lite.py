@@ -109,8 +109,8 @@ def validate_urls(items, use_cache=True, workers=None, budget=None, max_items=No
     budget = BUDGET_SEC if budget is None else budget
     max_items = MAX_ITEMS if max_items is None else max_items
 
-    pairs = list(items) if isinstance(items, list) else list(items.items())
-    uniq_urls = list(dict((u, n) for n, u in pairs if u).keys())
+    from speed_test_lite import _uniq_urls
+    uniq_urls = _uniq_urls(items)
 
     results, pending = {}, []
     for u in uniq_urls:
