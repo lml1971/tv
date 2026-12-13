@@ -1,18 +1,18 @@
 #EXTM3U url-tvg="https://live.fanmingming.cn/e.xml" x-tvg-url="https://live.fanmingming.cn/e.xml"
+#EXTINF:-1 tvg-name="25年前" group-title="茂哥TV",25年前
+https://wj.lmlcyp.ccwu.cc/raw/mp4/VDO_0012.mp4
 #EXTINF:-1 tvg-name="婚礼1" group-title="茂哥TV",婚礼1
 https://wj.lmlcyp.ccwu.cc/raw/mp4/09.29%E6%B0%B4%E6%99%B6%E5%A9%9A%E7%A4%BC%E6%88%90%E7%89%87.mp4
 #EXTINF:-1 tvg-name="婚礼2" group-title="茂哥TV",婚礼2
 https://wj.lmlcyp.ccwu.cc/raw/mp4/09.29%E6%B0%B4%E6%99%B6%E5%A9%9A%E7%A4%BC%E5%B0%8F%E7%89%87.mp4
-#EXTINF:-1 tvg-name="铺床" group-title="茂哥TV",铺床
-https://wj.lmlcyp.ccwu.cc/raw/mp4/%E6%96%B0%E5%A9%9A%E5%A9%9A%E6%88%BF%E9%93%BA%E5%BA%8A
 #EXTINF:-1 tvg-name="幸福家" group-title="茂哥TV",幸福家
 https://wj.lmlcyp.ccwu.cc/raw/mp4/1.mp4
-#EXTINF:-1 tvg-name="老李卡通" group-title="茂哥TV",老李卡通
-https://wj.lmlcyp.ccwu.cc/raw/mp4/2.mp4
 #EXTINF:-1 tvg-name="我们一家" group-title="茂哥TV",我们一家
 https://wj.lmlcyp.ccwu.cc/raw/mp4/3.mp4
-#EXTINF:-1 tvg-name="25年前" group-title="茂哥TV",25年前
-https://wj.lmlcyp.ccwu.cc/raw/mp4/VDO_0012.mp4
+#EXTINF:-1 tvg-name="老李卡通" group-title="茂哥TV",老李卡通
+https://wj.lmlcyp.ccwu.cc/raw/mp4/2.mp4
+#EXTINF:-1 tvg-name="铺床" group-title="茂哥TV",铺床
+https://wj.lmlcyp.ccwu.cc/raw/mp4/%E6%96%B0%E5%A9%9A%E5%A9%9A%E6%88%BF%E9%93%BA%E5%BA%8A
 #EXTINF:-1 tvg-id="CCTV1" tvg-logo="https://tb.zbds.top/logo/CCTV1.png" tvg-name="CCTV-1 综合" group-title="央视频道",CCTV-1 综合
 http://36.110.54.118:866/hls/1/index.m3u8
 #EXTINF:-1 tvg-id="CCTV1" tvg-logo="https://tb.zbds.top/logo/CCTV1.png" tvg-name="CCTV-1 综合" group-title="央视频道",CCTV-1 综合
@@ -662,11 +662,11 @@ http://45.192.97.170:8880/play/1847.m3u8
 #EXTINF:-1 tvg-id="CCTV16" tvg-logo="https://tb.zbds.top/logo/CCTV16.png" tvg-name="CCTV-16 奥林匹克" group-title="央视频道",CCTV-16 奥林匹克
 http://45.192.97.170:8880/play/1661.m3u8
 #EXTINF:-1 tvg-id="CCTV16" tvg-logo="https://tb.zbds.top/logo/CCTV16.png" tvg-name="CCTV-16 奥林匹克" group-title="央视频道",CCTV-16 奥林匹克
-http://45.192.97.170:8880/play/1711.m3u8
-#EXTINF:-1 tvg-id="CCTV16" tvg-logo="https://tb.zbds.top/logo/CCTV16.png" tvg-name="CCTV-16 奥林匹克" group-title="央视频道",CCTV-16 奥林匹克
 https://ysp.lml1971.ccwu.cc/cctv16/playlist.m3u8
 #EXTINF:-1 tvg-id="CCTV16" tvg-logo="https://tb.zbds.top/logo/CCTV16.png" tvg-name="CCTV-16 奥林匹克" group-title="央视频道",CCTV-16 奥林匹克
 http://45.192.97.170:8880/play/332.m3u8
+#EXTINF:-1 tvg-id="CCTV16" tvg-logo="https://tb.zbds.top/logo/CCTV16.png" tvg-name="CCTV-16 奥林匹克" group-title="央视频道",CCTV-16 奥林匹克
+http://45.192.97.170:8880/play/1711.m3u8
 #EXTINF:-1 tvg-id="CCTV16" tvg-logo="https://tb.zbds.top/logo/CCTV16.png" tvg-name="CCTV-16 奥林匹克" group-title="央视频道",CCTV-16 奥林匹克
 http://45.192.97.170:8880/play/1753.m3u8
 #EXTINF:-1 tvg-id="CCTV17" tvg-logo="https://tb.zbds.top/logo/CCTV17.png" tvg-name="CCTV-17 农业农村" group-title="央视频道",CCTV-17 农业农村
@@ -1765,6 +1765,8 @@ http://45.192.97.170:8880/play/153394.m3u8
 http://45.192.97.170:8880/play/153402.m3u8
 #EXTINF:-1 tvg-name="VIUTV6" group-title="香港频道",VIUTV6
 http://45.192.97.170:8880/play/153403.m3u8
+#EXTINF:-1 tvg-logo="https://tb.zbds.top/logo/%E5%85%AC%E8%A7%86.png" tvg-name="公视" group-title="香港频道",公视
+http://45.192.97.170:8880/play/153435.m3u8
 #EXTINF:-1 tvg-id="凤凰中文" tvg-logo="https://tb.zbds.top/logo/%E5%87%A4%E5%87%B0%E4%B8%AD%E6%96%87.png" tvg-name="凤凰中文" group-title="香港频道",凤凰中文
 http://45.192.97.170:8880/play/153395.m3u8
 #EXTINF:-1 tvg-id="凤凰中文" tvg-logo="https://tb.zbds.top/logo/%E5%87%A4%E5%87%B0%E4%B8%AD%E6%96%87.png" tvg-name="凤凰中文" group-title="香港频道",凤凰中文
@@ -1853,6 +1855,8 @@ http://45.192.97.170:8880/play/153444.m3u8
 http://45.192.97.170:8880/play/153409.m3u8
 #EXTINF:-1 tvg-logo="https://tb.zbds.top/logo/%E6%B0%91%E8%A7%86%E6%96%B0%E9%97%BB.png" tvg-name="民视新闻" group-title="台湾频道",民视新闻
 http://45.192.97.170:8880/play/153446.m3u8
+#EXTINF:-1 tvg-logo="https://tb.zbds.top/logo/%E6%B0%91%E8%A7%86%E6%97%85%E6%B8%B8.png" tvg-name="民视旅游" group-title="台湾频道",民视旅游
+http://45.192.97.170:8880/play/153447.m3u8
 #EXTINF:-1 tvg-logo="https://tb.zbds.top/logo/%E6%B0%91%E8%A7%86%E7%AC%AC%E4%B8%80%E5%8F%B0.png" tvg-name="民视第一台" group-title="台湾频道",民视第一台
 http://45.192.97.170:8880/play/153448.m3u8
 #EXTINF:-1 tvg-name="霹雳舞大叔" group-title="台湾频道",霹雳舞大叔
@@ -4129,6 +4133,8 @@ http://45.192.97.170:8880/play/359.m3u8
 http://45.192.97.170:8880/play/354.m3u8
 #EXTINF:-1 tvg-id="金鹰卡通" tvg-logo="https://tb.zbds.top/logo/%E9%87%91%E9%B9%B0%E5%8D%A1%E9%80%9A.png" tvg-name="金鹰卡通" group-title="官网网频",金鹰卡通
 http://45.192.97.170:8880/play/381.m3u8
+#EXTINF:-1 tvg-id="金鹰纪实" tvg-logo="https://tb.zbds.top/logo/%E9%87%91%E9%B9%B0%E7%BA%AA%E5%AE%9E.png" tvg-name="金鹰纪实" group-title="官网网频",金鹰纪实
+http://45.192.97.170:8880/play/387.m3u8
 #EXTINF:-1 tvg-logo="https://tb.zbds.top/logo/%E9%92%B1%E6%B1%9F%E9%83%BD%E5%B8%82.png" tvg-name="钱江都市" group-title="官网网频",钱江都市
 http://45.192.97.170:8880/play/345.m3u8
 #EXTINF:-1 tvg-name="齐鲁频道" group-title="官网网频",齐鲁频道
@@ -4901,9 +4907,9 @@ http://45.192.97.170:8880/play/6536.m3u8
 http://45.192.97.170:8880/play/6535.m3u8
 #EXTINF:-1 tvg-name="2021五首女声伤感DJ情歌精品" group-title="动感舞曲",2021五首女声伤感DJ情歌精品
 http://45.192.97.170:8880/play/6542.m3u8
-#EXTINF:-1 tvg-name="2021伤感洗脑神曲" group-title="动感舞曲",2021伤感洗脑神曲
+#EXTINF:-1 tvg-name="2021伤感洗脑神曲HD" group-title="动感舞曲",2021伤感洗脑神曲HD
 http://45.192.97.170:8880/play/6558.m3u8
-#EXTINF:-1 tvg-name="2021最佳伤感情歌" group-title="动感舞曲",2021最佳伤感情歌
+#EXTINF:-1 tvg-name="2021最佳伤感情歌HD" group-title="动感舞曲",2021最佳伤感情歌HD
 http://45.192.97.170:8880/play/6557.m3u8
 #EXTINF:-1 tvg-name="2021爆红《6首女生版伤感DJ》" group-title="动感舞曲",2021爆红《6首女生版伤感DJ》
 http://45.192.97.170:8880/play/6540.m3u8
@@ -4933,11 +4939,11 @@ http://45.192.97.170:8880/play/6527.m3u8
 http://45.192.97.170:8880/play/6532.m3u8
 #EXTINF:-1 tvg-name="【老歌DJ版】《精选8首》" group-title="动感舞曲",【老歌DJ版】《精选8首》
 http://45.192.97.170:8880/play/6534.m3u8
-#EXTINF:-1 tvg-name="云朵、刀郎、孙露、张雨生等经典怀旧歌曲6首" group-title="动感舞曲",云朵、刀郎、孙露、张雨生等经典怀旧歌曲6首
+#EXTINF:-1 tvg-name="云朵、刀郎、孙露、张雨生等经典怀旧歌曲6首HD" group-title="动感舞曲",云朵、刀郎、孙露、张雨生等经典怀旧歌曲6首HD
 http://45.192.97.170:8880/play/6554.m3u8
 #EXTINF:-1 tvg-name="几首绝美情歌DJ精选" group-title="动感舞曲",几首绝美情歌DJ精选
 http://45.192.97.170:8880/play/6525.m3u8
-#EXTINF:-1 tvg-name="刀郎经典歌曲7首：《西海情歌》《敖包相会》《情人》碰撞的惩罚" group-title="动感舞曲",刀郎经典歌曲7首：《西海情歌》《敖包相会》《情人》碰撞的惩罚
+#EXTINF:-1 tvg-name="刀郎经典歌曲7首：《西海情歌》《敖包相会》《情人》碰撞的惩罚HD" group-title="动感舞曲",刀郎经典歌曲7首：《西海情歌》《敖包相会》《情人》碰撞的惩罚HD
 http://45.192.97.170:8880/play/6552.m3u8
 #EXTINF:-1 tvg-name="刀郎经典歌曲《敖包相会》《西海情歌》等专辑金典老歌" group-title="动感舞曲",刀郎经典歌曲《敖包相会》《西海情歌》等专辑金典老歌
 http://45.192.97.170:8880/play/6551.m3u8
@@ -4945,7 +4951,7 @@ http://45.192.97.170:8880/play/6551.m3u8
 http://45.192.97.170:8880/play/6524.m3u8
 #EXTINF:-1 tvg-name="刀郎经典老歌合集《披着羊皮的狼》《西海情歌》《威胁的惩罚》" group-title="动感舞曲",刀郎经典老歌合集《披着羊皮的狼》《西海情歌》《威胁的惩罚》
 http://45.192.97.170:8880/play/6553.m3u8
-#EXTINF:-1 tvg-name="动听DJ情歌《红颜知己》《今夜为你醉》《别忘记我在等你》等" group-title="动感舞曲",动听DJ情歌《红颜知己》《今夜为你醉》《别忘记我在等你》等
+#EXTINF:-1 tvg-name="动听DJ情歌《红颜知己》《今夜为你醉》《别忘记我在等你》等HD" group-title="动感舞曲",动听DJ情歌《红颜知己》《今夜为你醉》《别忘记我在等你》等HD
 http://45.192.97.170:8880/play/6546.m3u8
 #EXTINF:-1 tvg-name="劲爆DJ串烧" group-title="动感舞曲",劲爆DJ串烧
 http://45.192.97.170:8880/play/6520.m3u8
@@ -4967,7 +4973,7 @@ http://45.192.97.170:8880/play/6550.m3u8
 http://45.192.97.170:8880/play/6528.m3u8
 #EXTINF:-1 tvg-name="粤语和华语经典歌曲【完整版】" group-title="动感舞曲",粤语和华语经典歌曲【完整版】
 http://45.192.97.170:8880/play/6538.m3u8
-#EXTINF:-1 tvg-name="美人热舞洗脑DJ舞曲" group-title="动感舞曲",美人热舞洗脑DJ舞曲
+#EXTINF:-1 tvg-name="美人热舞洗脑DJ舞曲HD" group-title="动感舞曲",美人热舞洗脑DJ舞曲HD
 http://45.192.97.170:8880/play/6541.m3u8
 #EXTINF:-1 tvg-name="美酒加咖啡龙飘飘" group-title="动感舞曲",美酒加咖啡龙飘飘
 http://45.192.97.170:8880/play/6523.m3u8
@@ -5059,6 +5065,8 @@ http://45.192.97.170:8880/play/1435.m3u8
 http://45.192.97.170:8880/play/1434.m3u8
 #EXTINF:-1 tvg-name="吉林新闻综合广播" group-title="网络电台",吉林新闻综合广播
 http://45.192.97.170:8880/play/1433.m3u8
+#EXTINF:-1 tvg-name="吉林音乐" group-title="网络电台",吉林音乐
+http://45.192.97.170:8880/play/1194.m3u8
 #EXTINF:-1 tvg-name="呼伦贝尔汉语广播" group-title="网络电台",呼伦贝尔汉语广播
 http://45.192.97.170:8880/play/1264.m3u8
 #EXTINF:-1 tvg-name="呼伦贝尔蒙语广播" group-title="网络电台",呼伦贝尔蒙语广播
@@ -5137,6 +5145,8 @@ http://45.192.97.170:8880/play/1268.m3u8
 http://45.192.97.170:8880/play/1304.m3u8
 #EXTINF:-1 tvg-name="广西综合广播" group-title="网络电台",广西综合广播
 http://45.192.97.170:8880/play/1269.m3u8
+#EXTINF:-1 tvg-name="广西音乐" group-title="网络电台",广西音乐
+http://45.192.97.170:8880/play/1190.m3u8
 #EXTINF:-1 tvg-name="广西音乐广播" group-title="网络电台",广西音乐广播
 http://45.192.97.170:8880/play/1492.m3u8
 #EXTINF:-1 tvg-name="延边文艺生活广播" group-title="网络电台",延边文艺生活广播
