@@ -138,6 +138,7 @@ jobs:
       - name: B1 抓流实测 + 测速择优
         if: github.event.inputs.enable_enhance != 'false'
         continue-on-error: true
+        timeout-minutes: 30      # ★ 超时兜底：测速/探测再慢也不会拖垮整个 job
         env:
           MIN_HEIGHT: ${{ github.event.inputs.min_height || '720' }}
           FORCE_KEEP: "true"
@@ -150,16 +151,18 @@ jobs:
           PROBE_WORKERS: "8"        # 并发数
           PROBE_MAX_ITEMS: "300"    # 每轮最多探测条数
           PROBE_BUDGET_SEC: "900"   # 探测总耗时上限 15 分钟
-          SPEED_TIMEOUT: "2"        # 单条 HEAD 上限
+          SPEED_TIMEOUT: "2"        # 单条首包探测上限
           SPEED_WORKERS: "32"       # 并发数
-          SPEED_MAX_ITEMS: "2000"
-          SPEED_BUDGET_SEC: "240"   # 测速总耗时上限 4 分钟
+          SPEED_MAX_ITEMS: "4000"   # 单轮最多探测条数（覆盖全部源）
+          SPEED_BUDGET_SEC: "300"   # 测速总耗时上限 5 分钟
+          SPEED_READ_BYTES: "1"     # 首包读取字节数（只取首包即断，不整段下载）
         run: python scripts/aggregate.py --in tv.txt --out tv.txt
 
       - name: B2 规范化 + 断言
         id: enhance_check
         if: github.event.inputs.enable_enhance != 'false'
         continue-on-error: true
+        timeout-minutes: 10
         run: |
           python scripts/normalize_tv.py
           python scripts/ci_assert.py tv.txt

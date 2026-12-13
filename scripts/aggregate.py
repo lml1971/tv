@@ -33,7 +33,11 @@ from collections import OrderedDict
 from canonical import canonical_name
 from output import write_txt, write_m3u, order_groups, classify_channel, merge_group_name
 from validate_lite import validate_urls
-from speed_test_lite import speed_test as lite_speed_test, speed_sort_key
+from speed_test_lite import (
+    speed_test as lite_speed_test,
+    cached_results as cached_speed_results,
+    speed_sort_key,
+)
 from probe_resolution import probe_batch, relabel_name
 
 SOURCES_FILE = "sources.txt"             # ★ 上游源列表（可修改：仓库根目录 sources.txt）
@@ -514,20 +518,27 @@ def regroup_and_write(items, dst: str, mgou_items=None):
         print(f"[INFO] 清晰度门槛 <{MIN_HEIGHT}p 舍弃 {below} 条"
               f"（保守保留无标注 {kept_fb} 条）")
 
-    # ---- [阶段 4] 测速择优（并发 + 双预算，测试所有唯一 URL）----
+    # ---- [阶段 4] 测速择优（并发 + 双预算，按「每个节目的源」排序）----
+    # ★ 被调用时先测首包耗时：同一频道的多条源里，快者在前、判死沉底，
+    #   播放器开局就先拿到最快的线路，避免一上来就卡在慢/死源上。
+    # ★ 无论是否开启网络测速都参与排序：关闭网络测速时仅读本地缓存（零网络、
+    #   不阻塞），保证快速通道的产物同样按速度排序。测速只是优化项，任何异常
+    #   都只跳过排序，绝不让整个聚合失败。
     speed_results = {}
-    if os.environ.get("DISABLE_SPEED") != "1":
-        # ★ 测试所有唯一 URL（不再只测每频道一条代表线路）
-        #   同一频道的多个不同 URL 源全部保留，按响应速度择优排序
-        seen, all_urls = set(), []
-        for g, nm, url in other:
-            if url not in seen:
-                seen.add(url)
-                all_urls.append((f"{g}|{nm}", url))
-        try:
+    seen, all_urls = set(), []
+    for g, nm, url in other:
+        if url not in seen:
+            seen.add(url)
+            all_urls.append((f"{g}|{nm}", url))
+    try:
+        if os.environ.get("DISABLE_SPEED") == "1":
+            speed_results = cached_speed_results(all_urls)
+            if speed_results:
+                print(f"[SPEED] 已关闭网络测速，按缓存为 {len(speed_results)} 条源排序")
+        else:
             speed_results = lite_speed_test(all_urls)
-        except Exception as e:
-            print(f"[WARN] 测速异常，跳过择优: {e}", file=sys.stderr)
+    except Exception as e:
+        print(f"[WARN] 测速异常，跳过择优: {e}", file=sys.stderr)
 
     # ---- [阶段 5] 最终写出（此处归一，保证命名满足 CI 断言）----
     _write_out([(g, canonical_name(nm), u) for g, nm, u in other],

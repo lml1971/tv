@@ -17,6 +17,7 @@ from collections import OrderedDict
 
 from canonical import canonical_name, split_clarity
 from output import write_txt, write_m3u, order_groups, classify_channel, merge_group_name
+from speed_test_lite import cached_results, speed_sort_key
 
 OUTPUT = "tv.txt"
 MGOU_GROUP = "茂哥TV"
@@ -99,6 +100,15 @@ def build(path: str = OUTPUT):
     groups += list(buckets.items())
 
     # ---- 组内：清晰度标签折叠 + 排序（茂哥TV 除外，顺序人工维护）----
+    # ★ 每个节目的多条源按首包耗时排序：快者在前、未测居中、判死沉底。
+    #   这里只读本地缓存（零网络），即使上游没跑测速也能保住上次的速度序，
+    #   保证「最终产物」一定是速度序，播放器开局不会先撞慢源/死源。
+    speed_results = {}
+    try:
+        speed_results = cached_results([(nm, url) for _, items in groups
+                                        for nm, url in items])
+    except Exception:
+        speed_results = {}
     folded = 0
     final = []
     for g, items in groups:
@@ -118,7 +128,8 @@ def build(path: str = OUTPUT):
                     continue
                 seen2_urls.add(url)
                 merged.append((nm, url))
-            items = sorted(merged, key=lambda nu: _sort_key(nu[0]))
+            items = sorted(merged, key=lambda nu: (
+                _sort_key(nu[0]), speed_sort_key(nu[1], speed_results)))
         final.append((g, items))
     # ---- 组间排队：茂哥TV 钉在首位，其余 央视→卫视→地方→港澳台/国际→其他（同档保持原顺序）----
     final = order_groups(final, pin_first=KEEP_ORDER_GROUPS)
