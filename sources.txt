@@ -6,6 +6,6 @@
 # ============================================================
 https://ysp.lml1971.ccwu.cc/txt
 https://raw.githubusercontent.com/lml1971/tv/refs/heads/main/tv1.txt
-https://raw.githubusercontent.com/JE668/m3u-checker-max/refs/heads/main/output/live.m3u
+https://raw.githubusercontent.com/kakaxi-1/IPTV/refs/heads/main/ipv4.txt
 https://live.hacks.tools/tv/ipv4/categories/央视频道.m3u
 https://txt.lml1971.ccwu.cc
