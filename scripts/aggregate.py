@@ -1,27 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""aggregate.py —— 多源聚合（不重新分组）+ 剔除无效源 + 茂哥TV 置顶，产出 tv.txt / tv.m3u。
+"""aggregate.py —— 多源聚合、语义分组、URL 去重与测速择优。
 
-本版核心逻辑（相对旧版的关键变化）：
-    ★ 不再按关键词重新分组：频道沿用上游源自己的分组
-      （txt 的「组名,#genre#」头 / m3u 的 group-title 属性），
-      上游叫什么组，产物就叫什么组。
-    ★ 跨源组名冲突时按出现顺序加序号区分：
-      第二个同名组 →「组名2」，第三个 →「组名3」……
-    ★ 组名黑名单：group_blacklist.txt 命中的分组整组剔除。
-    ★ 频道名黑名单：name_blacklist.txt 命中的节目整条剔除。
-    ★ 无效源剔除：validate_lite.py 并发探测，连接失败 / 404 / 410 判死剔除。
-    ★ 茂哥TV 置顶不变：mgou_tv.txt 完全隔离，不参与黑名单 / 探测 / 剔除 / 排序。
-    ★ 自动识别 txt / m3u：按内容探测格式，无需在 sources.txt 标注类型。
-    ★ 双格式产出：tv.txt 与 tv.m3u 同步写出（组名、条目、顺序完全一致）。
-
-后期可变量（改哪里）：
-    · 上游源列表         sources.txt（仓库根目录，一行一个 URL）
-    · 置顶节目           mgou_tv.txt（仓库根目录，格式「节目名,地址」）
-    · 组名黑名单         group_blacklist.txt（仓库根目录，每行一个组名）
-    · 频道名黑名单       name_blacklist.txt（仓库根目录，每行一个频道名）
-    · 运行参数           .github/workflows/live-aggregator.yml 各 step 的 env（含注释）
-    · 探测参数           scripts/validate_lite.py 顶部注释
+核心约束：
+    ★ 分组统一由 output.classify_channel 判定；无法可靠分组的节目直接舍弃。
+    ★ 所有来源的同一标准组直接合并，不再给同名组加序号。
+    ★ 按完整 URL 全局去重；同频道不同 URL 保留，并按首包速度排序。
+    ★ 无效源剔除、分辨率探测和测速均有超时/预算，测速异常不阻断聚合。
+    ★ 茂哥TV 只认 mgou_tv.txt，保持人工顺序并置顶。
+    ★ --snapshot 保存已清洗但未归一的中间条目，供增强阶段复用，
+      避免二次抓取，也保留分辨率标签供 ffprobe 实测。
+    ★ tv.txt 与 tv.m3u 由同一份分组结果同步写出。
 """
 import os
 import re
@@ -39,7 +28,7 @@ from speed_test_lite import (
 )
 from probe_resolution import probe_batch, relabel_name
 from grouping_common import (
-    VALID_SCHEMES, HTTP_SCHEMES, DIRTY_NAME_MARKERS, UNGROUPED, MGOU_GROUP,
+    VALID_SCHEMES, HTTP_SCHEMES, DIRTY_NAME_MARKERS, MGOU_GROUP,
     parse_txt_groups, parse_m3u_groups, looks_like_m3u,
 )
 
@@ -123,9 +112,10 @@ def aggregate(sources):
             print(f"[WARN] 解析失败，跳过: {src} ({e})", file=sys.stderr)
             sources_items.append([])
             continue
-        # 源内按 URL 去重（保留首次出现的组名/频道名）
-        lst = list(_dedup_by_url((g, nm, u) for g, nm, u in items
-                                 if nm and u.startswith(VALID_SCHEMES)).values())
+        # 这里不提前按 URL 去重：若同 URL 的首条无法分组、后续条目可分组，
+        # 提前去重会误杀有效源。最终由 output.build_groups 在归类后全局去重。
+        lst = [(g, nm, u) for g, nm, u in items
+               if nm and u.startswith(VALID_SCHEMES)]
         groups = len({g for g, _, _ in lst})
         sources_items.append(lst)
         ok += 1
@@ -202,32 +192,6 @@ def drop_reserved_group(sources_items):
     return out
 
 
-def renumber_groups(sources_items):
-    """跨源组名冲突时按出现顺序加序号：第二个同名组 →「组名2」，依此类推。
-
-    同一源内同名组合并为一个组；「茂哥TV」为保留名（置顶区专用）。
-    """
-    taken = {MGOU_GROUP}
-    out = []
-    for src in sources_items:
-        mapped = {}
-        res = []
-        for g, nm, url in src:
-            if g not in mapped:
-                if g not in taken:
-                    mapped[g] = g
-                else:
-                    n = 2
-                    while f"{g}{n}" in taken:
-                        n += 1
-                    mapped[g] = f"{g}{n}"
-                    print(f"[GROUP] 组名冲突：「{g}」→「{mapped[g]}」")
-                taken.add(mapped[g])
-            res.append((mapped[g], nm, url))
-        out.append(res)
-    return out
-
-
 # ==================== [3] 规范化与写出 ====================
 
 def normalize_text_line(name: str, url: str):
@@ -240,20 +204,12 @@ def normalize_text_line(name: str, url: str):
 
 
 def write_raw(items, path: str = RAW_OUTPUT):
-    """调试用：扁平中间产物（保留组名，不写 m3u）。"""
+    """写出保留原始组名和清晰度标签的扁平快照（不写 m3u）。"""
     groups = OrderedDict()
     for g, nm, url in items:
         groups.setdefault(g, []).append((nm, url))
     write_txt(list(groups.items()), path)
-    print(f"[DONE] 调试中间产物 {path}（{len(items)} 条，跳过正式写出）")
-
-
-def _dedup_by_url(items):
-    """按 URL 去重，保留首次出现顺序 → OrderedDict[url] = (组名, 频道名, 地址)。"""
-    out = OrderedDict()
-    for g, nm, u in items:
-        out.setdefault(u, (g, nm, u))
-    return out
+    print(f"[SNAPSHOT] {path}（{len(items)} 条）")
 
 
 def _load_mgou_items() -> list:
@@ -265,8 +221,8 @@ def _load_mgou_items() -> list:
         mgou, _ = split_mgou(items)
         dedup = OrderedDict()
         for nm, url in mgou:
-            dedup.setdefault((nm, url), True)
-        items = list(dedup.keys())
+            dedup.setdefault(url, (nm, url))  # 置顶区同样按 URL 去重，顺序不变
+        items = list(dedup.values())
         print(f"[MGOU] 置顶源 {MGOU_FILE} -> {len(items)} 条（完全隔离、不参与黑名单 / 探测 / 剔除）")
         return items
     except Exception as e:
@@ -286,10 +242,10 @@ def split_mgou(items):
 
 
 def _strip_mgou(items):
-    """入口防御：硬性剥离名称含「茂哥TV」的条目（防止上游伪装混入置顶区）。"""
+    """入口防御：剥离同名组或名称含「茂哥TV」的普通条目，置顶区只认人工文件。"""
     others, leaked = [], 0
     for g, nm, url in items:
-        if MGOU_GROUP in (nm or ""):
+        if g == MGOU_GROUP or MGOU_GROUP in (nm or ""):
             leaked += 1
         else:
             others.append((g, nm, url))
@@ -345,18 +301,11 @@ def _write_out(items, mgou_items, dst, speed_results=None, label="[DONE]"):
     return total
 
 
-def regroup_and_write(items, dst: str, mgou_items=None):
-    """主管线：黑名单 → 门槛 → 剔除无效源 → 保底写出 → 实测 → 测速 → 最终写出。"""
+def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
+    """主管线：清洗 → 保底写出 → 实测 → 测速 → 最终写出。"""
     if mgou_items is None:
         mgou_items = []
-    # ★ 硬隔离：置顶区只认「首个茂哥TV 分组」的条目，保持 mgou_tv.txt 的人工顺序；
-    #   上游同名组条目由 _strip_mgou 剥离，不参与置顶/排序。
-    first = next((i for i, (g, _, _) in enumerate(items) if g == MGOU_GROUP), len(items))
-    fetched_mgou = [(nm, u) for g, nm, u in items[:first] if g == MGOU_GROUP]
-    if fetched_mgou:
-        # 上游同名组条目不并入置顶区（名称顺序无法保证与人工维护一致），
-        # 由 _strip_mgou 剥回普通区，置顶区完全由 mgou_tv.txt 决定。
-        print(f"[MGOU] 忽略上游「{MGOU_GROUP}」组 {len(fetched_mgou)} 条，置顶区以 {MGOU_FILE} 为准")
+    # 置顶区只认 mgou_tv.txt；普通条目即使伪装成同名组也不进入置顶区。
     other = _strip_mgou(items)
 
     # ---- [阶段 0a] 频道名黑名单 ----
@@ -376,11 +325,12 @@ def regroup_and_write(items, dst: str, mgou_items=None):
         if before != len(other):
             print(f"[INFO] 名称标签门槛 <{MIN_HEIGHT}p 预筛 {before - len(other)} 条")
 
-    # ---- [阶段 0c] 去重（按 URL 完全相同去重，不同 URL 全部保留）----
-    other = list(_dedup_by_url(other).values())
-
-    # ---- [阶段 0d] 剔除无效源（并发探测，带缓存与预算）----
+    # ---- [阶段 0c] 剔除无效源（并发探测，带缓存与预算）----
     other, _vdropped = validate_stage(other)
+
+    # 增强阶段复用这一份已清洗、仍带清晰度标签的条目，不重复抓取和有效性探测。
+    if snapshot:
+        write_raw(other, snapshot)
 
     # ---- [阶段 1] 保底写出 ----
     # 纯 CPU 秒级完成。即使后面的抓流/测速把 job 拖到超时被取消，
@@ -480,21 +430,27 @@ def _bootstrap(dst: str, mgou_items: list):
 def main():
     import argparse
     parser = argparse.ArgumentParser(
-        description="多源聚合（不重新分组）+ 剔除无效源，产出 tv.txt / tv.m3u")
+        description="多源聚合 + 语义分组 + URL 去重 + 测速排序，产出 tv.txt / tv.m3u")
     parser.add_argument("--no-final", action="store_true", help="只产出扁平 tv_raw.txt（调试）")
     parser.add_argument("--in", dest="infile", default=None, help="指定输入文件（跳过抓取）")
     parser.add_argument("--out", dest="outfile", default=OUTPUT, help="最终输出路径")
+    parser.add_argument("--snapshot", default=None, help="保存供增强阶段复用的已清洗中间条目")
     args = parser.parse_args()
 
     mgou_items = _load_mgou_items()
 
     if args.infile:
         if not os.path.exists(args.infile):
+            keep = os.environ.get("FORCE_KEEP", "true").lower() in ("1", "true", "yes")
+            if keep and os.path.exists(args.outfile):
+                print(f"[WARN] 输入文件 {args.infile} 不存在，保留已有 {args.outfile}", file=sys.stderr)
+                sys.exit(0)
             print(f"[WARN] 输入文件不存在: {args.infile}", file=sys.stderr)
             _bootstrap(args.outfile, mgou_items)
         file_mgou, other = split_mgou(parse_m3u_or_txt(_read_text(args.infile)))
-        if file_mgou:
-            mgou_items = list(OrderedDict.fromkeys(mgou_items + file_mgou))
+        if file_mgou and not mgou_items:
+            # 仅在人工置顶文件缺失时回退到输入中的置顶区，且按 URL 去重。
+            mgou_items = list(OrderedDict((url, (nm, url)) for nm, url in file_mgou).values())
         sources_items = [other]
         print(f"[AGG] 从 {args.infile} 读取 {len(other)} 条（跳过抓取）")
     else:
@@ -507,11 +463,10 @@ def main():
             _bootstrap(args.outfile, mgou_items)
         sources_items = aggregate(sources)
 
-    # ---- 组名处理：黑名单 → 保留组剥离 → 冲突加序号 ----
+    # ---- 组名处理：黑名单 + 保留组剥离；标准组在 build_groups 统一归类合并 ----
     group_bl = _load_blacklist(GROUP_BLACKLIST_FILE, "组名黑名单")
     sources_items, _ = apply_group_blacklist(sources_items, group_bl)
     sources_items = drop_reserved_group(sources_items)
-    sources_items = renumber_groups(sources_items)
 
     items = [t for src in sources_items for t in src]
     if not items:
@@ -522,16 +477,12 @@ def main():
             sys.exit(0)
         _bootstrap(args.outfile, mgou_items)
 
-    cleaned, seen_urls = [], set()
+    cleaned = []
     for g, nm, url in items:
         pair = normalize_text_line(nm, url)
         if pair is None:
             continue
         nm2, url2 = pair
-        # ★ 按 URL 去重：同一 URL 只保留一条；不同 URL 即使频道名相同也全部保留
-        if url2 in seen_urls:
-            continue
-        seen_urls.add(url2)
         cleaned.append((g, nm2, url2))
 
     # ★ --no-final 产出带组名的扁平调试中间产物
@@ -540,7 +491,8 @@ def main():
         print(f"[DONE] 调试中间产物 {RAW_OUTPUT}（{len(cleaned)} 条，跳过正式写出）")
         return
 
-    regroup_and_write(cleaned, args.outfile, mgou_items=mgou_items)
+    regroup_and_write(cleaned, args.outfile, mgou_items=mgou_items,
+                      snapshot=args.snapshot)
 
 
 if __name__ == "__main__":

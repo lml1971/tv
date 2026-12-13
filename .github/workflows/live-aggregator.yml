@@ -35,9 +35,11 @@ permissions:
 
 env:
   PYTHONUNBUFFERED: "1"
-  MIN_HEIGHT: ${{ github.event.inputs.min_height || 720 }}
+  MIN_HEIGHT: ${{ github.event.inputs.min_height || '720' }}
   FORCE_KEEP: "true"
-  # ★ 无效源剔除参数（阶段 A / B 共用，只写一处）
+  # 图标校验只保留固定总预算；超时省略剩余图标，不阻塞直播源主链路。
+  LOGO_BUDGET_SEC: "20"
+  # ★ 无效源剔除参数（阶段 A 使用）
   VALIDATE_TIMEOUT: "3"       # 单条探测超时（秒）
   VALIDATE_WORKERS: "32"      # 并发线程数
   VALIDATE_MAX_ITEMS: "3000"  # 单轮最多探测条数
@@ -77,12 +79,14 @@ jobs:
 
       # ==========================================================
       #  阶段 A · 快速通道
-      #  不抓流、不测速，几分钟内必定产出并推送 tv.txt。
-      #  这是"保命"通道：无论阶段 B 是否超时/失败，仓库当天都有可用列表。
+      #  不抓流、不联网测速，先产出合法列表；通过断言后才推送 tv.txt。
+      #  这是"保命"通道：无论阶段 B 是否超时/失败，都保留阶段 A 的可用列表。
       # ==========================================================
 
-      - name: A1 聚合（不探测 / 不测速）
+      - name: A1 聚合（不抓流 / 不联网测速）
+        id: fast_aggregate
         env:
+          EARLY_WRITE: "false"    # 快速阶段无高风险步骤，最终写出一次即可
           DISABLE_PROBE: "1"
           DISABLE_SPEED: "1"
           VALIDATE_BUDGET_SEC: "180"  # 单轮探测总耗时上限（秒）
@@ -90,7 +94,7 @@ jobs:
           REQUEST_TIMEOUT: "15"
         run: |
           set +e
-          python scripts/aggregate.py
+          python scripts/aggregate.py --snapshot .aggregate-input.txt
           code=$?
           if [ "$code" -ne 0 ]; then
             echo "::warning::aggregate 退出码 $code；尝试保留已有 tv.txt 继续"
@@ -98,22 +102,24 @@ jobs:
           fi
 
       - name: A2 规范化（同步产出 tv.txt + tv.m3u）
+        id: fast_normalize
         run: |
           [ -s tv.txt ] || { echo "::error::tv.txt 缺失或为空"; exit 1; }
           python scripts/normalize_tv.py
           [ -s tv.m3u ] || { echo "::error::tv.m3u 缺失"; exit 1; }
 
-      - name: A3 断言（宽松：上游全挂仅警告）
+      - name: A3 断言（分组 / URL 唯一 / 速度顺序 / 双格式）
+        id: fast_check
         run: python scripts/ci_assert.py tv.txt
 
-      # if: always() —— 即使 A3 标红也要把产物推上去，保证订阅端不断源
+      # 断言失败宁可不推送，也不能再把坏产物覆盖到订阅地址。
       - name: A4 提交并推送（保命提交）
-        if: always()
+        if: always() && steps.fast_check.outcome == 'success'
         run: 'bash .github/scripts/commit_push.sh "chore: daily update tv.txt + tv.m3u"'
 
       # ==========================================================
       #  阶段 B · 增强通道（可选）
-      #  复用阶段 A 的 tv.txt，抓流实测真实分辨率 + 测速择优。
+      #  复用阶段 A 的中间快照，不重复抓取 / 有效性探测，只做分辨率实测 + 测速。
       #  条数 / 时间双预算，超时只损失优化，不影响已推送的 tv.txt。
       # ==========================================================
 
@@ -122,7 +128,9 @@ jobs:
         continue-on-error: true
         timeout-minutes: 30      # ★ 超时兜底：测速/探测再慢也不会拖垮整个 job
         env:
-          VALIDATE_BUDGET_SEC: "240"
+          # 中间快照已在 A1 完成有效性探测，增强阶段只增加实测和测速。
+          EARLY_WRITE: "false"    # 不提前覆盖阶段 A 产物，超时就保留快速通道结果
+          DISABLE_VALIDATE: "1"
           PROBE_TIMEOUT: "8"        # 单条 ffprobe 上限
           PROBE_WORKERS: "8"        # 并发数
           PROBE_MAX_ITEMS: "300"    # 每轮最多探测条数
@@ -132,7 +140,9 @@ jobs:
           SPEED_MAX_ITEMS: "4000"   # 单轮最多探测条数（覆盖全部源）
           SPEED_BUDGET_SEC: "300"   # 测速总耗时上限 5 分钟
           SPEED_READ_BYTES: "1"     # 首包读取字节数（只取首包即断，不整段下载）
-        run: python scripts/aggregate.py --in tv.txt --out tv.txt
+        run: |
+          [ -s .aggregate-input.txt ] || { echo "::warning::缺少增强输入，保留阶段 A 产物"; exit 1; }
+          python scripts/aggregate.py --in .aggregate-input.txt --out tv.txt
 
       - name: B2 规范化 + 断言
         id: enhance_check

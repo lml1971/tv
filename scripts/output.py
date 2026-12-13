@@ -1,26 +1,24 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""output.py —— 产物写出：tv.txt + tv.m3u 双格式（aggregate / normalize 共用）。
-分组结构统一传入：[(组名, [(频道名, 地址), ...]), ...]，顺序即写出顺序。
-order_groups() 负责组间排队：「茂哥TV」钉在首位，其余
-央视 → 卫视 → 地方 → 香港 → 台湾/澳门 → 体育 → 影视 → 新闻 → 少儿 → 其余（同档保持出现先后）。
+"""output.py —— 语义分组、URL 去重、速度排序与双格式写出。
 
-is_central_channel() 判断频道名是否属于央视（CCTV/CGTN/CETV/CHC），
-用于将所有央视频道从多个上游组合并到单一「央视频道」组。
-merge_group_name() 将上游含关键词的组名合并到统一分组名。
+分组只走 classify_channel()：先识别频道名的强特征，再使用可识别的上游组名；
+两者都无法判断时返回 None，由 build_groups() 直接舍弃，不再产出
+「未分组」「其他」或任意上游组名。所有来源的同一频道合并到同一标准组。
 
-组名 / 频道名里若混入逗号、引号、换行，会破坏 txt / m3u 行结构，
-写出前统一清洗（逗号 → 全角，引号 → 单引号）。
+build_groups() 是产物组装的唯一入口：归类后按 URL 全局去重（置顶区优先），
+组内先按频道名排列，同一频道的多条线路再按首包速度排列。组间顺序由
+GROUP_ORDER 固定，tv.txt 与 tv.m3u 始终使用同一份分组结果。
 
-tv.m3u 在表头挂 EPG 节目单地址，并为每个频道写 tvg-id（节目单匹配 ID）
-与 tvg-logo（节目图标）；图标地址在写出时并发校验，只保留真实存在的图，
-避免客户端显示裂图。
+tv.m3u 在表头挂 EPG 节目单地址，并可写 tvg-id / tvg-logo；图标校验使用
+LOGO_BUDGET_SEC 总预算，超时只省略剩余图标，不会拖住聚合任务。
 """
 
 import json
 import os
 import re
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -33,6 +31,17 @@ M3U_HEAD = "#EXTM3U"
 CENTRAL_GROUP = "央视频道"
 _MGOU_GROUP = "茂哥TV"
 _CENTRAL_RE = re.compile(r"^(CCTV|央视|CGTN|CETV|CHC|中国教育)", re.I)
+
+# 唯一允许出现在产物中的普通分组；顺序就是最终展示顺序。
+GROUP_ORDER = (
+    "央视频道", "卫视频道", "地方频道",
+    "香港频道", "台湾频道", "澳门频道", "国际频道",
+    "体育频道", "电影频道", "新闻频道", "少儿频道", "纪实频道",
+    "财经频道", "音乐频道", "广播频道", "戏曲频道", "教育频道",
+    "社会与法频道", "生活频道",
+)
+CANONICAL_GROUPS = frozenset(GROUP_ORDER)
+_GROUP_RANK = {name: i for i, name in enumerate(GROUP_ORDER, 1)}
 
 # ==================== 节目单（EPG）====================
 # 频道 id 即频道名（CCTV1 / CCTV5+ / 湖南卫视 …）
@@ -66,7 +75,8 @@ _EPG_IDS = frozenset({
 # ==================== 节目图标 ====================
 LOGO_BASE = "https://tb.zbds.top/logo/"
 _LOGO_UA = "Mozilla/5.0 (compatible; IPTV-Aggregator/2.0)"
-_LOGO_TIMEOUT = 8
+_LOGO_TIMEOUT = float(os.environ.get("LOGO_TIMEOUT", "2"))
+_LOGO_BUDGET_SEC = float(os.environ.get("LOGO_BUDGET_SEC", "20"))
 _LOGO_WORKERS = 16
 _logo_cache = {}  # 频道名 -> 图标地址 / None（进程内缓存）
 _LOGO_CACHE_FILE = os.environ.get(
@@ -133,11 +143,13 @@ def _logo_exists(url: str) -> bool:
     return False
 
 
-def _resolve_one(name: str):
+def _resolve_one(name: str, deadline=None):
     if name in _logo_cache:
         return _logo_cache[name]
     found = None
     for key in _logo_keys(name):
+        if deadline is not None and time.monotonic() >= deadline:
+            break
         url = LOGO_BASE + urllib.parse.quote(key) + ".png"
         if _logo_exists(url):
             found = url
@@ -156,8 +168,11 @@ def resolve_logos(names):
             pass
     uniq = list(dict.fromkeys(n for n in names if n and n not in _logo_cache))
     if uniq and os.environ.get("DISABLE_LOGOS", "").lower() not in ("1", "true", "yes"):
+        # map 会一次性排队，但每个任务在发起请求前检查 deadline；预算耗尽后
+        # 排队任务立即返回，最多只剩正在执行的请求（单请求有独立超时）。
+        deadline = time.monotonic() + max(0, _LOGO_BUDGET_SEC)
         with ThreadPoolExecutor(max_workers=_LOGO_WORKERS) as ex:
-            list(ex.map(_resolve_one, uniq))
+            list(ex.map(lambda n: _resolve_one(n, deadline), uniq))
         try:
             with open(_LOGO_CACHE_FILE, "w", encoding="utf-8") as f:
                 json.dump(_logo_cache, f, ensure_ascii=False)
@@ -171,39 +186,7 @@ def is_central_channel(name: str) -> bool:
     return bool(_CENTRAL_RE.match(name or ""))
 
 
-# ==================== 分组合并：按关键词将上游组名归并 ====================
-# 顺序很重要：先匹配更具体的关键词，再匹配更宽泛的。
-# 「港澳台」「港台」是混合地域统称，无法判定归属，保留原名交给
-# classify_channel() 按频道名逐个精确分流到香港/台湾/澳门，避免整组误并入香港。
-_GROUP_MERGE_RULES = [
-    ("央视", "央视频道"),
-    ("卫视", "卫视频道"),
-    ("地方", "地方频道"),
-    ("香港", "香港频道"),
-    ("台湾", "台湾频道"),
-    ("澳门", "澳门频道"),
-]
-
-
-def merge_group_name(group: str) -> str:
-    """将上游组名合并到统一分组名。
-
-    · 含「央视」→ 央视频道；含「卫视」→ 卫视频道；含「地方」→ 地方频道
-    · 含「香港」→ 香港频道；含「台湾」→ 台湾频道；含「澳门」→ 澳门频道
-    · 「港澳台」「港台」等混合地域统称保留原名，交给 classify_channel 按频道名分流
-    · 「茂哥TV」「其他」「未分组」等保留原名，不合并
-    · 其余组名原样返回
-    """
-    g = (group or "").strip()
-    if not g or g == _MGOU_GROUP or g in ("其他", "其他频道", "未分组"):
-        return g
-    for kw, target in _GROUP_MERGE_RULES:
-        if kw in g:
-            return target
-    return g
-
-
-# 组内排序：CCTV 按编号升序，其余按名称（aggregate / normalize 共用）
+# ==================== 组内排序 ====================
 _CCTV_RE = re.compile(r"CCTV[- ]?(\d+)")
 
 
@@ -216,171 +199,177 @@ def channel_sort_key(name: str):
 
 
 def build_groups(items, mgou_items=None, speed_results=None, sort=True):
-    """把扁平 [(组名, 频道名, 地址), ...] 组装成有序分组结构（全场唯一实现）。
+    """把扁平 [(组名, 频道名, 地址), ...] 组装成唯一、有序的标准分组。
 
-    ★ aggregate（保底写出 / 最终写出）与 normalize_tv 共用本函数，
-      分组归类、去重、排序、组间排队只此一份，杜绝多处逻辑漂移。
-
-    步骤：
-        1. 频道名→分组归类：classify_channel 命中则用其分组，否则 merge_group_name。
-        2. 组内按 (频道名, 地址) 去重，保留首次出现顺序。
-        3. 茂哥TV 强制置顶（条目顺序由 mgou_tv.txt 人工维护，不排序）。
-        4. 其余组组内排序（CCTV 编号序 + 测速快者在前），组间按档排队。
-    items 里的频道名应已 canonical 归一（调用方负责）。
-    返回 [(组名, [(频道名, 地址), ...]), ...]。
+    归类先于去重：无法归类的条目直接舍弃，不能占用 URL；之后按完整 URL
+    全局去重，茂哥TV 置顶区优先，其余保留首次出现的可归类条目。不同 URL
+    即使属于同一频道也全部保留，并按 speed_sort_key 快者在前、未测居中、
+    判死沉底。调用方负责提前 canonical 归一频道名。
     """
     speed_results = speed_results or {}
-    mgou_items = mgou_items or []
+    seen_urls = set()
+    duplicate_count = 0
+
+    pinned = []
+    for nm, url in mgou_items or []:
+        if url in seen_urls:
+            duplicate_count += 1
+            continue
+        seen_urls.add(url)
+        pinned.append((nm, url))
+
     buckets = OrderedDict()
+    ungrouped_count = 0
     for g, nm, url in items:
-        classified = classify_channel(nm, g)
-        target = classified if classified is not None else merge_group_name(g)
+        target = classify_channel(nm, g)
+        if target is None:
+            ungrouped_count += 1
+            continue
+        if url in seen_urls:
+            duplicate_count += 1
+            continue
+        seen_urls.add(url)
         bucket = buckets.setdefault(target, OrderedDict())
-        bucket.setdefault(nm, OrderedDict())  # 同 (组, 频道名) 下按 URL 去重
-        bucket[nm].setdefault(url, None)
+        bucket.setdefault(nm, OrderedDict())[url] = None
+
+    if ungrouped_count:
+        print(f"[GROUP] 无法可靠分组，舍弃 {ungrouped_count} 条")
+    if duplicate_count:
+        print(f"[DEDUP] 按 URL 全局去重 {duplicate_count} 条")
 
     groups = []
-    if mgou_items:
-        groups.append((_MGOU_GROUP, list(mgou_items)))  # ★ 茂哥TV 永远置顶
+    if pinned:
+        groups.append((_MGOU_GROUP, pinned))
     for g, by_name in buckets.items():
         flat = [(nm, url) for nm, urls in by_name.items() for url in urls]
         if sort:
             flat = sorted(flat, key=lambda nu: (
-                channel_sort_key(nu[0]),
-                speed_sort_key(nu[1], speed_results)))
+                channel_sort_key(nu[0]), speed_sort_key(nu[1], speed_results)))
         groups.append((g, flat))
-    groups = [(g, it) for g, it in groups if it]        # 空组剔除
     return order_groups(groups, pin_first=(_MGOU_GROUP,))
 
 
-# ==================== 频道名→分组归类 ====================
-# 按频道名关键词判断应属分组，用于：
-#   1. 香港/台湾频道准确分组（避免互混）
-#   2. 「其他频道」中的节目按名称重新归类
+# ==================== 语义分组 ====================
+# 地区识别优先于内容识别，避免「凤凰资讯」进新闻、「香港卫视」进卫视。
 _HK_KEYWORDS = (
     "TVB", "翡翠台", "J2", "Pearl", "明珠台", "VIU TV", "Now TV",
-    "香港卫视", "HKC", "RHK", "凤凰香港", "凤凰中文", "凤凰资讯", "凤凰", "HKS", "香港",
+    "香港卫视", "HKC", "RHK", "凤凰香港", "凤凰中文", "凤凰资讯", "凤凰",
+    "HKS", "香港",
 )
 _TW_KEYWORDS = (
     "台视", "中视", "华视", "民视", "公共电视", "PTS", "三立", "TVBS",
-    "东森", "中天", "年代", "八大", "霹雳", "客家电视", "原住民电视台",
-    "台湾",
+    "东森", "中天", "年代", "八大", "霹雳", "客家电视", "原住民电视台", "台湾",
 )
 _MACAU_KEYWORDS = ("澳门",)
+_INTERNATIONAL_RE = re.compile(
+    r"\b(CNN|BBC|NHK|CNBC|Bloomberg|Discovery|National Geographic|"
+    r"Al[ -]?Jazeera|DW|France ?24|Arirang|KBS|MBC|SBS)\b", re.I)
 
-# 「其他频道」重分类规则（频道名关键词 → 目标分组）
-# 央视/香港/台湾/澳门已在 classify_channel() 前段处理，此处不重复
-_RECLASSIFY_RULES = [
-    # 卫视
-    (("卫视",), "卫视频道"),
-    # 地方（省/市名）
-    (("北京", "上海", "广东", "湖南", "浙江", "江苏", "深圳", "四川",
-      "湖北", "辽宁", "山东", "河南", "河北", "福建", "安徽", "江西",
-      "黑龙江", "吉林", "云南", "贵州", "重庆", "陕西", "甘肃", "广西",
-      "新疆", "内蒙古", "西藏", "宁夏", "青海", "海南", "天津", "山西",
-      "地方", "省台", "市台", "都市"), "地方频道"),
-    # 体育
-    (("体育", "NBA", "足球", "篮球", "网球", "高尔夫", "搏击", "赛车"), "体育频道"),
-    # 影视
-    (("电影", "影视", "CINEMA", "MOVIE"), "电影频道"),
-    # 新闻
-    (("新闻", "资讯"), "新闻频道"),
-    # 少儿
-    (("少儿", "卡通", "动漫", "动画", "亲子", "BABY", "儿童"), "少儿频道"),
-    # 纪实
-    (("纪录", "DOC"), "纪实频道"),
-    # 财经
-    (("财经",), "财经频道"),
-    # 音乐
-    (("音乐", "MUSIC"), "音乐频道"),
-    # 戏曲
-    (("戏曲", "京剧"), "戏曲频道"),
-    # 教育
-    (("教育",), "教育频道"),
-    # 社会与法
-    (("法治", "社会"), "社会与法频道"),
-    # 生活
-    (("旅游", "美食", "生活", "健康"), "生活频道"),
-]
+# 地名只作频道名前缀判断，不能像旧版那样在任意位置匹配，避免把节目主题误判成地方台。
+_PLACE_RE = re.compile(
+    r"^(北京|上海|天津|重庆|广东|广州|深圳|湖南|长沙|浙江|杭州|江苏|南京|"
+    r"苏州|四川|成都|湖北|武汉|辽宁|沈阳|大连|山东|济南|青岛|河南|郑州|"
+    r"河北|石家庄|福建|福州|厦门|安徽|合肥|江西|南昌|黑龙江|哈尔滨|"
+    r"吉林|长春|云南|昆明|贵州|贵阳|陕西|西安|甘肃|兰州|广西|南宁|"
+    r"新疆|乌鲁木齐|内蒙古|呼和浩特|西藏|拉萨|宁夏|银川|青海|西宁|"
+    r"海南|海口|山西|太原)")
+
+# 频道名规则按优先级排列；生活类刻意不使用裸「生活」关键词，避免误收歌曲名。
+_NAME_RULES = (
+    ("广播频道", ("广播", "电台")),
+    ("体育频道", ("体育", "NBA", "足球", "篮球", "网球", "高尔夫", "搏击", "赛车", "世界杯")),
+    ("电影频道", ("电影", "影院", "影视", "剧场", "CINEMA", "MOVIE")),
+    ("新闻频道", ("新闻", "资讯", "NEWS")),
+    ("少儿频道", ("少儿", "卡通", "动漫", "动画", "亲子", "BABY", "儿童")),
+    ("纪实频道", ("纪录", "纪实", "DOC")),
+    ("财经频道", ("财经", "证券", "股票")),
+    ("音乐频道", ("音乐", "歌曲", "舞曲", "演唱会", "女团", "MV", "MUSIC")),
+    ("戏曲频道", ("戏曲", "京剧", "豫剧", "越剧", "黄梅戏")),
+    ("教育频道", ("教育", "课堂", "教学")),
+    ("社会与法频道", ("法治", "社会与法", "普法")),
+    ("生活频道", ("旅游", "美食", "养生", "生活频道", "生活台", "健康频道")),
+)
+
+# 上游组名只作为「补充证据」：运营商、合集、数字频道等没有内容语义的组名
+# 不在此表中，因此不会把整组杂项错误归入某一个标准组。
+_GROUP_RULES = (
+    ("香港频道", ("香港", "港剧", "TVB", "翡翠")),
+    ("台湾频道", ("台湾", "台视", "民视", "三立", "TVBS")),
+    ("澳门频道", ("澳门",)),
+    ("央视频道", ("央视", "CCTV", "CGTN", "CETV")),
+    ("国际频道", ("国际", "海外", "境外", "外语")),
+    ("卫视频道", ("卫视",)),
+    ("地方频道", ("地方", "省市", "省台", "市台", "地面频道")),
+    ("广播频道", ("广播", "电台", "收音机")),
+    ("体育频道", ("体育", "足球", "篮球", "赛事")),
+    ("电影频道", ("电影", "影视", "影院", "轮播", "剧场")),
+    ("新闻频道", ("新闻", "资讯")),
+    ("少儿频道", ("少儿", "卡通", "动漫", "儿童")),
+    ("纪实频道", ("纪实", "纪录")),
+    ("财经频道", ("财经", "证券")),
+    ("音乐频道", ("音乐", "歌曲", "舞曲", "演唱会", "女团", "MV")),
+    ("戏曲频道", ("戏曲", "京剧", "豫剧", "越剧")),
+    ("教育频道", ("教育", "课堂")),
+    ("社会与法频道", ("法治", "社会与法")),
+    ("生活频道", ("生活", "旅游", "美食", "健康")),
+)
 
 
 def _name_has(name: str, keywords) -> bool:
-    """频道名是否包含任一关键词（大小写不敏感）。"""
     low = (name or "").lower()
     return any(kw.lower() in low for kw in keywords)
 
 
-def classify_channel(name: str, current_group: str) -> str:
-    """根据频道名关键词判断应属分组。
-
-    · 央视频道（CCTV/CGTN/CETV/CHC）→ 央视频道
-    · 香港/台湾/澳门频道按频道名关键词准确判断（避免互混）
-    · 「其他频道」/「其他」/「未分组」中的节目按名称重新归类
-    · 无法匹配的保留上游分组
-    """
-    nm = name or ""
-
-    # 央视频道
-    if is_central_channel(nm):
-        return CENTRAL_GROUP
-
-    # 香港/台湾/澳门互斥判断
-    # ★ "TVBS"(台湾) 含 "TVB"(香港) 子串：检查香港关键词时先剔除 TVBS
-    low_nm = (nm or "").lower()
-    low_no_tvbs = low_nm.replace("tvbs", "")
-    has_tw = any(kw.lower() in low_nm for kw in _TW_KEYWORDS)
-    has_hk = any(kw.lower() in low_no_tvbs for kw in _HK_KEYWORDS)
+def _region_from_name(name: str):
+    low = (name or "").lower()
+    # TVBS 含 TVB 子串，必须先排除，否则台湾频道会被误判成香港频道。
+    has_tw = _name_has(low, _TW_KEYWORDS)
+    has_hk = _name_has(low.replace("tvbs", ""), _HK_KEYWORDS)
     if has_tw and not has_hk:
         return "台湾频道"
     if has_hk and not has_tw:
         return "香港频道"
-    if has_hk and has_tw:
-        if "台湾" in nm:
-            return "台湾频道"
-        return "香港频道"
-    if _name_has(nm, _MACAU_KEYWORDS):
+    if has_tw and has_hk:
+        return "台湾频道" if "台湾" in (name or "") else "香港频道"
+    if _name_has(name, _MACAU_KEYWORDS):
         return "澳门频道"
-
-    # 「其他频道」/「其他」/「未分组」中的节目按名称重新归类
-    g = (current_group or "").strip()
-    if g in ("其他频道", "其他", "未分组"):
-        for keywords, target in _RECLASSIFY_RULES:
-            if _name_has(nm, keywords):
-                return target
-
-    # 无法匹配，保留上游分组（经 merge_group_name 处理后）
     return None
 
 
-# ==================== 分组分档排序 ====================
-# 央视→卫视→地方→香港→台湾/澳门→体育→影视→新闻→少儿→其余按上游顺序
-_GROUP_TIERS = (
-    (1, ("央视", "中央", "cctv", "cgtn")),                          # 央视
-    (2, ("卫视",)),                                                 # 卫视
-    (3, ("地方", "省市", "省台", "省级")),                           # 地方
-    (4, ("香港",)),                                                 # 香港
-    (5, ("台湾", "澳门")),                                          # 台湾/澳门
-    (6, ("体育",)),                                                 # 体育
-    (7, ("电影", "影视", "轮播")),                                   # 影视
-    (8, ("新闻", "new", "资讯")),                                   # 新闻
-    (9, ("少儿", "卡通", "动漫", "儿童")),                          # 少儿
-    (10, ("纪实", "纪录")),                                        # 纪实
-    (11, ("财经",)),                                               # 财经
-    (12, ("音乐", "music")),                                       # 音乐
-    (13, ("戏曲",)),                                               # 戏曲
-    (14, ("教育",)),                                               # 教育
-    (15, ("社会", "法治")),                                        # 社会与法
-    (16, ("生活", "旅游", "美食", "健康")),                         # 生活
-)
+def classify_channel(name: str, current_group: str):
+    """返回标准分组名；没有足够语义证据时返回 None（调用方必须舍弃）。
+
+    判定顺序：频道名强特征（地区 → 国际台标 → 卫视 → 地名前缀 → 类型）→
+    可识别的上游组名。绝不把原始组名本身当作兜底分组。
+    """
+    nm = (name or "").strip()
+    if not nm:
+        return None
+    if is_central_channel(nm):
+        return CENTRAL_GROUP
+    region = _region_from_name(nm)
+    if region:
+        return region
+    if _INTERNATIONAL_RE.search(nm):
+        return "国际频道"
+    if "卫视" in nm:
+        return "卫视频道"
+    # 地名前缀是地方台的强特征，优先于「北京纪实科教」中的内容词。
+    if _PLACE_RE.match(nm):
+        return "地方频道"
+    for target, keywords in _NAME_RULES:
+        if _name_has(nm, keywords):
+            return target
+    for target, keywords in _GROUP_RULES:
+        if _name_has(current_group, keywords):
+            return target
+    return None
 
 
+# ==================== 分组排序 ====================
 def group_tier(name: str) -> int:
-    """组名分档排序号（越小越靠前）。"""
-    low = (name or "").lower()
-    for tier, kws in _GROUP_TIERS:
-        if any(k in low for k in kws):
-            return tier
-    return 99
+    """标准组按 GROUP_ORDER 排序；非标准组仅用于兼容调用，排在末尾。"""
+    return _GROUP_RANK.get(name, 99)
 
 
 def order_groups(groups, pin_first=()):

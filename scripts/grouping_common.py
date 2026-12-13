@@ -6,8 +6,8 @@
     · 本模块只管「结构解析 + 公共常量」：把 TVBox「组名,#genre#」文本、
       m3u 文本解析成扁平 [(组名, 频道名, 地址), ...]，以及协议 / 脏名等常量。
     · 分组归类、组内排序、组间排队等「分组语义」统一归 output.py
-      （build_groups / channel_sort_key / classify_channel / merge_group_name /
-      order_groups），本模块不重复实现，避免两处口径漂移。
+      （build_groups / channel_sort_key / classify_channel / order_groups），
+      本模块不重复实现，避免两处口径漂移。
 
     原先 aggregate.parse_m3u_or_txt 的 txt 分支、normalize_tv.build、
     ci_assert._load_txt 三处各写一份 genre 解析，此处统一为 parse_txt_groups()。

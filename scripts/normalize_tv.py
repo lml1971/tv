@@ -1,16 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""normalize_tv.py —— tv.txt / tv.m3u 最后一道关卡：归一 / 去重 / 排序 / 校验 / 双格式产出。
+"""normalize_tv.py —— tv.txt / tv.m3u 最终归一、分组、去重与排序。
 
-本版（不重新分组模式）：
-    1. 频道名归一（canonical）+ 清晰度标签折叠 + 跨组 URL 去重。
-    2. 分组归类 / 组内排序 / 组间排队全部委托 output.build_groups（唯一实现），
-       与 aggregate.py 走完全相同的分组语义，杜绝两处逻辑漂移。
-    3. 茂哥TV 强制置顶（条目顺序由 mgou_tv.txt 人工维护，不排序、不改名）。
-    4. 同步产出 tv.txt 与 tv.m3u（组名、条目、顺序完全一致）。
-
-★ 与 aggregate 的分工：aggregate 负责「抓取 + 剔除 + 门槛」后写出初版；
-  normalize 负责「对产物再归一 / 折叠 / 去重」并复用同一套 build_groups 收口。
+非置顶条目先做 canonical 归一，再交给 output.build_groups 统一处理：
+无法分组的条目舍弃、按 URL 全局去重、同频道按缓存速度排序。茂哥TV 只认
+mgou_tv.txt，保留人工顺序；文件缺失时才回退到当前 tv.txt 的置顶条目。
 """
 import os
 import sys
@@ -20,22 +14,16 @@ from output import write_txt, write_m3u, build_groups
 from speed_test_lite import cached_results
 from grouping_common import (
     VALID_SCHEMES, DIRTY_NAME_MARKERS, MGOU_GROUP, UNGROUPED,
-    is_genre_line, clean_group_name,
+    is_genre_line, clean_group_name, parse_txt_groups,
 )
 
 OUTPUT = "tv.txt"
-
-# 顺序由人工维护、规范化阶段不得重排 / 不得改名的分组
+MGOU_FILE = "mgou_tv.txt"
 KEEP_ORDER_GROUPS = (MGOU_GROUP,)
 
 
 def _parse_normalized(path: str):
-    """解析 tv.txt → (已归一的扁平条目 [(组名, 频道名, 地址)], 丢弃条数)。
-
-    · 非茂哥TV 组的频道名先做 canonical 归一（去重前归一，否则 CCTV-1 与
-      CCTV-1 综合 是两条 key，永远合并不掉）。
-    · 统计并跳过脏行 / 非法地址行。
-    """
+    """解析 tv.txt，返回 (扁平条目, 结构脏行数)；非置顶频道名先归一。"""
     items = []
     dropped = 0
     current = UNGROUPED
@@ -65,10 +53,7 @@ def _parse_normalized(path: str):
 
 
 def _fold_clarity_labels(items):
-    """清晰度标签折叠：带 (1080p) 的频道若存在同名裸频道，则折回裸名。
-
-    返回 (折叠后条目, 折叠条数)。仅作用于非茂哥TV 组。
-    """
+    """带清晰度标签的频道若已有同名裸频道，则折回裸名。"""
     bare = {nm for g, nm, _ in items
             if g not in KEEP_ORDER_GROUPS and not split_clarity(nm)[1]}
     folded = 0
@@ -83,26 +68,17 @@ def _fold_clarity_labels(items):
     return out, folded
 
 
-def _mgou_order():
-    """mgou_tv.txt 中的置顶节目名顺序；读取失败返回空。"""
+def _load_mgou_items(fallback):
+    """置顶区以 mgou_tv.txt 为准；读取失败才使用 tv.txt 中的原顺序。"""
+    configured = []
     try:
-        from grouping_common import parse_txt_groups
-        txt = open(MGOU_FILE, encoding='utf-8', errors='ignore').read()
-        return [nm for g, nm, _ in parse_txt_groups(txt) if g == MGOU_GROUP]
-    except Exception:
-        return []
-
-
-def _dedup_keep_first(items, dropped):
-    """跨组按 URL 去重，保留首次出现（同 URL 重复出现计入 dropped）。"""
-    seen, out = set(), []
-    for g, nm, url in items:
-        if url in seen:
-            dropped += 1
-            continue
-        seen.add(url)
-        out.append((g, nm, url))
-    return out, dropped
+        if os.path.exists(MGOU_FILE):
+            with open(MGOU_FILE, encoding="utf-8", errors="ignore") as f:
+                configured = [(nm, url) for g, nm, url in parse_txt_groups(f.read())
+                              if g == MGOU_GROUP]
+    except OSError:
+        configured = []
+    return configured or fallback
 
 
 def build(path: str = OUTPUT):
@@ -111,29 +87,18 @@ def build(path: str = OUTPUT):
         sys.exit(1)
 
     items, dropped = _parse_normalized(path)
-    items, folded = _fold_clarity_labels(items)
+    fallback_mgou = [(nm, url) for g, nm, url in items if g == MGOU_GROUP]
+    other = [(g, nm, url) for g, nm, url in items if g != MGOU_GROUP]
+    other, folded = _fold_clarity_labels(other)
+    mgou_items = _load_mgou_items(fallback_mgou)
 
-    # ★ 分组归类 + 组内去重 + 排序 + 组间排队：与 aggregate 共用 build_groups
-    speed_results = {}
     try:
-        speed_results = cached_results([(nm, url) for _, nm, url in items])
+        speed_results = cached_results([(nm, url) for _, nm, url in other])
     except Exception:
         speed_results = {}
 
-    # 茂哥TV 置顶条目只取「置顶区（首个茂哥TV 分组）」，顺序人工维护、不排序。
-    # ★ 按区域切分而非按组名：上游若带同名「茂哥TV」组，renumber 后落入普通区，
-    #   不会被误并入置顶区（与 aggregate 的 drop_reserved_group 口径一致）。
-    first = next((i for i, (g, _, _) in enumerate(items) if g == MGOU_GROUP), len(items))
-    # 只认首个茂哥TV 分组，且仅取与 mgou_tv.txt 同名的条目（按人工顺序），
-    # 上游多出的同名组条目留在普通区，避免混入置顶区打乱顺序。
-    want = _mgou_order()
-    mgou_items = [(nm, url) for nm in want
-                  for g, n2, url in items[:first]
-                  if g == MGOU_GROUP and n2 == nm][:len(want)] or [
-        (nm, url) for g, nm, url in items[:first] if g == MGOU_GROUP]
-    deduped, dropped = _dedup_keep_first(items[first:], dropped)
-
-    groups = build_groups(deduped, mgou_items=mgou_items,
+    # 不在此处提前去重：build_groups 必须先归类，再按 URL 全局去重。
+    groups = build_groups(other, mgou_items=mgou_items,
                           speed_results=speed_results, sort=True)
     if folded:
         print(f"[FIX] 清晰度标签折叠 {folded} 条（与同名裸频道合并）")
@@ -174,7 +139,7 @@ def normalize(path: str = OUTPUT):
     write_m3u(groups, m3u_path)
     genres = sum(1 for g, items in groups if items)
     items_n = sum(len(items) for _, items in groups)
-    print(f"[DONE] {path} + {m3u_path}: {genres} 分组, {items_n} 条（丢弃 {dropped}）")
+    print(f"[DONE] {path} + {m3u_path}: {genres} 分组, {items_n} 条（结构脏行 {dropped}）")
 
 
 if __name__ == "__main__":

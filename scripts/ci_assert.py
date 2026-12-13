@@ -11,9 +11,12 @@
 
 本版断言（不重新分组模式 —— 分组来自上游源，不再对组内容做关键词断言）：
     1. 名称唯一形态（阻断）：非茂哥TV 组内不允许残留 canonical 别名写法。
-    2. 茂哥TV 不变量（阻断）：分组存在、非空、置顶第一、顺序与 mgou_tv.txt 一致。
-    3. 双格式一致性（阻断）：tv.m3u 与 tv.txt 的组名 / 条目 / 顺序完全一致。
-    4. 环境警告（非阻断）：上游全挂时仅有茂哥TV；CI_STRICT=1 可升级为阻断。
+    2. 标准分组（阻断）：普通组必须属于 output.CANONICAL_GROUPS。
+    3. URL 唯一（阻断）：tv.txt 全文件不允许重复地址。
+    4. 速度顺序（阻断）：同组同频道的线路顺序必须符合缓存测速结果。
+    5. 茂哥TV 不变量（阻断）：分组存在、非空、置顶第一、顺序与 mgou_tv.txt 一致。
+    6. 双格式一致性（阻断）：tv.m3u 与 tv.txt 的组名 / 条目 / 顺序完全一致。
+    7. 环境警告（非阻断）：上游全挂时仅有茂哥TV；CI_STRICT=1 可升级为阻断。
 """
 import os
 import re
@@ -23,6 +26,8 @@ from collections import OrderedDict
 
 from canonical import canonical_name
 from grouping_common import is_genre_line, clean_group_name, MGOU_GROUP
+from output import CANONICAL_GROUPS
+from speed_test_lite import cached_results, speed_sort_key
 
 DEFAULT = "tv.txt"
 STRICT = os.environ.get("CI_STRICT", "0").lower() in ("1", "true", "yes")
@@ -116,7 +121,36 @@ def main():
         failures.append("[名称规范] 仍存在未归一的别名写法"
                         f"（共 {len(alias_left)} 处，示例：{'；'.join(shown)}）")
 
-    # 2. 不变量：茂哥TV 必须存在、非空、置顶第一、顺序不变（阻断级）
+    # 2. 标准分组（阻断级）：不允许未分组、其他或任意上游组名漏进产物
+    invalid_groups = [g for g in groups if g != MGOU_GROUP and g not in CANONICAL_GROUPS]
+    if invalid_groups:
+        failures.append(f"[分组] 存在非标准分组：{'、'.join(invalid_groups[:20])}")
+
+    # 3. URL 唯一（阻断级）：包括置顶区在内，一个地址只能出现一次
+    seen_urls = set()
+    duplicate_urls = []
+    for _, _, url in entries:
+        if url in seen_urls and url not in duplicate_urls:
+            duplicate_urls.append(url)
+        seen_urls.add(url)
+    if duplicate_urls:
+        failures.append(f"[去重] 重复 URL {len(duplicate_urls)} 个，示例：{duplicate_urls[:5]}")
+
+    # 4. 同频道速度顺序（阻断级）：无缓存时全部为未测，自然通过
+    speed_results = cached_results([(nm, url) for _, nm, url in entries])
+    by_channel = OrderedDict()
+    for g, nm, url in entries:
+        if g != MGOU_GROUP:
+            by_channel.setdefault((g, nm), []).append(url)
+    bad_speed_order = []
+    for (g, nm), urls in by_channel.items():
+        keys = [speed_sort_key(url, speed_results) for url in urls]
+        if keys != sorted(keys):
+            bad_speed_order.append(f"{g}/{nm}")
+    if bad_speed_order:
+        failures.append(f"[测速] 同频道线路未按速度排序：{'、'.join(bad_speed_order[:10])}")
+
+    # 5. 不变量：茂哥TV 必须存在、非空、置顶第一、顺序不变（阻断级）
     if MGOU_GROUP not in groups:
         failures.append("[不变量] 缺少「茂哥TV」分组")
     elif not groups[MGOU_GROUP]:
@@ -131,7 +165,7 @@ def main():
         elif want and got[:len(want)] != want:
             failures.append(f"[不变量] 「茂哥TV」顺序被改动：{got[:len(want)]}")
 
-    # 3. 双格式一致性（阻断级）：tv.m3u 必须与 tv.txt 完全对应
+    # 6. 双格式一致性（阻断级）：tv.m3u 必须与 tv.txt 完全对应
     m3u_path = path[:-len(".txt")] + ".m3u" if path.endswith(".txt") else path + ".m3u"
     if not os.path.exists(m3u_path):
         failures.append(f"[双格式] 缺少 {m3u_path}（normalize_tv.py 应同步产出）")
@@ -144,7 +178,7 @@ def main():
                 f"（txt {len(entries)} 条 / m3u {len(m3u_entries)} 条"
                 f"{f'，首个差异在第 {diff_at + 1} 条' if diff_at is not None else ''}）")
 
-    # 4. 环境警告（非阻断级）
+    # 7. 环境警告（非阻断级）
     total = sum(len(v) for v in groups.values())
     if total <= len(groups.get(MGOU_GROUP, [])):
         msg = "[环境] 除茂哥TV 外无任何频道（上游源可能全部不可用）"
