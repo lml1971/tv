@@ -9,6 +9,7 @@
 
 央视频道,#genre#
 CCTV-1 综合,http://36.110.54.118:866/hls/1/index.m3u8
+CCTV-1 综合,http://45.192.97.170:8880/play/1833.m3u8
 CCTV-1 综合,https://ysp.lml1971.ccwu.cc/cctv1/playlist.m3u8
 CCTV-1 综合,http://45.192.97.170:8880/play/1577.m3u8
 CCTV-1 综合,http://45.192.97.170:8880/play/1610.m3u8
@@ -17,7 +18,7 @@ CCTV-1 综合,http://45.192.97.170:8880/play/1784.m3u8
 CCTV-1 综合,http://45.192.97.170:8880/play/273520.m3u8
 CCTV-1 综合,http://45.192.97.170:8880/play/265908.m3u8
 CCTV-1 综合,http://45.192.97.170:8880/play/265867.m3u8
-CCTV-1 综合,http://45.192.97.170:8880/play/1833.m3u8
+CCTV-2 财经,http://45.192.97.170:8880/play/1834.m3u8
 CCTV-2 财经,http://121.57.88.206:898/hls/2/index.m3u8
 CCTV-2 财经,http://45.192.97.170:8880/play/1646.m3u8
 CCTV-2 财经,http://45.192.97.170:8880/play/1611.m3u8
@@ -30,10 +31,10 @@ CCTV-2 财经,http://45.192.97.170:8880/play/1785.m3u8
 CCTV-2 财经,http://121.29.157.84:7788/631780532
 CCTV-2 财经,http://114.228.118.207:7788/631780532
 CCTV-2 财经,http://124.165.188.116:7788/631780532
-CCTV-2 财经,http://45.192.97.170:8880/play/1834.m3u8
 CCTV-2 财经,http://8.134.101.151/cctv2-1
 CCTV-2 财经,http://8.134.101.151/cctv2
 CCTV-2 财经,http://8.134.101.151/cctv2-n
+CCTV-3 综艺,http://121.57.88.206:898/hls/3/index.m3u8
 CCTV-3 综艺,http://45.192.97.170:8880/play/1835.m3u8
 CCTV-3 综艺,http://45.192.97.170:8880/play/1579.m3u8
 CCTV-3 综艺,http://45.192.97.170:8880/play/98349.m3u8
@@ -47,7 +48,6 @@ CCTV-3 综艺,http://121.29.157.84:7788/624878271
 CCTV-3 综艺,http://114.228.118.207:7788/624878271
 CCTV-3 综艺,http://45.192.97.170:8880/play/273522.m3u8
 CCTV-3 综艺,http://45.192.97.170:8880/play/265869.m3u8
-CCTV-3 综艺,http://121.57.88.206:898/hls/3/index.m3u8
 CCTV-3 综艺,http://8.134.101.151/cctv3-n
 CCTV-3 综艺,http://8.134.101.151/cctv3-1
 CCTV-3 综艺,http://8.134.101.151/cctv3
@@ -93,6 +93,7 @@ CCTV-5 体育,http://8.134.101.151/cctv5-m
 CCTV-5 体育,http://8.134.101.151/cctv5
 CCTV-5 体育,http://8.134.101.151/cctv5-n
 CCTV-5 体育,http://45.192.97.170:8880/play/265871.m3u8
+CCTV-5+ 体育赛事,http://45.192.97.170:8880/play/1837.m3u8
 CCTV-5+ 体育赛事,http://45.192.97.170:8880/play/1650.m3u8
 CCTV-5+ 体育赛事,http://45.192.97.170:8880/play/1582.m3u8
 CCTV-5+ 体育赛事,http://45.192.97.170:8880/play/1615.m3u8
@@ -101,7 +102,6 @@ CCTV-5+ 体育赛事,http://124.165.188.116:7788/641886773
 CCTV-5+ 体育赛事,http://114.228.118.207:7788/641886773
 CCTV-5+ 体育赛事,http://45.192.97.170:8880/play/273527.m3u8
 CCTV-5+ 体育赛事,http://45.192.97.170:8880/play/265915.m3u8
-CCTV-5+ 体育赛事,http://45.192.97.170:8880/play/1837.m3u8
 CCTV-5+ 体育赛事,http://8.134.101.151/cctv5p
 CCTV-6 电影,http://45.192.97.170:8880/play/1838.m3u8
 CCTV-6 电影,http://45.192.97.170:8880/play/98353.m3u8
@@ -133,6 +133,7 @@ CCTV-7 国防军事,http://45.192.97.170:8880/play/1652.m3u8
 CCTV-7 国防军事,http://8.134.101.151/cctv7-m
 CCTV-7 国防军事,http://8.134.101.151/cctv7
 CCTV-7 国防军事,http://8.134.101.151/cctv7-n
+CCTV-8 电视剧,http://45.192.97.170:8880/play/1840.m3u8
 CCTV-8 电视剧,http://45.192.97.170:8880/play/1583.m3u8
 CCTV-8 电视剧,http://45.192.97.170:8880/play/98355.m3u8
 CCTV-8 电视剧,http://45.192.97.170:8880/play/1618.m3u8
@@ -143,7 +144,6 @@ CCTV-8 电视剧,http://121.29.157.84:7788/624878356
 CCTV-8 电视剧,http://114.228.118.207:7788/624878356
 CCTV-8 电视剧,http://45.192.97.170:8880/play/265918.m3u8
 CCTV-8 电视剧,http://45.192.97.170:8880/play/273530.m3u8
-CCTV-8 电视剧,http://45.192.97.170:8880/play/1840.m3u8
 CCTV-8 电视剧,http://8.134.101.151/cctv8-n
 CCTV-8 电视剧,http://8.134.101.151/cctv8-m
 CCTV-8 电视剧,http://8.134.101.151/cctv8
@@ -162,6 +162,7 @@ CCTV-9 纪录,http://45.192.97.170:8880/play/273531.m3u8
 CCTV-9 纪录,http://8.134.101.151/cctv9-m
 CCTV-9 纪录,http://8.134.101.151/cctv9
 CCTV-9 纪录,http://8.134.101.151/cctv9-n
+CCTV-10 科教,http://45.192.97.170:8880/play/1842.m3u8
 CCTV-10 科教,http://113.26.251.182:8009/hls/10/index.m3u8
 CCTV-10 科教,http://36.110.54.118:866/hls/10/index.m3u8
 CCTV-10 科教,http://122.136.195.178:8085/hls/10/index.m3u8
@@ -178,7 +179,7 @@ CCTV-10 科教,http://45.192.97.170:8880/play/273532.m3u8
 CCTV-10 科教,http://8.134.101.151/cctv10-m
 CCTV-10 科教,http://45.192.97.170:8880/play/265876.m3u8
 CCTV-10 科教,http://45.192.97.170:8880/play/265920.m3u8
-CCTV-10 科教,http://45.192.97.170:8880/play/1842.m3u8
+CCTV-11 戏曲,http://45.192.97.170:8880/play/1843.m3u8
 CCTV-11 戏曲,http://45.192.97.170:8880/play/98358.m3u8
 CCTV-11 戏曲,http://45.192.97.170:8880/play/1656.m3u8
 CCTV-11 戏曲,http://45.192.97.170:8880/play/1621.m3u8
@@ -194,7 +195,6 @@ CCTV-11 戏曲,http://45.192.97.170:8880/play/273533.m3u8
 CCTV-11 戏曲,http://8.134.101.151/cctv11-m
 CCTV-11 戏曲,https://ysp.lml1971.ccwu.cc/cctv11/playlist.m3u8
 CCTV-11 戏曲,http://45.192.97.170:8880/play/265921.m3u8
-CCTV-11 戏曲,http://45.192.97.170:8880/play/1843.m3u8
 CCTV-12 社会与法,http://113.26.251.182:8009/hls/12/index.m3u8
 CCTV-12 社会与法,http://45.192.97.170:8880/play/98359.m3u8
 CCTV-12 社会与法,http://45.192.97.170:8880/play/1586.m3u8
@@ -229,6 +229,7 @@ CCTV-13 新闻,http://8.134.101.151/cctv13-2
 CCTV-13 新闻,http://8.134.101.151/cctv13-m
 CCTV-13 新闻,http://8.134.101.151/cctv13-3
 CCTV-13 新闻,http://8.134.101.151/cctv13
+CCTV-14 少儿,http://45.192.97.170:8880/play/1845.m3u8
 CCTV-14 少儿,https://ysp.lml1971.ccwu.cc/cctv14/playlist.m3u8
 CCTV-14 少儿,http://45.192.97.170:8880/play/98361.m3u8
 CCTV-14 少儿,http://45.192.97.170:8880/play/1587.m3u8
@@ -240,10 +241,10 @@ CCTV-14 少儿,http://121.29.157.84:7788/624878440
 CCTV-14 少儿,http://45.192.97.170:8880/play/273536.m3u8
 CCTV-14 少儿,http://45.192.97.170:8880/play/1797.m3u8
 CCTV-14 少儿,http://45.192.97.170:8880/play/265924.m3u8
-CCTV-14 少儿,http://45.192.97.170:8880/play/1845.m3u8
 CCTV-14 少儿,http://8.134.101.151/cctv14-n
 CCTV-14 少儿,http://8.134.101.151/cctv14
 CCTV-14 少儿,http://8.134.101.151/cctv14-m
+CCTV-15 音乐,http://45.192.97.170:8880/play/1846.m3u8
 CCTV-15 音乐,http://45.192.97.170:8880/play/98362.m3u8
 CCTV-15 音乐,http://45.192.97.170:8880/play/1660.m3u8
 CCTV-15 音乐,http://45.192.97.170:8880/play/1625.m3u8
@@ -254,7 +255,6 @@ CCTV-15 音乐,http://114.228.118.207:7788/673168223
 CCTV-15 音乐,http://45.192.97.170:8880/play/273537.m3u8
 CCTV-15 音乐,http://45.192.97.170:8880/play/265881.m3u8
 CCTV-15 音乐,http://45.192.97.170:8880/play/265925.m3u8
-CCTV-15 音乐,http://45.192.97.170:8880/play/1846.m3u8
 CCTV-15 音乐,http://8.134.101.151/cctv15-n
 CCTV-15 音乐,http://8.134.101.151/cctv15-m
 CCTV-15 音乐,http://8.134.101.151/cctv15
@@ -265,6 +265,7 @@ CCTV-16 奥林匹克,http://8.134.101.151/cctv16-n
 CCTV-16 奥林匹克,http://8.134.101.151/cctv16
 CCTV-17 农业农村,https://live.264788.xyz/channel/cctv17?streamid=348c8c0c04a6d2b900e5a3bcb4af8ce1&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
 CCTV-17 农业农村,http://173.208.212.130:8181/720p/cctv17hd.m3u8
+CCTV-17 农业农村,http://45.192.97.170:8880/play/1848.m3u8
 CCTV-17 农业农村,http://122.136.195.178:8085/hls/17/index.m3u8
 CCTV-17 农业农村,http://121.57.88.206:898/hls/17/index.m3u8
 CCTV-17 农业农村,http://45.192.97.170:8880/play/1626.m3u8
@@ -278,7 +279,6 @@ CCTV-17 农业农村,http://45.192.97.170:8880/play/273538.m3u8
 CCTV-17 农业农村,http://45.192.97.170:8880/play/98363.m3u8
 CCTV-17 农业农村,http://45.192.97.170:8880/play/265926.m3u8
 CCTV-17 农业农村,http://45.192.97.170:8880/play/265882.m3u8
-CCTV-17 农业农村,http://45.192.97.170:8880/play/1848.m3u8
 CCTV-17 农业农村,http://8.134.101.151/cctv17-n
 CCTV-17 农业农村,http://8.134.101.151/cctv17-m
 CCTV-17 农业农村,http://8.134.101.151/cctv17
@@ -327,20 +327,20 @@ CETV-4,http://121.29.157.84:7788/923287339
 CETV-4,http://114.228.118.207:7788/923287339
 CETV-4,http://124.165.188.116:7788/923287339
 CGTN,https://0472.org/hls/cgtn.m3u8
+CGTN,http://english-livetx.cgtn.com/hls/yypdyyctzb_hd.m3u8
 CGTN,http://45.192.97.170:8880/play/1849.m3u8
 CGTN,http://45.192.97.170:8880/play/273544.m3u8
 CGTN,http://45.192.97.170:8880/play/265932.m3u8
-CGTN,http://english-livetx.cgtn.com/hls/yypdyyctzb_hd.m3u8
 CGTN-俄语,http://45.192.97.170:8880/play/265931.m3u8
+CGTN-法语,http://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8VZNBLE1ZNEa220802cd.m3u8
 CGTN-法语,http://45.192.97.170:8880/play/1852.m3u8
 CGTN-法语,http://45.192.97.170:8880/play/265930.m3u8
 CGTN-法语,http://45.192.97.170:8880/play/273542.m3u8
-CGTN-法语,http://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8VZNBLE1ZNEa220802cd.m3u8
+CGTN-纪录,https://0472.org/hls/cgtnd.m3u8
+CGTN-纪录,https://english-livetx.cgtn.com/hls/yypdjlctzb_hd.m3u8
 CGTN-纪录,http://45.192.97.170:8880/play/1850.m3u8
 CGTN-纪录,http://45.192.97.170:8880/play/273539.m3u8
 CGTN-纪录,http://45.192.97.170:8880/play/265927.m3u8
-CGTN-纪录,https://english-livetx.cgtn.com/hls/yypdjlctzb_hd.m3u8
-CGTN-纪录,https://0472.org/hls/cgtnd.m3u8
 CGTN-西班牙语,https://0472.org/hls/cgtnx.m3u8
 CGTN-西班语,http://45.192.97.170:8880/play/273541.m3u8
 CGTN-西班语,http://45.192.97.170:8880/play/265929.m3u8
@@ -377,6 +377,7 @@ CGTN-阿拉伯语,http://45.192.97.170:8880/play/265928.m3u8
 东南卫视,http://114.228.118.207:7788/849116810
 东南卫视,http://45.192.97.170:8880/play/265904.m3u8
 东南卫视,http://45.192.97.170:8880/play/265949.m3u8
+东方卫视,http://45.192.97.170:8880/play/1855.m3u8
 东方卫视,http://222.90.21.30:9901/hls/20/index.m3u8
 东方卫视,http://45.192.97.170:8880/play/1609.m3u8
 东方卫视,http://45.192.97.170:8880/play/1554.m3u8
@@ -388,7 +389,6 @@ CGTN-阿拉伯语,http://45.192.97.170:8880/play/265928.m3u8
 东方卫视,http://222.223.41.27:8888/hls/42/index.m3u8
 东方卫视,http://45.192.97.170:8880/play/273548.m3u8
 东方卫视,http://45.192.97.170:8880/play/265936.m3u8
-东方卫视,http://45.192.97.170:8880/play/1855.m3u8
 云南卫视,http://45.192.97.170:8880/play/1576.m3u8
 云南卫视,http://45.192.97.170:8880/play/1684.m3u8
 云南卫视,http://45.192.97.170:8880/play/1857.m3u8
@@ -422,6 +422,7 @@ CGTN-阿拉伯语,http://45.192.97.170:8880/play/265928.m3u8
 北京生活,http://45.192.97.170:8880/play/1348.m3u8
 北京财经,http://45.192.97.170:8880/play/1347.m3u8
 厦门卫视,http://8.138.7.223/so/tool/live/20261201111421_00019.m3u8
+吉林卫视,http://45.192.97.170:8880/play/1859.m3u8
 吉林卫视,http://45.192.97.170:8880/play/1608.m3u8
 吉林卫视,http://45.192.97.170:8880/play/1575.m3u8
 吉林卫视,http://45.192.97.170:8880/play/265906.m3u8
@@ -431,7 +432,6 @@ CGTN-阿拉伯语,http://45.192.97.170:8880/play/265928.m3u8
 吉林卫视,http://121.29.157.84:7788/947472500
 吉林卫视,http://45.192.97.170:8880/play/273559.m3u8
 吉林卫视,http://45.192.97.170:8880/play/265947.m3u8
-吉林卫视,http://45.192.97.170:8880/play/1859.m3u8
 吉林卫视,http://8.138.7.223/so/tool/live/20261205082241_00001.m3u8
 呼和浩特新闻综合,http://45.192.97.170:8880/play/6394.m3u8
 四川乡村,http://45.192.97.170:8880/play/1636.m3u8
@@ -483,10 +483,10 @@ CGTN-阿拉伯语,http://45.192.97.170:8880/play/265928.m3u8
 山东生活,http://45.192.97.170:8880/play/165046.m3u8
 山东综艺,http://45.192.97.170:8880/play/165047.m3u8
 山西卫视,http://173.208.212.130:8181/720p/sxwshd.m3u8
+山西卫视,http://119.39.9.8:9901/tsfile/live/0118_1.m3u8
 山西卫视,http://45.192.97.170:8880/play/165092.m3u8
 山西卫视,http://45.192.97.170:8880/play/1808.m3u8
 山西卫视,http://45.192.97.170:8880/play/1689.m3u8
-山西卫视,http://119.39.9.8:9901/tsfile/live/0118_1.m3u8
 山西影视,http://45.192.97.170:8880/play/165095.m3u8
 山西社会与法治,http://45.192.97.170:8880/play/165096.m3u8
 山西经济与科技,http://45.192.97.170:8880/play/165094.m3u8
@@ -518,10 +518,10 @@ CGTN-阿拉伯语,http://45.192.97.170:8880/play/265928.m3u8
 广州综合,http://45.192.97.170:8880/play/6380.m3u8
 广西卫视,http://173.208.212.130:8181/1080p/gxwshd.m3u8
 广西卫视,http://173.208.212.130:8181/720p/gxwshd.m3u8
+广西卫视,http://45.192.97.170:8880/play/1864.m3u8
 广西卫视,http://45.192.97.170:8880/play/1560.m3u8
 广西卫视,http://45.192.97.170:8880/play/1814.m3u8
 广西卫视,http://45.192.97.170:8880/play/265887.m3u8
-广西卫视,http://45.192.97.170:8880/play/1864.m3u8
 新疆卫视,http://8.138.7.223/so/tool/live/20261205082241_00021.m3u8
 新疆卫视,http://8.138.7.223/so/tool/live/20261201111421_00017.m3u8
 梅州综合,http://45.192.97.170:8880/play/1824.m3u8
@@ -565,6 +565,7 @@ CGTN-阿拉伯语,http://45.192.97.170:8880/play/265928.m3u8
 河北影视剧,http://45.192.97.170:8880/play/6326.m3u8
 河南乡村,http://45.192.97.170:8880/play/6293.m3u8
 河南公共,http://45.192.97.170:8880/play/6292.m3u8
+河南卫视,http://45.192.97.170:8880/play/1868.m3u8
 河南卫视,http://45.192.97.170:8880/play/1599.m3u8
 河南卫视,http://45.192.97.170:8880/play/1682.m3u8
 河南卫视,http://45.192.97.170:8880/play/1637.m3u8
@@ -576,7 +577,6 @@ CGTN-阿拉伯语,http://45.192.97.170:8880/play/265928.m3u8
 河南卫视,http://45.192.97.170:8880/play/273555.m3u8
 河南卫视,http://45.192.97.170:8880/play/6286.m3u8
 河南卫视,http://45.192.97.170:8880/play/265943.m3u8
-河南卫视,http://45.192.97.170:8880/play/1868.m3u8
 河南新闻,http://45.192.97.170:8880/play/6291.m3u8
 河南民生,http://45.192.97.170:8880/play/6288.m3u8
 河南法治,http://45.192.97.170:8880/play/6289.m3u8
@@ -587,12 +587,12 @@ CGTN-阿拉伯语,http://45.192.97.170:8880/play/265928.m3u8
 浙江卫视,http://45.192.97.170:8880/play/1565.m3u8
 浙江卫视,http://45.192.97.170:8880/play/1600.m3u8
 浙江卫视,http://45.192.97.170:8880/play/1639.m3u8
+浙江卫视,http://ali-xwl.cztv.com/live/channel01720Plxw.m3u8
 浙江卫视,http://ali-m-l.cztv.com/channels/lantian/channel01/1080p.m3u8
 浙江卫视,http://45.192.97.170:8880/play/265902.m3u8
 浙江卫视,http://45.192.97.170:8880/play/1869.m3u8
 浙江卫视,http://45.192.97.170:8880/play/344.m3u8
 浙江卫视,http://45.192.97.170:8880/play/11749.m3u8
-浙江卫视,http://ali-xwl.cztv.com/live/channel01720Plxw.m3u8
 浙江卫视,http://222.90.21.30:9901/hls/21/index.m3u8
 浙江卫视,http://8.134.101.151/zhejiang
 浙江国际,http://45.192.97.170:8880/play/11768.m3u8
@@ -636,6 +636,7 @@ CGTN-阿拉伯语,http://45.192.97.170:8880/play/265928.m3u8
 深圳电视剧,http://45.192.97.170:8880/play/1828.m3u8
 深圳都市,http://45.192.97.170:8880/play/1826.m3u8
 深圳龙岗,http://45.192.97.170:8880/play/1827.m3u8
+湖北卫视,http://45.192.97.170:8880/play/1872.m3u8
 湖北卫视,http://222.223.41.27:8888/hls/41/index.m3u8
 湖北卫视,http://222.90.21.30:9901/hls/19/index.m3u8
 湖北卫视,http://45.192.97.170:8880/play/1685.m3u8
@@ -649,24 +650,23 @@ CGTN-阿拉伯语,http://45.192.97.170:8880/play/265928.m3u8
 湖北卫视,http://114.228.118.207:7788/947472496
 湖北卫视,http://45.192.97.170:8880/play/273558.m3u8
 湖北卫视,http://45.192.97.170:8880/play/265946.m3u8
-湖北卫视,http://45.192.97.170:8880/play/1872.m3u8
 湖南卫视,http://173.208.212.130:8181/720p/hnwshd.m3u8
 湖南卫视,http://45.192.97.170:8880/play/1874.m3u8
 湖南卫视,http://45.192.97.170:8880/play/1873.m3u8
 湖南卫视,http://45.192.97.170:8880/play/1553.m3u8
 湖南卫视,http://45.192.97.170:8880/play/1644.m3u8
 湖南卫视,http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/Y2RuZXhfaWQ9YWxfaGxzX2xkdnQmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8
+湖南卫视,http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/dWlwPTEyNy4wLjAuMSZ1aWQ9cWluZy1jbXMmbm5fdGltZXpvbmU9OCZjZG5leF9pZD1hbF9obHNfbGR2dCZ1dWlkPTliODY4NmU5ZTM2YzYwMmMmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8
 湖南卫视,http://45.192.97.170:8880/play/20.m3u8
 湖南卫视,http://45.192.97.170:8880/play/1589.m3u8
 湖南卫视,http://45.192.97.170:8880/play/265893.m3u8
-湖南卫视,http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/dWlwPTEyNy4wLjAuMSZ1aWQ9cWluZy1jbXMmbm5fdGltZXpvbmU9OCZjZG5leF9pZD1hbF9obHNfbGR2dCZ1dWlkPTliODY4NmU5ZTM2YzYwMmMmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8
 湖南卫视,http://8.134.101.151/hnws4k
 湖南卫视,http://8.134.101.151/hunan
 湖南卫视,http://8.134.101.151/hnws4k-1
 湖南电影,https://ysp.lml1971.ccwu.cc/mg_hndy/playlist.m3u8
 甘肃卫视,http://173.208.212.130:8181/720p/gswshd.m3u8
-甘肃卫视,http://45.192.97.170:8880/play/1574.m3u8
 甘肃卫视,http://45.192.97.170:8880/play/1875.m3u8
+甘肃卫视,http://45.192.97.170:8880/play/1574.m3u8
 贵州卫视,http://173.208.212.130:8181/1080p/gzwshd.m3u8
 贵州卫视,http://45.192.97.170:8880/play/1604.m3u8
 贵州卫视,http://45.192.97.170:8880/play/1570.m3u8
@@ -684,6 +684,7 @@ CGTN-阿拉伯语,http://45.192.97.170:8880/play/265928.m3u8
 辽宁卫视,http://45.192.97.170:8880/play/265896.m3u8
 辽宁卫视,http://45.192.97.170:8880/play/265940.m3u8
 郑州新闻综合,http://45.192.97.170:8880/play/6300.m3u8
+重庆卫视,http://45.192.97.170:8880/play/1877.m3u8
 重庆卫视,http://45.192.97.170:8880/play/1606.m3u8
 重庆卫视,http://45.192.97.170:8880/play/1572.m3u8
 重庆卫视,http://45.192.97.170:8880/play/265885.m3u8
@@ -692,15 +693,14 @@ CGTN-阿拉伯语,http://45.192.97.170:8880/play/265928.m3u8
 重庆卫视,http://114.228.118.207:7788/738910914
 重庆卫视,http://45.192.97.170:8880/play/273567.m3u8
 重庆卫视,http://45.192.97.170:8880/play/1681.m3u8
-重庆卫视,http://45.192.97.170:8880/play/1877.m3u8
 陕西卫视,http://173.208.212.130:8181/1080p/snwshd.m3u8
+陕西卫视,http://45.192.97.170:8880/play/1878.m3u8
 陕西卫视,http://121.29.157.84:7788/738910838
 陕西卫视,http://124.165.188.116:7788/738910838
 陕西卫视,http://114.228.118.207:7788/738910838
 陕西卫视,http://45.192.97.170:8880/play/265944.m3u8
 陕西卫视,http://45.192.97.170:8880/play/265898.m3u8
 陕西卫视,http://45.192.97.170:8880/play/273556.m3u8
-陕西卫视,http://45.192.97.170:8880/play/1878.m3u8
 青岛教育,http://45.192.97.170:8880/play/165055.m3u8
 青岛新闻综合,http://45.192.97.170:8880/play/165051.m3u8
 青岛生活服务,http://45.192.97.170:8880/play/165052.m3u8
