@@ -484,6 +484,8 @@ http://121.57.88.206:898/hls/17/index.m3u8
 #EXTINF:-1 tvg-id="CCTV17" tvg-logo="https://tb.zbds.top/logo/CCTV17.png" tvg-name="CCTV-17 农业农村" group-title="央视频道",CCTV-17 农业农村
 http://45.192.97.170:8880/play/98095.m3u8
 #EXTINF:-1 tvg-id="CCTV17" tvg-logo="https://tb.zbds.top/logo/CCTV17.png" tvg-name="CCTV-17 农业农村" group-title="央视频道",CCTV-17 农业农村
+https://live.264788.xyz/channel/cctv17?streamid=f9c36f1e95b5b35eac89cc89583e7c0a&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
+#EXTINF:-1 tvg-id="CCTV17" tvg-logo="https://tb.zbds.top/logo/CCTV17.png" tvg-name="CCTV-17 农业农村" group-title="央视频道",CCTV-17 农业农村
 http://45.192.97.170:8880/play/1662.m3u8
 #EXTINF:-1 tvg-id="CCTV17" tvg-logo="https://tb.zbds.top/logo/CCTV17.png" tvg-name="CCTV-17 农业农村" group-title="央视频道",CCTV-17 农业农村
 http://45.192.97.170:8880/play/1800.m3u8
@@ -507,8 +509,6 @@ http://45.192.97.170:8880/play/273538.m3u8
 http://45.192.97.170:8880/play/98363.m3u8
 #EXTINF:-1 tvg-id="CCTV17" tvg-logo="https://tb.zbds.top/logo/CCTV17.png" tvg-name="CCTV-17 农业农村" group-title="央视频道",CCTV-17 农业农村
 http://45.192.97.170:8880/play/265882.m3u8
-#EXTINF:-1 tvg-id="CCTV17" tvg-logo="https://tb.zbds.top/logo/CCTV17.png" tvg-name="CCTV-17 农业农村" group-title="央视频道",CCTV-17 农业农村
-https://live.264788.xyz/channel/cctv17?streamid=f9c36f1e95b5b35eac89cc89583e7c0a&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
 #EXTINF:-1 tvg-logo="https://tb.zbds.top/logo/CCTV%E4%B8%96%E7%95%8C%E5%9C%B0%E7%90%86.png" tvg-name="CCTV-世界地理" group-title="央视频道",CCTV-世界地理
 http://173.208.212.130:8181/1080p/sjdl.m3u8
 #EXTINF:-1 tvg-logo="https://tb.zbds.top/logo/CCTV%E4%B8%96%E7%95%8C%E5%9C%B0%E7%90%86.png" tvg-name="CCTV-世界地理" group-title="央视频道",CCTV-世界地理
@@ -634,9 +634,9 @@ https://0472.org/hls/cgtnx.m3u8
 #EXTINF:-1 tvg-name="CGTN-西班语" group-title="央视频道",CGTN-西班语
 http://45.192.97.170:8880/play/273541.m3u8
 #EXTINF:-1 tvg-logo="https://tb.zbds.top/logo/CGTN-%E9%98%BF%E6%8B%89%E4%BC%AF%E8%AF%AD.png" tvg-name="CGTN-阿拉伯语" group-title="央视频道",CGTN-阿拉伯语
-http://45.192.97.170:8880/play/273540.m3u8
-#EXTINF:-1 tvg-logo="https://tb.zbds.top/logo/CGTN-%E9%98%BF%E6%8B%89%E4%BC%AF%E8%AF%AD.png" tvg-name="CGTN-阿拉伯语" group-title="央视频道",CGTN-阿拉伯语
 https://0472.org/hls/cgtna.m3u8
+#EXTINF:-1 tvg-logo="https://tb.zbds.top/logo/CGTN-%E9%98%BF%E6%8B%89%E4%BC%AF%E8%AF%AD.png" tvg-name="CGTN-阿拉伯语" group-title="央视频道",CGTN-阿拉伯语
+http://45.192.97.170:8880/play/273540.m3u8
 #EXTINF:-1 tvg-id="CHC动作电影" tvg-logo="https://tb.zbds.top/logo/CHC%E5%8A%A8%E4%BD%9C%E7%94%B5%E5%BD%B1.png" tvg-name="CHC-动作电影" group-title="央视频道",CHC-动作电影
 http://173.208.212.130:8181/1080p/chcdz.m3u8
 #EXTINF:-1 tvg-id="CHC动作电影" tvg-logo="https://tb.zbds.top/logo/CHC%E5%8A%A8%E4%BD%9C%E7%94%B5%E5%BD%B1.png" tvg-name="CHC-动作电影" group-title="央视频道",CHC-动作电影

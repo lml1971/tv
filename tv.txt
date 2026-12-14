@@ -243,6 +243,7 @@ CCTV-17 农业农村,http://45.192.97.170:8880/play/1848.m3u8
 CCTV-17 农业农村,http://122.136.195.178:8085/hls/17/index.m3u8
 CCTV-17 农业农村,http://121.57.88.206:898/hls/17/index.m3u8
 CCTV-17 农业农村,http://45.192.97.170:8880/play/98095.m3u8
+CCTV-17 农业农村,https://live.264788.xyz/channel/cctv17?streamid=f9c36f1e95b5b35eac89cc89583e7c0a&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
 CCTV-17 农业农村,http://45.192.97.170:8880/play/1662.m3u8
 CCTV-17 农业农村,http://45.192.97.170:8880/play/1800.m3u8
 CCTV-17 农业农村,http://173.208.212.130:8181/1080p/cctv17hd.m3u8
@@ -255,7 +256,6 @@ CCTV-17 农业农村,http://116.52.173.148:1234/673168256
 CCTV-17 农业农村,http://45.192.97.170:8880/play/273538.m3u8
 CCTV-17 农业农村,http://45.192.97.170:8880/play/98363.m3u8
 CCTV-17 农业农村,http://45.192.97.170:8880/play/265882.m3u8
-CCTV-17 农业农村,https://live.264788.xyz/channel/cctv17?streamid=f9c36f1e95b5b35eac89cc89583e7c0a&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
 CCTV-世界地理,http://173.208.212.130:8181/1080p/sjdl.m3u8
 CCTV-世界地理,http://173.208.212.130:8181/720p/sjdl.m3u8
 CCTV-兵器科技,https://live.264788.xyz/channel/bingqikeji?streamid=6fc55a0966bdad1e1cdf39a4d37dd776&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
@@ -318,8 +318,8 @@ CGTN-纪录,http://45.192.97.170:8880/play/273539.m3u8
 CGTN-纪录,https://0472.org/hls/cgtnd.m3u8
 CGTN-西班牙语,https://0472.org/hls/cgtnx.m3u8
 CGTN-西班语,http://45.192.97.170:8880/play/273541.m3u8
-CGTN-阿拉伯语,http://45.192.97.170:8880/play/273540.m3u8
 CGTN-阿拉伯语,https://0472.org/hls/cgtna.m3u8
+CGTN-阿拉伯语,http://45.192.97.170:8880/play/273540.m3u8
 CHC-动作电影,http://173.208.212.130:8181/1080p/chcdz.m3u8
 CHC-动作电影,http://173.208.212.130:8181/720p/chcdz.m3u8
 CHC-动作电影,http://45.192.97.170:8880/play/1881.m3u8
