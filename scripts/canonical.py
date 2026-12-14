@@ -153,7 +153,9 @@ def canonical_cctv(name: str) -> str:
 
     # 1. CETV / 中国教育电视台
     if re.search(r"CETV|中国教育|中央教育", n, re.I):
-        m = re.search(r"CETV\s*[-_]?\s*(\d)", n, re.I)
+        # 「CETV-中国教育2」「中国教育电视台3」这类写法要把编号取出来，
+        # 否则四个中国教育频道会被全部归并成 CETV-1。
+        m = re.search(r"(?:CETV|中国教育|中央教育)[\s\-_]*(?:电视台|电视)?[\s\-_]*(\d)", n, re.I)
         if m:
             return f"CETV-{m.group(1)}"
         if re.search(r"早教|早期教育", n):
@@ -190,6 +192,13 @@ def canonical_cctv(name: str) -> str:
             sub = rest.lstrip("+⁺").strip()
             sub = _CCTV_SUB_ALIAS.get(sub, sub) or _CCTV_PLUS_SUB.get(num, "")
             return f"CCTV-{num}+ {sub}" if sub else f"CCTV-{num}+"
+
+        # CCTV-4 欧洲 / 美洲：与亚洲主频道是独立频道，不能并回中文国际，
+        # 否则会与主频混淆（目录里二者也是分开的两条）。
+        if num == 4 and re.search(r"欧洲|歐洲|europe", rest, re.I):
+            return "CCTV-4 中文国际欧洲"
+        if num == 4 and re.search(r"美洲|america", rest, re.I):
+            return "CCTV-4 中文国际美洲"
 
         # CCTV-4 4K / CCTV-8 8K：实为超高清频道，避免与主频混淆
         if rest.upper() in ("4K", "8K"):
@@ -402,7 +411,10 @@ _CASES = [
     ("CCTV-1 -综合", "CCTV-1 综合"),
     ("CCTV-5+", "CCTV-5+ 体育赛事"), ("CCTV-5⁺体育赛事", "CCTV-5+ 体育赛事"),
     ("CCTV5+", "CCTV-5+ 体育赛事"),
-    ("CCTV-4 欧洲", "CCTV-4 中文国际"), ("CCTV-4中文国际", "CCTV-4 中文国际"),
+    ("CCTV-4 欧洲", "CCTV-4 中文国际欧洲"),
+    ("CCTV-4 美洲", "CCTV-4 中文国际美洲"),
+    ("CCTV-4中文国际欧洲", "CCTV-4 中文国际欧洲"),
+    ("CCTV-4中文国际", "CCTV-4 中文国际"),
     ("CCTV-4K", "CCTV-4K"), ("CCTV-4 4K", "CCTV-4K"),
     ("CCTV-8 8K", "CCTV-8K"), ("CCTV-6 电影", "CCTV-6 电影"),
     ("CCTV-17", "CCTV-17 农业农村"),
@@ -425,6 +437,8 @@ _CASES = [
     ("CGTN Global Biz (1080p)", "CGTN-财经"),
     # CETV
     ("CETV-1", "CETV-1"), ("中国教育电视台", "CETV-1"), ("CETV2", "CETV-2"),
+    ("CETV-中国教育2", "CETV-2"), ("中国教育电视台3", "CETV-3"),
+    ("中国教育4", "CETV-4"), ("CETV早教", "CETV-早教"),
     # CHC
     ("CHC-动作电影", "CHC-动作电影"), ("CHC动作电影", "CHC-动作电影"),
     ("CHC动作影院", "CHC-动作电影"), ("CHC 动作电影", "CHC-动作电影"),

@@ -43,7 +43,8 @@ env:
   LOGO_BUDGET_SEC: "20"
   # ★ 无效源剔除参数（阶段 A 使用）
   VALIDATE_TIMEOUT: "5"       # 单条 URL 全部子请求共享的总超时（秒）
-  VALIDATE_WORKERS: "48"      # 并发线程数
+  VALIDATE_WORKERS: "32"      # 全局并发线程数
+  VALIDATE_HOST_CONCURRENCY: "3"  # 单台服务器并发上限（防同 IP 源互相挤死）
   VALIDATE_MAX_ITEMS: "4000"  # 单轮最多探测条数
 
 jobs:

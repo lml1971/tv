@@ -46,8 +46,19 @@ _CHANNEL_GROUP_FILE = os.path.join(os.path.dirname(__file__), "..", "channel_gro
 
 
 def _load_channel_groups():
-    """上传模板导出的「规范频道名 → 标准组」，未知内容不提供兜底组。"""
+    """上传模板导出的「规范频道名 → 标准组」，未知内容不提供兜底组。
+
+    模板里同一个频道可能被重复列进多个组（省级卫视常同时出现在
+    「卫视频道」和「地方频道」）。若按行序直接覆盖，后写的「地方频道」
+    会把卫视整批抢走。因此这里先做两件事：
+
+    1. 键与产物命名保持一致 —— 别名归一后的写法（CCTV-1 综合）才是产物
+       中的真实名称，目录键（CCTV-1综合）必须归一到同一形态才能命中。
+    2. 同名冲突按 GROUP_ORDER 裁决 —— 卫视频道排在地方频道之前，
+       因此卫视永远归卫视组。
+    """
     catalog = {}
+    conflicts = {}
     try:
         with open(_CHANNEL_GROUP_FILE, encoding="utf-8") as f:
             for raw in f:
@@ -55,10 +66,21 @@ def _load_channel_groups():
                 if not line or line.startswith("#") or "|" not in line:
                     continue
                 group, name = (part.strip() for part in line.split("|", 1))
-                if group in CANONICAL_GROUPS and name:
-                    catalog[name] = group
+                if group not in CANONICAL_GROUPS or not name:
+                    continue
+                for key in dict.fromkeys((canonical_name(name), name)):
+                    old = catalog.get(key)
+                    if old is None:
+                        catalog[key] = group
+                    elif old != group:
+                        keep = min((old, group), key=lambda g: _GROUP_RANK.get(g, 99))
+                        catalog[key] = keep
+                        conflicts[key] = (keep, group if keep == old else old)
     except OSError:
         pass
+    if conflicts:
+        sample = "、".join(f"{n}→{keep}" for n, (keep, _) in list(conflicts.items())[:3])
+        print(f"[GROUP] 目录同名冲突 {len(conflicts)} 项，按分组优先级裁决（{sample}…）")
     return catalog
 
 
@@ -323,12 +345,21 @@ def _region_from_name(name: str):
 def classify_channel(name: str, current_group: str):
     """只接受上传目录或别名表可确认的正规频道，其余一律返回 None。
 
-    内容频道必须精确命中 channel_groups.txt；电视台可再由别名表配合央视、
+    内容频道必须命中 channel_groups.txt；电视台可再由别名表配合央视、
     港澳台、卫视或地名前缀识别。上游组名不再为任意节目提供入组资格。
+
+    港澳台判定先于「卫视」，避免凤凰卫视这类境外台被抢进卫视频道；
+    「卫视」再先于目录，省级卫视即使被模板重复列进地方频道也一律回归
+    卫视频道，地方频道只保留城市台与地面频道。
     """
     nm = canonical_name(name, current_group)
     if not nm or _FOREIGN_RE.search(nm):
         return None
+    region = _region_from_name(nm)
+    if region:
+        return region
+    if "卫视" in nm:
+        return "卫视频道"
     target = _CHANNEL_GROUPS.get(nm)
     if target:
         return target
@@ -336,11 +367,6 @@ def classify_channel(name: str, current_group: str):
         return None
     if is_central_channel(nm):
         return CENTRAL_GROUP
-    region = _region_from_name(nm)
-    if region:
-        return region
-    if "卫视" in nm:
-        return "卫视频道"
     if _PLACE_RE.match(nm):
         return "地方频道"
     return None
