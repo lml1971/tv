@@ -5,8 +5,10 @@
 只有 HTTP 2xx 且取得真实媒体内容才判活：
     · 空响应、HTML/JSON/XML 错误页、文本错误信息均判死；
     · TS / fMP4 / FLV / MPEG / 常见音频按二进制签名识别；
-    · M3U8 必须有有效结构，并继续验证子播放列表及首/末分片；
-    · 单条 URL 的全部子请求共享超时，批次另有条数与总时间预算。
+    · M3U8 必须有有效结构，并继续验证子播放列表及分片；
+      直播以末片（最新）为准，点播（ENDLIST）首末两端都必须可取；
+    · 单条 URL 的全部子请求共享超时，批次另有条数与总时间预算；
+    · 同一 host 限流 + 瞬时失败重试，避免并发挤兑与抖动误删。
 
 缓存使用独立版本，旧版“HTTP 有响应即活”的结果不会迁移。成功缓存默认
 6 小时，失败缓存默认 15 分钟；预算未覆盖的条目由上层保守保留，下一轮再测。
@@ -17,6 +19,7 @@ import os
 import random
 import re
 import socket
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -24,6 +27,9 @@ import urllib.request
 
 TIMEOUT = float(os.environ.get("VALIDATE_TIMEOUT", "5"))
 WORKERS = int(os.environ.get("VALIDATE_WORKERS", "32"))
+# 同一 host 的并发上限：一个 IP 上常挂几十条源，线程池会同时打满把
+# 本来可播的线路挤成连接失败，造成误删。按 host 限流即可避免。
+HOST_CONCURRENCY = max(1, int(os.environ.get("VALIDATE_HOST_CONCURRENCY", "3")))
 MAX_ITEMS = int(os.environ.get("VALIDATE_MAX_ITEMS", "3000"))
 BUDGET_SEC = float(os.environ.get("VALIDATE_BUDGET_SEC", "300"))
 CACHE_FILE = os.environ.get("VALIDATE_CACHE", "validate_cache.json")
@@ -48,6 +54,24 @@ class _Dead(Exception):
         super().__init__(reason)
         self.reason = reason
         self.status = status
+
+
+# 瞬时失败：服务端限流、连接重置、超时、空响应，重试一次通常即可恢复。
+_RETRY_REASONS = frozenset({"network", "empty", "timeout", "exception"})
+_HOST_SEMS = {}
+_HOST_SEMS_LOCK = threading.Lock()
+
+
+def _host_semaphore(url: str):
+    """同一 host 共享一个信号量，避免线程池把单台服务器打满。"""
+    host = urllib.parse.urlsplit(url).netloc or "-"
+    with _HOST_SEMS_LOCK:
+        return _HOST_SEMS.setdefault(host, threading.Semaphore(HOST_CONCURRENCY))
+
+
+def _retryable(reason, status) -> bool:
+    """只有瞬时失败才重试；403/404 等确定性结果直接判定，不浪费预算。"""
+    return reason in _RETRY_REASONS or (status is not None and status >= 500)
 
 
 def _load_disk():
@@ -192,8 +216,8 @@ def _inspect(url, deadline, depth=0):
         variants = _variant_urls(lines)
         segments = _segment_urls(lines)
         if variants:
-            # 多变体列表至少一条子线路必须真正可取流。
-            for child in dict.fromkeys(variants[:2]):
+            # 多变体列表至少一条子线路必须真正可取流（前 3 条已覆盖绝大多数误判）。
+            for child in dict.fromkeys(variants[:3]):
                 try:
                     _inspect(urllib.parse.urljoin(final_url, child), deadline, depth + 1)
                     return status
@@ -201,12 +225,24 @@ def _inspect(url, deadline, depth=0):
                     continue
             raise _Dead("playlist_variant", status)
         if segments:
-            candidates = list(dict.fromkeys([segments[0], segments[-1]]))
-            try:
-                for segment in candidates:
-                    _inspect(urllib.parse.urljoin(final_url, segment), deadline, depth + 1)
-            except _Dead as e:
-                raise _Dead("playlist_segment", status) from e
+            first = urllib.parse.urljoin(final_url, segments[0])
+            last = urllib.parse.urljoin(final_url, segments[-1])
+            is_vod = any(line.startswith("#EXT-X-ENDLIST") for line in lines)
+            # 直播 HLS 的列表首片是最旧的，常已被服务器回收；末片才是最新、
+            # 播放器真正起播的位置，因此直播以末片为准，首片只作参考。
+            # 点播列表（带 ENDLIST）两端的片都应在，缺一即判死。
+            required = list(dict.fromkeys([first, last])) if is_vod else [last]
+            optional = [] if is_vod or first == last else [first]
+            for seg_url in required:
+                try:
+                    _inspect(seg_url, deadline, depth + 1)
+                except _Dead as e:
+                    raise _Dead("playlist_segment", status) from e
+            for seg_url in optional:
+                try:
+                    _inspect(seg_url, deadline, depth + 1)
+                except _Dead:
+                    pass
             return status
         raise _Dead("playlist_empty", status)
     if path.endswith((".m3u8", ".m3u")) or "mpegurl" in content_type:
@@ -223,18 +259,41 @@ def _inspect(url, deadline, depth=0):
 
 
 def _probe(url: str) -> dict:
-    """单条内容级探测；播放列表的所有子请求共享同一超时预算。"""
+    """单条内容级探测；同 host 限流 + 瞬时失败重试。
+
+    审计发现两类误删：一个 IP 上几十条源被线程池同时打满，连接直接失败；
+    M3U8 分片处于滚动窗口，列表首片常已被服务器回收。前者按 host 限流
+    解决，后者改为「直播以末片为准、首片容错」。403/404 等确定性失败不重试。
+    """
+    with _host_semaphore(url):
+        return _probe_locked(url)
+
+
+def _probe_locked(url: str) -> dict:
     t0 = time.monotonic()
-    status = None
-    try:
-        status = _inspect(url, t0 + TIMEOUT)
-        alive, reason = True, "ok"
-    except _Dead as e:
-        alive, reason, status = False, e.reason, e.status
-    except Exception:
-        alive, reason = False, "exception"
+    status, reason = None, "exception"
+    for attempt in range(3):
+        try:
+            status = _inspect(url, time.monotonic() + TIMEOUT)
+            return {
+                "alive": True, "status": status, "reason": "ok",
+                "rt": round(time.monotonic() - t0, 3), "ts": time.time(),
+                "v": CACHE_VERSION,
+            }
+        except _Dead as e:
+            status, reason = e.status, e.reason
+            if attempt < 2 and _retryable(reason, status):
+                time.sleep(0.3 if attempt == 0 else 0.8)
+                continue
+            break
+        except Exception:
+            reason = "exception"
+            if attempt < 2:
+                time.sleep(0.3 if attempt == 0 else 0.8)
+                continue
+            break
     return {
-        "alive": alive, "status": status, "reason": reason,
+        "alive": False, "status": status, "reason": reason,
         "rt": round(time.monotonic() - t0, 3), "ts": time.time(),
         "v": CACHE_VERSION,
     }
