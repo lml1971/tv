@@ -34,10 +34,10 @@ CCTV-2 财经,http://45.192.97.170:8880/play/1785.m3u8
 CCTV-2 财经,http://121.29.157.84:7788/631780532
 CCTV-2 财经,http://114.228.118.207:7788/631780532
 CCTV-2 财经,http://124.165.188.116:7788/631780532
+CCTV-2 财经,https://ysp.lml1971.ccwu.cc/cctv2/playlist.m3u8
 CCTV-2 财经,http://8.134.101.151/cctv2-1
 CCTV-2 财经,http://8.134.101.151/cctv2
 CCTV-2 财经,http://8.134.101.151/cctv2-n
-CCTV-2 财经,https://ysp.lml1971.ccwu.cc/cctv2/playlist.m3u8
 CCTV-3 综艺,http://45.192.97.170:8880/play/1835.m3u8
 CCTV-3 综艺,http://121.57.88.206:898/hls/3/index.m3u8
 CCTV-3 综艺,http://45.192.97.170:8880/play/1579.m3u8
@@ -120,10 +120,10 @@ CCTV-6 电影,http://114.228.118.207:7788/624878396
 CCTV-6 电影,http://45.192.97.170:8880/play/265872.m3u8
 CCTV-6 电影,http://45.192.97.170:8880/play/273528.m3u8
 CCTV-6 电影,http://45.192.97.170:8880/play/265916.m3u8
+CCTV-6 电影,http://121.57.88.206:898/hls/6/index.m3u8
 CCTV-6 电影,http://8.134.101.151/cctv6-n
 CCTV-6 电影,http://8.134.101.151/cctv6
 CCTV-6 电影,http://8.134.101.151/cctv6-m
-CCTV-6 电影,http://121.57.88.206:898/hls/6/index.m3u8
 CCTV-6 电影,http://45.192.97.170:8880/play/1651.m3u8
 CCTV-7 国防军事,http://45.192.97.170:8880/play/1839.m3u8
 CCTV-7 国防军事,http://45.192.97.170:8880/play/98086.m3u8
@@ -286,6 +286,7 @@ CCTV-16 奥林匹克,http://45.192.97.170:8880/play/1847.m3u8
 CCTV-16 奥林匹克,http://45.192.97.170:8880/play/1661.m3u8
 CCTV-16 奥林匹克,http://8.134.101.151/cctv16-n
 CCTV-16 奥林匹克,http://8.134.101.151/cctv16
+CCTV-17 农业农村,https://live.264788.xyz/channel/cctv17?streamid=348c8c0c04a6d2b900e5a3bcb4af8ce1&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
 CCTV-17 农业农村,http://173.208.212.130:8181/720p/cctv17hd.m3u8
 CCTV-17 农业农村,http://45.192.97.170:8880/play/1848.m3u8
 CCTV-17 农业农村,http://122.136.195.178:8085/hls/17/index.m3u8
@@ -307,7 +308,6 @@ CCTV-17 农业农村,http://45.192.97.170:8880/play/265882.m3u8
 CCTV-17 农业农村,http://8.134.101.151/cctv17-n
 CCTV-17 农业农村,http://8.134.101.151/cctv17-m
 CCTV-17 农业农村,http://8.134.101.151/cctv17
-CCTV-17 农业农村,https://live.264788.xyz/channel/cctv17?streamid=348c8c0c04a6d2b900e5a3bcb4af8ce1&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
 CCTV-世界地理,http://173.208.212.130:8181/1080p/sjdl.m3u8
 CCTV-世界地理,http://173.208.212.130:8181/720p/sjdl.m3u8
 CCTV-世界地理,http://45.192.97.170:8880/play/1829.m3u8
@@ -326,9 +326,9 @@ CCTV-文化精品,https://live.264788.xyz/channel/yangshiwenhuajingpin?streamid=
 CCTV-游戏风云,http://173.208.212.130:8181/720p/yxfyhd.m3u8
 CCTV-电视指南,http://173.208.212.130:8181/1080p/dszn.m3u8
 CCTV-电视指南,http://173.208.212.130:8181/720p/dszn.m3u8
+CCTV-第一剧场,https://live.264788.xyz/channel/diyijuchang?streamid=e9b0fb1ca135a4aeae12944494883794&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
 CCTV-第一剧场,http://173.208.212.130:8181/720p/dyjc.m3u8
 CCTV-第一剧场,http://173.208.212.130:8181/1080p/dyjc.m3u8
-CCTV-第一剧场,https://live.264788.xyz/channel/diyijuchang?streamid=e9b0fb1ca135a4aeae12944494883794&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
 CCTV-第一剧场,http://45.192.97.170:8880/play/1830.m3u8
 CCTV-老故事,http://45.192.97.170:8880/play/1694.m3u8
 CCTV-老故事,http://121.29.157.84:7788/884121956
@@ -603,8 +603,8 @@ CHC-影迷电影,http://45.192.97.170:8880/play/265933.m3u8
 浙江卫视,http://45.192.97.170:8880/play/344.m3u8
 浙江卫视,http://45.192.97.170:8880/play/11749.m3u8
 浙江卫视,http://45.192.97.170:8880/play/1671.m3u8
-浙江卫视,http://8.134.101.151/zhejiang
 浙江卫视,http://222.90.21.30:9901/hls/21/index.m3u8
+浙江卫视,http://8.134.101.151/zhejiang
 浙江卫视4K,http://173.208.212.130:8181/1080p/zjws4k.m3u8
 浙江卫视4K,http://173.208.212.130:8181/720p/zjws4k.m3u8
 浙江卫视4K,http://45.192.97.170:8880/play/6561.m3u8
