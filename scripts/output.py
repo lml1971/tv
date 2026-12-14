@@ -25,6 +25,7 @@ import urllib.request
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 
+from canonical import canonical_name, is_known_alias
 from speed_test_lite import speed_sort_key
 
 M3U_HEAD = "#EXTM3U"
@@ -34,14 +35,34 @@ _CENTRAL_RE = re.compile(r"^(CCTV|央视|CGTN|CETV|CHC|中国教育)", re.I)
 
 # 唯一允许出现在产物中的普通分组；顺序就是最终展示顺序。
 GROUP_ORDER = (
-    "央视频道", "卫视频道", "地方频道",
-    "香港频道", "台湾频道", "澳门频道", "国际频道",
-    "体育频道", "电影频道", "新闻频道", "少儿频道", "纪实频道",
-    "财经频道", "音乐频道", "广播频道", "戏曲频道", "教育频道",
-    "社会与法频道", "生活频道",
+    "央视频道", "卫视频道", "地方频道", "香港频道", "台湾频道", "澳门频道",
+    "体育频道", "影视解说", "剧集轮播", "电影轮播", "电影频道", "数字频道",
+    "新闻频道", "儿童频道", "纪实频道", "财经频道", "音乐频道", "春晚频道",
+    "广播频道", "戏曲频道", "教育频道", "社会与法频道", "生活频道",
 )
 CANONICAL_GROUPS = frozenset(GROUP_ORDER)
 _GROUP_RANK = {name: i for i, name in enumerate(GROUP_ORDER, 1)}
+_CHANNEL_GROUP_FILE = os.path.join(os.path.dirname(__file__), "..", "channel_groups.txt")
+
+
+def _load_channel_groups():
+    """上传模板导出的「规范频道名 → 标准组」，未知内容不提供兜底组。"""
+    catalog = {}
+    try:
+        with open(_CHANNEL_GROUP_FILE, encoding="utf-8") as f:
+            for raw in f:
+                line = raw.strip()
+                if not line or line.startswith("#") or "|" not in line:
+                    continue
+                group, name = (part.strip() for part in line.split("|", 1))
+                if group in CANONICAL_GROUPS and name:
+                    catalog[name] = group
+    except OSError:
+        pass
+    return catalog
+
+
+_CHANNEL_GROUPS = _load_channel_groups()
 
 # ==================== 节目单（EPG）====================
 # 频道 id 即频道名（CCTV1 / CCTV5+ / 湖南卫视 …）
@@ -221,6 +242,7 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True):
     buckets = OrderedDict()
     ungrouped_count = 0
     for g, nm, url in items:
+        nm = canonical_name(nm, g)
         target = classify_channel(nm, g)
         if target is None:
             ungrouped_count += 1
@@ -261,9 +283,12 @@ _TW_KEYWORDS = (
     "东森", "中天", "年代", "八大", "霹雳", "客家电视", "原住民电视台", "台湾",
 )
 _MACAU_KEYWORDS = ("澳门",)
-_INTERNATIONAL_RE = re.compile(
-    r"\b(CNN|BBC|NHK|CNBC|Bloomberg|Discovery|National Geographic|"
-    r"Al[ -]?Jazeera|DW|France ?24|Arirang|KBS|MBC|SBS)\b", re.I)
+_FOREIGN_RE = re.compile(
+    r"(?<![A-Za-z0-9])(?:CNN|BBC|NHK|CNBC|Bloomberg|Discovery|"
+    r"National Geographic|Al[ -]?Jazeera|DW|France ?24|Arirang|KBS|MBC|SBS|"
+    r"AXN|HBO|Cinemax|ESPN|FOX|Nickelodeon|Disney|Cartoon Network|"
+    r"Animal Planet|TLC|DreamWorks|ANIMAX|WOWOW|TBS|ABC|CBS|NBC)"
+    r"(?![A-Za-z0-9])|[ぁ-んァ-ン]|[가-힣]", re.I)
 
 # 地名只作频道名前缀判断，不能像旧版那样在任意位置匹配，避免把节目主题误判成地方台。
 _PLACE_RE = re.compile(
@@ -273,47 +298,6 @@ _PLACE_RE = re.compile(
     r"吉林|长春|云南|昆明|贵州|贵阳|陕西|西安|甘肃|兰州|广西|南宁|"
     r"新疆|乌鲁木齐|内蒙古|呼和浩特|西藏|拉萨|宁夏|银川|青海|西宁|"
     r"海南|海口|山西|太原)")
-
-# 频道名规则按优先级排列；生活类刻意不使用裸「生活」关键词，避免误收歌曲名。
-_NAME_RULES = (
-    ("广播频道", ("广播", "电台")),
-    ("体育频道", ("体育", "NBA", "足球", "篮球", "网球", "高尔夫", "搏击", "赛车", "世界杯")),
-    ("电影频道", ("电影", "影院", "影视", "剧场", "CINEMA", "MOVIE")),
-    ("新闻频道", ("新闻", "资讯", "NEWS")),
-    ("少儿频道", ("少儿", "卡通", "动漫", "动画", "亲子", "BABY", "儿童")),
-    ("纪实频道", ("纪录", "纪实", "DOC")),
-    ("财经频道", ("财经", "证券", "股票")),
-    ("音乐频道", ("音乐", "歌曲", "舞曲", "演唱会", "女团", "MV", "MUSIC")),
-    ("戏曲频道", ("戏曲", "京剧", "豫剧", "越剧", "黄梅戏")),
-    ("教育频道", ("教育", "课堂", "教学")),
-    ("社会与法频道", ("法治", "社会与法", "普法")),
-    ("生活频道", ("旅游", "美食", "养生", "生活频道", "生活台", "健康频道")),
-)
-
-# 上游组名只作为「补充证据」：运营商、合集、数字频道等没有内容语义的组名
-# 不在此表中，因此不会把整组杂项错误归入某一个标准组。
-_GROUP_RULES = (
-    ("香港频道", ("香港", "港剧", "TVB", "翡翠")),
-    ("台湾频道", ("台湾", "台视", "民视", "三立", "TVBS")),
-    ("澳门频道", ("澳门",)),
-    ("央视频道", ("央视", "CCTV", "CGTN", "CETV")),
-    ("国际频道", ("国际", "海外", "境外", "外语")),
-    ("卫视频道", ("卫视",)),
-    ("地方频道", ("地方", "省市", "省台", "市台", "地面频道")),
-    ("广播频道", ("广播", "电台", "收音机")),
-    ("体育频道", ("体育", "足球", "篮球", "赛事")),
-    ("电影频道", ("电影", "影视", "影院", "轮播", "剧场")),
-    ("新闻频道", ("新闻", "资讯")),
-    ("少儿频道", ("少儿", "卡通", "动漫", "儿童")),
-    ("纪实频道", ("纪实", "纪录")),
-    ("财经频道", ("财经", "证券")),
-    ("音乐频道", ("音乐", "歌曲", "舞曲", "演唱会", "女团", "MV")),
-    ("戏曲频道", ("戏曲", "京剧", "豫剧", "越剧")),
-    ("教育频道", ("教育", "课堂")),
-    ("社会与法频道", ("法治", "社会与法")),
-    ("生活频道", ("生活", "旅游", "美食", "健康")),
-)
-
 
 def _name_has(name: str, keywords) -> bool:
     low = (name or "").lower()
@@ -337,32 +321,28 @@ def _region_from_name(name: str):
 
 
 def classify_channel(name: str, current_group: str):
-    """返回标准分组名；没有足够语义证据时返回 None（调用方必须舍弃）。
+    """只接受上传目录或别名表可确认的正规频道，其余一律返回 None。
 
-    判定顺序：频道名强特征（地区 → 国际台标 → 卫视 → 地名前缀 → 类型）→
-    可识别的上游组名。绝不把原始组名本身当作兜底分组。
+    内容频道必须精确命中 channel_groups.txt；电视台可再由别名表配合央视、
+    港澳台、卫视或地名前缀识别。上游组名不再为任意节目提供入组资格。
     """
-    nm = (name or "").strip()
-    if not nm:
+    nm = canonical_name(name, current_group)
+    if not nm or _FOREIGN_RE.search(nm):
+        return None
+    target = _CHANNEL_GROUPS.get(nm)
+    if target:
+        return target
+    if not is_known_alias(nm):
         return None
     if is_central_channel(nm):
         return CENTRAL_GROUP
     region = _region_from_name(nm)
     if region:
         return region
-    if _INTERNATIONAL_RE.search(nm):
-        return "国际频道"
     if "卫视" in nm:
         return "卫视频道"
-    # 地名前缀是地方台的强特征，优先于「北京纪实科教」中的内容词。
     if _PLACE_RE.match(nm):
         return "地方频道"
-    for target, keywords in _NAME_RULES:
-        if _name_has(nm, keywords):
-            return target
-    for target, keywords in _GROUP_RULES:
-        if _name_has(current_group, keywords):
-            return target
     return None
 
 

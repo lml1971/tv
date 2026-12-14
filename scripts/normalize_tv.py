@@ -47,7 +47,7 @@ def _parse_normalized(path: str):
             dropped += 1
             continue
         if current not in KEEP_ORDER_GROUPS:
-            name = canonical_name(name)
+            name = canonical_name(name, current)
         items.append((current, name, url))
     return items, dropped
 
@@ -60,7 +60,7 @@ def _fold_clarity_labels(items):
     out = []
     for g, nm, url in items:
         if g not in KEEP_ORDER_GROUPS and split_clarity(nm)[1]:
-            base = canonical_name(nm)
+            base = canonical_name(nm, g)
             if base in bare and base != nm:
                 folded += 1
                 nm = base

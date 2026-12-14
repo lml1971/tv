@@ -23,6 +23,8 @@ on:
       - "mgou_tv.txt"
       - "group_blacklist.txt"
       - "name_blacklist.txt"
+      - "channel_alias.txt"
+      - "channel_groups.txt"
       - "scripts/**"
       - ".github/workflows/**"
 
@@ -40,9 +42,9 @@ env:
   # 图标校验只保留固定总预算；超时省略剩余图标，不阻塞直播源主链路。
   LOGO_BUDGET_SEC: "20"
   # ★ 无效源剔除参数（阶段 A 使用）
-  VALIDATE_TIMEOUT: "3"       # 单条探测超时（秒）
-  VALIDATE_WORKERS: "32"      # 并发线程数
-  VALIDATE_MAX_ITEMS: "3000"  # 单轮最多探测条数
+  VALIDATE_TIMEOUT: "5"       # 单条 URL 全部子请求共享的总超时（秒）
+  VALIDATE_WORKERS: "48"      # 并发线程数
+  VALIDATE_MAX_ITEMS: "4000"  # 单轮最多探测条数
 
 jobs:
   aggregate:
@@ -89,7 +91,7 @@ jobs:
           EARLY_WRITE: "false"    # 快速阶段无高风险步骤，最终写出一次即可
           DISABLE_PROBE: "1"
           DISABLE_SPEED: "1"
-          VALIDATE_BUDGET_SEC: "180"  # 单轮探测总耗时上限（秒）
+          VALIDATE_BUDGET_SEC: "240"  # HTTP 状态 + 媒体内容 / M3U8 分片校验总预算
           MAX_RETRY: "1"
           REQUEST_TIMEOUT: "15"
         run: |
@@ -119,18 +121,19 @@ jobs:
 
       # ==========================================================
       #  阶段 B · 增强通道（可选）
-      #  复用阶段 A 的中间快照，不重复抓取 / 有效性探测，只做分辨率实测 + 测速。
-      #  条数 / 时间双预算，超时只损失优化，不影响已推送的 tv.txt。
+      #  复用阶段 A 的中间快照，不重复抓取；命中缓存的校验不重复请求。
+      #  继续覆盖 A 未测源，再做分辨率实测 + 测速；任何失败都保留 A 的产物。
       # ==========================================================
 
-      - name: B1 抓流实测 + 测速择优
+      - name: B1 严格校验 + 抓流实测 + 测速择优
         if: github.event.inputs.enable_enhance != 'false'
         continue-on-error: true
         timeout-minutes: 30      # ★ 超时兜底：测速/探测再慢也不会拖垮整个 job
         env:
-          # 中间快照已在 A1 完成有效性探测，增强阶段只增加实测和测速。
           EARLY_WRITE: "false"    # 不提前覆盖阶段 A 产物，超时就保留快速通道结果
-          DISABLE_VALIDATE: "1"
+          DISABLE_VALIDATE: "0"     # 复用 A 缓存，并继续严格校验未覆盖源
+          VALIDATE_BUDGET_SEC: "360"
+          VALIDATE_MAX_ITEMS: "4000"
           PROBE_TIMEOUT: "8"        # 单条 ffprobe 上限
           PROBE_WORKERS: "8"        # 并发数
           PROBE_MAX_ITEMS: "300"    # 每轮最多探测条数

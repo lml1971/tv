@@ -16,11 +16,12 @@ import os
 import re
 import sys
 import time
+import urllib.parse
 import urllib.request
 from collections import OrderedDict
 
 from canonical import canonical_name
-from output import write_txt, write_m3u, build_groups
+from output import write_txt, write_m3u, build_groups, classify_channel
 from validate_lite import validate_urls
 from speed_test_lite import (
     speed_test as lite_speed_test,
@@ -50,7 +51,8 @@ MIN_HEIGHT = int(os.environ.get("MIN_HEIGHT", "720"))
 # ==================== [1] 抓取与解析（自动识别 txt / m3u）====================
 
 def fetch_url(url: str) -> str:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    encoded_url = urllib.parse.quote(url, safe=":/?#[]@!$&'()*+,;=%")
+    req = urllib.request.Request(encoded_url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT) as resp:
         return resp.read().decode("utf-8", errors="ignore")
 
@@ -325,10 +327,17 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
         if before != len(other):
             print(f"[INFO] 名称标签门槛 <{MIN_HEIGHT}p 预筛 {before - len(other)} 条")
 
-    # ---- [阶段 0c] 剔除无效源（并发探测，带缓存与预算）----
+    # ---- [阶段 0c] 外国 / 不规则条目先舍弃，不占用后续网络探测预算 ----
+    before = len(other)
+    other = [(g, nm, u) for g, nm, u in other if classify_channel(nm, g) is not None]
+    if before != len(other):
+        print(f"[GROUP] 外国、未知或不规则条目预筛 {before - len(other)} 条")
+
+    # ---- [阶段 0d] 剔除无效源（内容级并发探测，带缓存与预算）----
     other, _vdropped = validate_stage(other)
 
-    # 增强阶段复用这一份已清洗、仍带清晰度标签的条目，不重复抓取和有效性探测。
+    # 增强阶段复用这一份已清洗、仍带清晰度标签的条目，不重复抓取；
+    # 内容校验结果带缓存，增强阶段可继续覆盖快速阶段未探测的源。
     if snapshot:
         write_raw(other, snapshot)
 
@@ -336,7 +345,7 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
     # 纯 CPU 秒级完成。即使后面的抓流/测速把 job 拖到超时被取消，
     # 仓库里也已经有一份合法、规范、过了门槛的 tv.txt / tv.m3u。
     if os.environ.get("EARLY_WRITE", "true").lower() in ("1", "true", "yes"):
-        _write_out([(g, canonical_name(nm), u) for g, nm, u in other],
+        _write_out([(g, canonical_name(nm, g), u) for g, nm, u in other],
                    mgou_items, dst, label="[EARLY] 保底写出")
 
     # ---- [阶段 2] 抓流实测（并发 + 条数/时间双预算）----
@@ -409,7 +418,7 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
         print(f"[WARN] 测速异常，跳过择优: {e}", file=sys.stderr)
 
     # ---- [阶段 5] 最终写出（此处归一，保证命名满足 CI 断言）----
-    _write_out([(g, canonical_name(nm), u) for g, nm, u in other],
+    _write_out([(g, canonical_name(nm, g), u) for g, nm, u in other],
                mgou_items, dst, speed_results=speed_results)
 
 

@@ -9,9 +9,9 @@
     0 = 通过（或仅有警告）
     1 = 存在阻断级违规
 
-本版断言（不重新分组模式 —— 分组来自上游源，不再对组内容做关键词断言）：
+本版断言（标准目录分组模式 —— 普通条目必须命中上传目录或电视台别名白名单）：
     1. 名称唯一形态（阻断）：非茂哥TV 组内不允许残留 canonical 别名写法。
-    2. 标准分组（阻断）：普通组必须属于 output.CANONICAL_GROUPS。
+    2. 标准分组与白名单（阻断）：普通组必须标准，且每条仍可被目录规则识别。
     3. URL 唯一（阻断）：tv.txt 全文件不允许重复地址。
     4. 速度顺序（阻断）：同组同频道的线路顺序必须符合缓存测速结果。
     5. 茂哥TV 不变量（阻断）：分组存在、非空、置顶第一、顺序与 mgou_tv.txt 一致。
@@ -26,7 +26,7 @@ from collections import OrderedDict
 
 from canonical import canonical_name
 from grouping_common import is_genre_line, clean_group_name, MGOU_GROUP
-from output import CANONICAL_GROUPS
+from output import CANONICAL_GROUPS, classify_channel
 from speed_test_lite import cached_results, speed_sort_key
 
 DEFAULT = "tv.txt"
@@ -114,8 +114,8 @@ def main():
         if g == MGOU_GROUP:
             continue  # 人工维护，豁免改名
         for nm in names:
-            if canonical_name(nm) != nm:
-                alias_left.append(f"{g}: {nm} -> {canonical_name(nm)}")
+            if canonical_name(nm, g) != nm:
+                alias_left.append(f"{g}: {nm} -> {canonical_name(nm, g)}")
     if alias_left:
         shown = alias_left[:20]
         failures.append("[名称规范] 仍存在未归一的别名写法"
@@ -125,6 +125,11 @@ def main():
     invalid_groups = [g for g in groups if g != MGOU_GROUP and g not in CANONICAL_GROUPS]
     if invalid_groups:
         failures.append(f"[分组] 存在非标准分组：{'、'.join(invalid_groups[:20])}")
+    invalid_entries = [(g, nm) for g, nm, _ in entries
+                       if g != MGOU_GROUP and classify_channel(nm, g) != g]
+    if invalid_entries:
+        shown = "；".join(f"{g}/{nm}" for g, nm in invalid_entries[:20])
+        failures.append(f"[白名单] 外国、不规则或错组条目 {len(invalid_entries)} 条：{shown}")
 
     # 3. URL 唯一（阻断级）：包括置顶区在内，一个地址只能出现一次
     seen_urls = set()
