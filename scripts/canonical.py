@@ -32,6 +32,7 @@
 
 自检：python scripts/canonical.py
 """
+import os
 import re
 
 # ==================== [0] 通用清洗工具 ====================
@@ -153,7 +154,11 @@ def canonical_cctv(name: str) -> str:
     # 1. CETV / 中国教育电视台
     if re.search(r"CETV|中国教育|中央教育", n, re.I):
         m = re.search(r"CETV\s*[-_]?\s*(\d)", n, re.I)
-        return f"CETV-{m.group(1) if m else '1'}"
+        if m:
+            return f"CETV-{m.group(1)}"
+        if re.search(r"早教|早期教育", n):
+            return "CETV-早教"
+        return "CETV-1"
 
     # 2. CGTN（含英文后缀变体）
     if re.match(r"^CGTN", n, re.I):
@@ -212,6 +217,8 @@ _CGTN_ZH = {
     "纪录": "纪录", "记录": "纪录", "外语纪录": "纪录", "documentary": "纪录",
     "纪录频道": "纪录",
     "新闻": "新闻", "news": "新闻",
+    "英语": "新闻", "英文": "新闻", "英语新闻": "新闻", "英语频道": "新闻",
+    "英語頻道": "新闻",
     "财经": "财经", "全球财经": "财经",
     "global biz": "财经", "global business": "财经",
 }
@@ -255,29 +262,122 @@ def canonical_chc(name: str) -> str:
     return "CHC" if not body else n
 
 
-# ==================== [4] 主入口 ====================
+# ==================== [4] 上传别名表 ====================
 
-def canonical_name(name: str) -> str:
-    """统一频道名称（剥离清晰度标签）。非目标频道仅做清洗后原样返回。"""
+_ALIAS_FILE = os.path.join(os.path.dirname(__file__), "..", "channel_alias.txt")
+_ALIAS_EXACT = {}
+_ALIAS_REGEX = []
+_ALIAS_CANON_MAINS = set()
+_ALIAS_MAIN_CANON = {}
+_ALIAS_LOADED = False
+_PROGRAM_GROUPS = frozenset({
+    "电影轮播", "剧集轮播", "影视解说", "轮播", "解说频道", "春晚频道",
+})
+_CENTRAL_PREFIX_RE = re.compile(r"^(CCTV|CGTN|CETV|CHC|央视)", re.I)
+
+
+def _raw_alias_key(name: str) -> str:
+    return _WS_RE.sub("", (name or "").strip()).casefold()
+
+
+def _alias_keys(name: str):
+    """精确别名键；央视超高清名称不能让 4K/8K 被当清晰度剥掉。"""
+    n = (name or "").strip()
+    keys = [_raw_alias_key(n)]
+    if not _CENTRAL_PREFIX_RE.match(n):
+        cleaned = strip_clarity(n)
+        key = _raw_alias_key(cleaned)
+        if key and key not in keys:
+            keys.append(key)
+    return keys
+
+
+def _ensure_aliases():
+    global _ALIAS_LOADED
+    if _ALIAS_LOADED:
+        return
+    rows = []
+    try:
+        with open(_ALIAS_FILE, encoding="utf-8") as f:
+            for raw in f:
+                line = raw.strip()
+                if not line or line.startswith("#"):
+                    continue
+                parts = [p.strip() for p in line.split(",") if p.strip()]
+                if parts:
+                    rows.append((parts[0], parts[1:]))
+    except OSError:
+        rows = []
+
+    # 主名优先于其他行的别名，避免重名节目被另一频道抢走。
+    for main, _ in rows:
+        for key in _alias_keys(main):
+            _ALIAS_EXACT.setdefault(key, main)
+    for main, aliases in rows:
+        for alias in aliases:
+            if alias.startswith("re:"):
+                try:
+                    _ALIAS_REGEX.append((re.compile(alias[3:]), main))
+                except re.error:
+                    continue
+            else:
+                for key in _alias_keys(alias):
+                    _ALIAS_EXACT.setdefault(key, main)
+    central_mains = {main for main, aliases in rows
+                     if any(re.match(r"^CCTV", a, re.I) for a in aliases)}
+    for main, _ in rows:
+        canonical_main = main
+        if main in central_mains and not re.match(r"^(CCTV|CGTN|CETV|CHC)", main, re.I):
+            canonical_main = "CCTV-" + re.sub(r"^央视", "", main)
+        _ALIAS_MAIN_CANON[main] = _canonical_base(canonical_main)
+    _ALIAS_CANON_MAINS.update(_ALIAS_MAIN_CANON.values())
+    _ALIAS_LOADED = True
+
+
+def known_alias_name(name: str):
+    """命中上传别名表时返回规范主名，否则返回 None。"""
+    _ensure_aliases()
+    main = next((_ALIAS_EXACT[k] for k in _alias_keys(name) if k in _ALIAS_EXACT), None)
+    if main is None:
+        n = (name or "").strip()
+        main = next((m for pattern, m in _ALIAS_REGEX if pattern.search(n)), None)
+    return _ALIAS_MAIN_CANON[main] if main is not None else None
+
+
+def is_known_alias(name: str) -> bool:
+    """是否为上传别名表明确收录的电视台（不代表一定是国内频道）。"""
+    _ensure_aliases()
+    return known_alias_name(name) is not None or _canonical_base(name) in _ALIAS_CANON_MAINS
+
+
+# ==================== [5] 主入口 ====================
+
+def _canonical_base(name: str) -> str:
+    """内置电视台命名规则，不查询别名表，供别名加载阶段安全调用。"""
     n = _WS_RE.sub(" ", (name or "").strip())
     if not n:
         return n
-
-    # 央视 / CGTN / CETV：内部自行处理 4K、英文后缀等特例
-    # ★ 命中中央台的，即使归一结果与原名相同也必须直接返回：
-    #   否则会掉到末尾的 strip_clarity，把 CCTV-4K 的「4K」当标签剥离成 CCTV。
     c = canonical_cctv(n)
     if c != n or re.match(r"^(CCTV|CGTN|CETV|央视)", n, re.I):
         return c
-
-    # CHC 系列
     c = canonical_chc(n)
     if c != n or re.match(r"^CHC", n, re.I):
         return c
+    return strip_clarity(n) or n
 
-    # 其余频道：仅剥离清晰度标签（浙江卫视(1080p) → 浙江卫视，与裸名合并）
-    cleaned = strip_clarity(n)
-    return cleaned or n
+
+def canonical_name(name: str, current_group: str = None) -> str:
+    """统一频道名称；轮播/解说节目保持原名，防止与电视台别名误并。"""
+    n = _WS_RE.sub(" ", (name or "").strip())
+    if not n:
+        return n
+    if (current_group or "").strip() in _PROGRAM_GROUPS:
+        return strip_clarity(n) or n
+    # 上传别名表中的央视主频正则会把「CCTV-4 4K」当成 CCTV-4，
+    # 超高清写法必须先走内置特例。
+    if re.match(r"^CCTV\s*[-_]?\s*(?:[48]\s*[Kk]\b|4\s+4K\b|8\s+8K\b)", n, re.I):
+        return _canonical_base(n)
+    return known_alias_name(n) or _canonical_base(n)
 
 
 def canonical_name_keep_label(name: str) -> str:
@@ -293,7 +393,7 @@ def canonical_name_keep_label(name: str) -> str:
     return out
 
 
-# ==================== [5] 自检 ====================
+# ==================== [6] 自检 ====================
 
 _CASES = [
     # 央视主频：裸号补副名，写法统一
