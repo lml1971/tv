@@ -19,7 +19,6 @@ https://raw.githubusercontent.com/kakaxi-1/IPTV/refs/heads/main/iptv.txt
 https://raw.githubusercontent.com/kakaxi-1/zubo/refs/heads/main/itvlist.txt
 https://raw.githubusercontent.com/q1017673817/iptvz/refs/heads/main/zubo_all.txt
 https://live.zbds.top/tv/iptv4.txt
-https://n.im5k.fun/iptv.txt
 https://raw.githubusercontent.com/mursor1985/LIVE/refs/heads/main/huyayqk.m3u
 https://raw.githubusercontent.com/mursor1985/LIVE/refs/heads/main/yylunbo.m3u
 https://raw.githubusercontent.com/mursor1985/LIVE/refs/heads/main/douyuyqk.m3u
