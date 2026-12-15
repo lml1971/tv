@@ -12,8 +12,11 @@ on:
         required: false
         default: "true"
 
-  # 改了源或黑名单立即生效（不会因 tv.txt 的自动提交而自触发）
+  # 改了源或黑名单立即生效（不会因 tv.txt 的自动提交而自触发）。
+  # 只响应分支推送；Release 的 tag 推送不应启动聚合，更不能推送回标签名。
   push:
+    branches:
+      - "**"
     paths:
       - "sources.txt"
       - "mgou_tv.txt"
