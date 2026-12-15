@@ -7,7 +7,8 @@
 「未分组」「其他」或任意上游组名。所有来源的同一频道合并到同一标准组。
 
 build_groups() 是产物组装的唯一入口：归类后按 URL 全局去重（置顶区优先），
-组内先按频道名排列，同一频道的多条线路再按首包速度排列。组间顺序由
+组内先按频道名排列，同一频道的多条线路再按 rank_lite.Ranker 排序（判死沉底，
+其次国内优先，再按首源可出图 / 深度校验 / 首包速度）。组间顺序由
 GROUP_ORDER 固定，tv.txt 与 tv.m3u 始终使用同一份分组结果。
 
 tv.m3u 在表头挂 EPG 节目单地址，并可写 tvg-id / tvg-logo；图标地址来自
@@ -20,7 +21,7 @@ import urllib.parse
 from collections import OrderedDict
 
 from canonical import canonical_name, is_known_alias
-from speed_test_lite import speed_sort_key
+from rank_lite import Ranker
 
 M3U_HEAD = "#EXTM3U"
 CENTRAL_GROUP = "央视频道"
@@ -226,15 +227,15 @@ def channel_sort_key(name: str):
     return (1, 0, 0, (name or "").lower())
 
 
-def build_groups(items, mgou_items=None, speed_results=None, sort=True):
+def build_groups(items, mgou_items=None, sort=True, ranker=None):
     """把扁平 [(组名, 频道名, 地址), ...] 组装成唯一、有序的标准分组。
 
     归类先于去重：无法归类的条目直接舍弃，不能占用 URL；之后按完整 URL
     全局去重，茂哥TV 置顶区优先，其余保留首次出现的可归类条目。不同 URL
-    即使属于同一频道也全部保留，并按 speed_sort_key 快者在前、未测居中、
-    判死沉底。调用方负责提前 canonical 归一频道名。
+    即使属于同一频道也全部保留，并按 ranker.key 排序（判死沉底 → 国内优先 →
+    首源可出图 → 深度校验 → 首包耗时）。调用方负责提前 canonical 归一频道名。
     """
-    speed_results = speed_results or {}
+    ranker = ranker or Ranker()
     seen_urls = set()
     duplicate_count = 0
 
@@ -273,7 +274,7 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True):
         flat = [(nm, url) for nm, urls in by_name.items() for url in urls]
         if sort:
             flat = sorted(flat, key=lambda nu: (
-                channel_sort_key(nu[0]), speed_sort_key(nu[1], speed_results)))
+                channel_sort_key(nu[0]), ranker.key(nu[1], g)))
         groups.append((g, flat))
     return order_groups(groups, pin_first=(_MGOU_GROUP,))
 

@@ -5,8 +5,9 @@
 核心约束：
     ★ 分组统一由 output.classify_channel 判定；无法可靠分组的节目直接舍弃。
     ★ 所有来源的同一标准组直接合并，不再给同名组加序号。
-    ★ 按完整 URL 全局去重；同频道不同 URL 保留，并按首包速度排序。
-    ★ 无效源剔除、分辨率探测和测速均有超时/预算，测速异常不阻断聚合。
+    ★ 按完整 URL 全局去重；同频道不同 URL 保留，并按「归属 → 可播性 → 首包
+      速度」排序（rank_lite），死链与只快不稳的境外中转源不再抢占首条。
+    ★ 无效源剔除、分辨率探测、归属查询和测速均有超时/预算，异常不阻断聚合。
     ★ 茂哥TV 只认 mgou_tv.txt，保持人工顺序并置顶。
     ★ --snapshot 保存已清洗但未归一的中间条目，供增强阶段复用，
       避免二次抓取，也保留分辨率标签供 ffprobe 实测。
@@ -14,6 +15,7 @@
 """
 import os
 import re
+import shutil
 import sys
 import time
 import urllib.parse
@@ -26,9 +28,12 @@ from validate_lite import validate_urls
 from speed_test_lite import (
     speed_test as lite_speed_test,
     cached_results as cached_speed_results,
-    speed_sort_key,
 )
-from probe_resolution import probe_batch, relabel_name, ProbeCache
+from probe_resolution import (
+    probe_batch, relabel_name, first_probe_cache,
+)
+from geo_lite import resolve_urls as resolve_geo
+from rank_lite import Ranker
 from grouping_common import (
     VALID_SCHEMES, HTTP_SCHEMES, DIRTY_NAME_MARKERS, MGOU_GROUP,
     parse_txt_groups, parse_m3u_groups, looks_like_m3u,
@@ -269,10 +274,14 @@ def _label_height(nm: str) -> int:
 
 
 def validate_stage(items):
-    """剔除无效节目源（http/https 才能探测；rtp/rtsp/udp 保守保留）。"""
+    """剔除无效节目源（http/https 才能探测；rtp/rtsp/udp 保守保留）。
+
+    返回 (保留条目, 剔除条数, 校验结果表)。校验结果同时用于排序：
+    「本轮深度校验通过」的线路会排在同一频道的最前面。
+    """
     if os.environ.get("DISABLE_VALIDATE", "0") == "1":
         print("[VALIDATE] 已关闭（DISABLE_VALIDATE=1），跳过剔除")
-        return items, 0
+        return items, 0, {}
     http_items = [(g, nm, u) for g, nm, u in items if u.startswith(HTTP_SCHEMES)]
     other_items = [(g, nm, u) for g, nm, u in items if not u.startswith(HTTP_SCHEMES)]
     results = validate_urls([(nm, u) for _, nm, u in http_items])
@@ -284,7 +293,7 @@ def validate_stage(items):
             continue
         kept.append((g, nm, u))
     print(f"[VALIDATE] 剔除无效源 {dropped} 条（未覆盖项保守保留）")
-    return kept, dropped
+    return kept, dropped, results
 
 
 def m3u_path_of(txt_path: str) -> str:
@@ -292,13 +301,34 @@ def m3u_path_of(txt_path: str) -> str:
     return txt_path[:-len(".txt")] + ".m3u" if txt_path.endswith(".txt") else txt_path + ".m3u"
 
 
-def _write_out(items, mgou_items, dst, speed_results=None, label="[DONE]"):
+_FFPROBE_OK = None
+
+
+def _probe_ready() -> bool:
+    """ffprobe 可用性检查。
+
+    CI 里 `apt-get install ffmpeg` 是 continue-on-error：装不上时旧逻辑会把
+    每一条抓流都当成「无视频」，进而误删每频道首源。这里显式检查一次，
+    缺 ffprobe 就整体跳过抓流阶段，宁可少一层校验也不误删。
+    """
+    global _FFPROBE_OK
+    if os.environ.get("DISABLE_PROBE") == "1":
+        return False
+    if _FFPROBE_OK is None:
+        _FFPROBE_OK = shutil.which("ffprobe") is not None
+        if not _FFPROBE_OK:
+            print("[WARN] 未找到 ffprobe，跳过抓流实测 / 首源出图校验", file=sys.stderr)
+    return _FFPROBE_OK
+
+
+def _write_out(items, mgou_items, dst, ranker=None, label="[DONE]"):
     """组装分组 → 排序 → 写 tv.txt + tv.m3u，返回总条数。
 
     分组归类 / 去重 / 排序 / 组间排队全部委托 output.build_groups（唯一实现），
-    与 normalize_tv.py 共用同一套规则，避免多处逻辑漂移。
+    与 normalize_tv.py 共用同一套规则，避免多处逻辑漂移。ranker 提供同频道
+    多线路的排序键（归属 → 可播性 → 速度）。
     """
-    groups = build_groups(items, mgou_items=mgou_items, speed_results=speed_results)
+    groups = build_groups(items, mgou_items=mgou_items, ranker=ranker)
     write_txt(groups, dst)
     write_m3u(groups, m3u_path_of(dst))
     total = sum(len(it) for _, it in groups)
@@ -307,7 +337,7 @@ def _write_out(items, mgou_items, dst, speed_results=None, label="[DONE]"):
 
 
 def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
-    """主管线：清洗 → 保底写出 → 实测 → 测速 → 最终写出。"""
+    """主管线：清洗 → 保底写出 → 实测 → 归属 → 测速 → 首源复核 → 最终写出。"""
     if mgou_items is None:
         mgou_items = []
     # 置顶区只认 mgou_tv.txt；普通条目即使伪装成同名组也不进入置顶区。
@@ -337,7 +367,7 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
         print(f"[GROUP] 外国、未知或不规则条目预筛 {before - len(other)} 条")
 
     # ---- [阶段 0d] 剔除无效源（内容级并发探测，带缓存与预算）----
-    other, _vdropped = validate_stage(other)
+    other, _vdropped, validate_results = validate_stage(other)
 
     # 增强阶段复用这一份已清洗、仍带清晰度标签的条目，不重复抓取；
     # 内容校验结果带缓存，增强阶段可继续覆盖快速阶段未探测的源。
@@ -347,13 +377,15 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
     # ---- [阶段 1] 保底写出 ----
     # 纯 CPU 秒级完成。即使后面的抓流/测速把 job 拖到超时被取消，
     # 仓库里也已经有一份合法、规范、过了门槛的 tv.txt / tv.m3u。
+    # 这一版还没有测速/归属信息，但已经可以按「深度校验通过」把可播源排前。
     if os.environ.get("EARLY_WRITE", "true").lower() in ("1", "true", "yes"):
+        early_ranker = Ranker(validate=validate_results)
         _write_out([(g, canonical_name(nm, g), u) for g, nm, u in other],
-                   mgou_items, dst, label="[EARLY] 保底写出")
+                   mgou_items, dst, ranker=early_ranker, label="[EARLY] 保底写出")
 
     # ---- [阶段 2] 抓流实测（并发 + 条数/时间双预算）----
     probe_info = {}
-    if os.environ.get("DISABLE_PROBE") != "1":
+    if _probe_ready():
         seen_url, to_probe = set(), []
         for g, nm, url in other:
             if _TAG_RE.search(nm) and url not in seen_url:
@@ -398,12 +430,19 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
         print(f"[INFO] 清晰度门槛 <{MIN_HEIGHT}p 舍弃 {below} 条"
               f"（保守保留无标注 {kept_fb} 条）")
 
-    # ---- [阶段 4] 测速择优（并发 + 双预算，按「每个节目的源」排序）----
-    # ★ 被调用时先测首包耗时：同一频道的多条源里，快者在前、判死沉底，
-    #   播放器开局就先拿到最快的线路，避免一上来就卡在慢/死源上。
+    # ---- [阶段 4] 归属查询 + 测速择优（并发 + 双预算，按「每个节目的源」排序）----
+    # ★ 归属查询：工作流跑在海外 runner 上，「快」只代表海外网络。先查清每条
+    #   线路的宿主归属，国内公网源排在境外中转源之前，避免「海外机房源 TTFB
+    #   很低 → 被钉在第一条 → 国内用户（如山西电信）点开就是 502」。
+    # ★ 测速只提供「首包耗时」一个维度，快慢由 rank_lite 与其他维度合成。
     # ★ 无论是否开启网络测速都参与排序：关闭网络测速时仅读本地缓存（零网络、
-    #   不阻塞），保证快速通道的产物同样按速度排序。测速只是优化项，任何异常
-    #   都只跳过排序，绝不让整个聚合失败。
+    #   不阻塞）。任何异常都只跳过该维度，绝不让整个聚合失败。
+    geo_results = {}
+    try:
+        geo_results = resolve_geo([u for _, _, u in other])
+    except Exception as e:
+        print(f"[WARN] 归属查询异常，跳过国内优先: {e}", file=sys.stderr)
+
     speed_results = {}
     seen, all_urls = set(), []
     for g, nm, url in other:
@@ -420,41 +459,70 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
     except Exception as e:
         print(f"[WARN] 测速异常，跳过择优: {e}", file=sys.stderr)
 
-    # ---- [阶段 4b] 默认首源出图校验 ----
-    # HTTP/TS签名只能证明“有字节”，不能证明能解码出视频。播放器通常只打开
-    # 第一源，因此这里按与最终产物相同的速度顺序挑出每频道首源，用ffprobe
-    # 验证确实存在可解码视频流。仅剔除已实际探测且失败的源；预算未覆盖者
-    # 保守保留，失败缓存6小时后会自动复测。
-    if (os.environ.get("DISABLE_PROBE") != "1" and
+    ranker = Ranker(speed_results, validate_results, geo_results)
+
+    # ---- [阶段 4b] 默认首源出图复核（迭代到「第一条真能解码」，只降权不删除）----
+    # HTTP/TS 签名只能证明「有字节」，不能证明能解码出视频。播放器通常只打开
+    # 第一源，因此按当前排序挑出每频道首源，用 ffprobe 复核是否真有可解码视频
+    # 流：复核失败的源降到本频道末尾，备用源顺位，最多迭代 FIRST_SOURCE_TRIES 轮。
+    #
+    # ★ 只降权、不剔除：runner 在海外，国内专网源「复核失败」很可能只是跨境
+    #   网络问题（甚至 ffmpeg 没装），删掉就再也回不来；真正的死链交给
+    #   validate_lite 的内容级校验剔除。
+    # ★ 首源用独立短 TTL 缓存，保证每轮都重新复核，不会被十天前的成功挡住。
+    if (_probe_ready() and
             os.environ.get("FIRST_SOURCE_PROBE", "1") != "0"):
-        by_channel = OrderedDict()
-        for g, nm, url in other:
-            key = (g, canonical_name(nm, g))
-            urls = by_channel.setdefault(key, [])
-            if url not in urls:
-                urls.append(url)
-        first_items = []
-        for (_g, nm), urls in by_channel.items():
-            first = sorted(urls, key=lambda u: speed_sort_key(u, speed_results))[0]
-            if first.startswith(HTTP_SCHEMES):
-                first_items.append((nm, first))
-        if first_items:
-            print(f"[PLAYABLE] 默认首源出图校验候选 {len(first_items)} 条")
-            first_cache = ProbeCache()
+        tries = max(1, int(os.environ.get("FIRST_SOURCE_TRIES", "3")))
+        first_cache = first_probe_cache()
+        playable_results = {}
+        deadline = time.time() + FIRST_PROBE_BUDGET_SEC
+        for attempt in range(1, tries + 1):
+            remain = deadline - time.time()
+            if remain <= 1:
+                print("[PLAYABLE] 时间预算耗尽，剩余首源留待下次复核")
+                break
+            by_channel = OrderedDict()
+            for g, nm, url in other:
+                by_channel.setdefault((g, canonical_name(nm, g)), []).append(url)
+            # 先把缓存里的复核结果读进排序键，让历史失败的首源直接让位。
+            for urls in by_channel.values():
+                for url in urls:
+                    if url not in playable_results and first_cache.has(url):
+                        playable_results[url] = first_cache.get(url) is not None
+            ranker.playable = playable_results
+
+            first_items = []
+            for (g, nm), urls in by_channel.items():
+                first = min(urls, key=lambda u: ranker.key(u, g))
+                if first.startswith(HTTP_SCHEMES) and first not in playable_results:
+                    first_items.append((nm, first))
+            if not first_items:
+                break
+            print(f"[PLAYABLE] 第 {attempt} 轮默认首源出图复核候选 {len(first_items)} 条")
             probe_batch(first_items, workers=PROBE_WORKERS, cache=first_cache,
-                        budget=FIRST_PROBE_BUDGET_SEC,
-                        max_items=FIRST_PROBE_MAX_ITEMS)
-            failed_first = {u for _, u in first_items
-                            if first_cache.has(u) and first_cache.get(u) is None}
-            if failed_first:
-                before = len(other)
-                other = [item for item in other if item[2] not in failed_first]
-                print(f"[PLAYABLE] 首源无视频或无法解码，剔除 {before - len(other)} 条；"
-                      f"同频道备用源自动顺位")
+                        budget=remain, max_items=FIRST_PROBE_MAX_ITEMS)
+            learned = 0
+            for _, url in first_items:
+                if first_cache.has(url):
+                    playable_results[url] = first_cache.get(url) is not None
+                    learned += 1
+            if not learned:
+                break
+            bad = sum(1 for _, u in first_items if playable_results.get(u) is False)
+            if not bad:
+                print(f"[PLAYABLE] 第 {attempt} 轮首源全部可解码")
+                break
+            print(f"[PLAYABLE] 第 {attempt} 轮复核：{bad} 条首源无视频/无法解码，"
+                  f"降至本频道末尾，备用源顺位")
+        ranker.playable = playable_results
+        if playable_results:
+            ok_n = sum(1 for v in playable_results.values() if v)
+            print(f"[PLAYABLE] 出图复核覆盖 {len(playable_results)} 条"
+                  f"（可解码 {ok_n} 条，仅参与排序、不删除）")
 
     # ---- [阶段 5] 最终写出（此处归一，保证命名满足 CI 断言）----
     _write_out([(g, canonical_name(nm, g), u) for g, nm, u in other],
-               mgou_items, dst, speed_results=speed_results)
+               mgou_items, dst, ranker=ranker)
 
 
 def _bootstrap(dst: str, mgou_items: list):

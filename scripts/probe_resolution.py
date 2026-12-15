@@ -116,10 +116,15 @@ class ProbeCache:
     """分辨率缓存。
 
     向下兼容旧格式（只有 width/height/label、无 ok/ts 的条目视为有效）。
+    ttl / fail_ttl 可单独指定：默认首源出图校验需要「每轮重测」，所以用短 TTL
+    的独立缓存文件，避免被十天前的成功结果挡住。
     """
 
-    def __init__(self, path: str = CACHE_FILE):
+    def __init__(self, path: str = CACHE_FILE, ttl: float = None,
+                 fail_ttl: float = None):
         self.path = path
+        self.ttl = PROBE_CACHE_TTL if ttl is None else ttl
+        self.fail_ttl = PROBE_FAIL_CACHE_TTL if fail_ttl is None else fail_ttl
         self._mem = {}
         self._dirty = 0
         if path and os.path.exists(path):
@@ -136,7 +141,7 @@ class ProbeCache:
         if not isinstance(e, dict):
             return False
         # 失败结果短缓存：避免一次超时导致源十天不参与首源复核。
-        ttl = PROBE_FAIL_CACHE_TTL if e.get("ok") is False else PROBE_CACHE_TTL
+        ttl = self.fail_ttl if e.get("ok") is False else self.ttl
         if ttl > 0 and "ts" in e:
             if time.time() - float(e.get("ts") or 0) > ttl:
                 return False
@@ -174,6 +179,26 @@ class ProbeCache:
             os.replace(tmp, self.path)
         except OSError:
             pass
+
+
+def first_probe_cache() -> "ProbeCache":
+    """首源出图复核专用缓存：独立文件 + 短 TTL，保证每轮都重新复核。"""
+    ttl = float(os.environ.get("FIRST_PROBE_TTL", str(6 * 3600)))
+    return ProbeCache(os.environ.get("FIRST_PROBE_CACHE", "first_probe_cache.json"),
+                      ttl=ttl, fail_ttl=ttl)
+
+
+def cached_playable(urls) -> dict:
+    """只读出图复核缓存，返回 {url: True/False}（normalize / ci_assert 复算用）。"""
+    try:
+        cache = first_probe_cache()
+        out = {}
+        for url in dict.fromkeys(u for u in urls if u):
+            if cache.has(url):
+                out[url] = cache.get(url) is not None
+        return out
+    except Exception:
+        return {}
 
 
 def probe_batch(items, workers: int = None, cache: ProbeCache = None,

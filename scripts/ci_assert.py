@@ -13,7 +13,7 @@
     1. 名称唯一形态（阻断）：非茂哥TV 组内不允许残留 canonical 别名写法。
     2. 标准分组与白名单（阻断）：普通组必须标准，且每条仍可被目录规则识别。
     3. URL 唯一（阻断）：tv.txt 全文件不允许重复地址。
-    4. 速度顺序（阻断）：同组同频道的线路顺序必须符合缓存测速结果。
+    4. 同频道排序（阻断）：同组同频道的线路顺序必须能由缓存复算（校验 / 归属 / 首包）。
     5. 茂哥TV 不变量（阻断）：分组存在、非空、置顶第一、顺序与 mgou_tv.txt 一致。
     6. 双格式一致性（阻断）：tv.m3u 与 tv.txt 的组名 / 条目 / 顺序完全一致。
     7. 环境警告（非阻断）：上游全挂时仅有茂哥TV；CI_STRICT=1 可升级为阻断。
@@ -27,7 +27,11 @@ from collections import OrderedDict
 from canonical import canonical_name
 from grouping_common import is_genre_line, clean_group_name, MGOU_GROUP
 from output import CANONICAL_GROUPS, classify_channel
-from speed_test_lite import cached_results, speed_sort_key
+from speed_test_lite import cached_results
+from validate_lite import cached_results as cached_validate
+from geo_lite import cached_urls as cached_geo
+from probe_resolution import cached_playable
+from rank_lite import Ranker
 
 DEFAULT = "tv.txt"
 STRICT = os.environ.get("CI_STRICT", "0").lower() in ("1", "true", "yes")
@@ -141,19 +145,26 @@ def main():
     if duplicate_urls:
         failures.append(f"[去重] 重复 URL {len(duplicate_urls)} 个，示例：{duplicate_urls[:5]}")
 
-    # 4. 同频道速度顺序（阻断级）：无缓存时全部为未测，自然通过
-    speed_results = cached_results([(nm, url) for _, nm, url in entries])
+    # 4. 同频道排序（阻断级）：必须能由磁盘缓存原样复算（缓存缺失时全部同档，自然通过）
+    pairs = [(nm, url) for _, nm, url in entries]
+    ranker = Ranker(
+        cached_results(pairs),
+        cached_validate(pairs),
+        cached_geo([url for _, _, url in entries]),
+        cached_playable([url for _, _, url in entries]),
+    )
     by_channel = OrderedDict()
     for g, nm, url in entries:
         if g != MGOU_GROUP:
             by_channel.setdefault((g, nm), []).append(url)
     bad_speed_order = []
     for (g, nm), urls in by_channel.items():
-        keys = [speed_sort_key(url, speed_results) for url in urls]
+        keys = [ranker.key(url, g) for url in urls]
         if keys != sorted(keys):
             bad_speed_order.append(f"{g}/{nm}")
     if bad_speed_order:
-        failures.append(f"[测速] 同频道线路未按速度排序：{'、'.join(bad_speed_order[:10])}")
+        failures.append(f"[排序] 同频道线路未按「归属→可播性→速度」排序："
+                        f"{'、'.join(bad_speed_order[:10])}")
 
     # 5. 不变量：茂哥TV 必须存在、非空、置顶第一、顺序不变（阻断级）
     if MGOU_GROUP not in groups:

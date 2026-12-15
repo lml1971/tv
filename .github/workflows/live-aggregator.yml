@@ -44,6 +44,15 @@ env:
   VALIDATE_WORKERS: "32"      # 全局并发线程数
   VALIDATE_HOST_CONCURRENCY: "3"  # 单台服务器并发上限（防同 IP 源互相挤死）
   VALIDATE_MAX_ITEMS: "4000"  # 单轮最多探测条数
+  # ★ 线路归属查询（「国内优先」排序的依据；runner 在海外，不能只看 runner 侧速度）
+  DISABLE_GEO: "0"
+  GEO_MAX_ITEMS: "1200"       # 单轮最多查询的 IP 数（批量接口 100 个/请求）
+  GEO_BUDGET_SEC: "90"        # 归属查询总耗时上限
+  # ★ 电视所在网络运营商：电信 / 联通 / 移动；留空表示国内源不再区分运营商
+  PREFERRED_ISP: "电信"
+  # ★ 缓存口径必须全流程一致（阶段 A / B / normalize / 断言都读它），
+  #   20 小时 = 每天重新测一次首包，避免 3 天前的数据继续给死链撑腰。
+  SPEED_CACHE_TTL: "72000"
 
 jobs:
   aggregate:
@@ -74,6 +83,8 @@ jobs:
             probe_cache.json
             speed_cache.json
             validate_cache.json
+            geo_cache.json
+            first_probe_cache.json
           key: live-cache-${{ github.run_id }}
           restore-keys: |
             live-cache-
@@ -124,7 +135,7 @@ jobs:
       #  继续覆盖 A 未测源，再做分辨率实测 + 测速；任何失败都保留 A 的产物。
       # ==========================================================
 
-      - name: B1 严格校验 + 抓流实测 + 测速择优
+      - name: B1 严格校验 + 抓流实测 + 归属查询 + 测速择优 + 首源复核
         if: github.event.inputs.enable_enhance != 'false'
         continue-on-error: true
         timeout-minutes: 30      # ★ 超时兜底：测速/探测再慢也不会拖垮整个 job
@@ -137,13 +148,15 @@ jobs:
           PROBE_WORKERS: "8"        # 并发数
           PROBE_MAX_ITEMS: "300"    # 分辨率标签修正每轮最多探测条数
           PROBE_BUDGET_SEC: "300"   # 分辨率标签修正预算
-          FIRST_PROBE_MAX_ITEMS: "1200"  # 每频道默认首源出图校验上限
-          FIRST_PROBE_BUDGET_SEC: "600"  # 首源出图校验预算（10分钟）
+          FIRST_PROBE_MAX_ITEMS: "1200"  # 每频道默认首源出图复核上限
+          FIRST_PROBE_BUDGET_SEC: "480"  # 首源出图复核预算（含多轮顺位）
+          FIRST_SOURCE_TRIES: "3"        # 首源复核失败后让备用源顺位的最多轮数
+          FIRST_PROBE_TTL: "21600"       # 首源复核结果只信 6 小时，保证每日重测
           PROBE_FAIL_CACHE_TTL: "21600"  # 抓流失败只缓存6小时，避免长期误删
           SPEED_TIMEOUT: "2"        # 单条首包探测上限
           SPEED_WORKERS: "64"       # 并发数（只读首包，不整段下载）
           SPEED_MAX_ITEMS: "12000"  # 覆盖当前全部产物；预算未覆盖项留缓存下轮续测
-          SPEED_BUDGET_SEC: "300"   # 测速总耗时上限 5 分钟
+          SPEED_BUDGET_SEC: "240"   # 测速总耗时上限 4 分钟
           SPEED_READ_BYTES: "1"     # 首包读取字节数（只取首包即断，不整段下载）
         run: |
           [ -s .aggregate-input.txt ] || { echo "::warning::缺少增强输入，保留阶段 A 产物"; exit 1; }
@@ -172,6 +185,8 @@ jobs:
             probe_cache.json
             speed_cache.json
             validate_cache.json
+            geo_cache.json
+            first_probe_cache.json
           key: live-cache-${{ github.run_id }}
 
       - name: 汇总

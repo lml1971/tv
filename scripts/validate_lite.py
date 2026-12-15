@@ -299,6 +299,24 @@ def _probe_locked(url: str) -> dict:
     }
 
 
+def cached_results(items):
+    """只读缓存、绝不发起网络请求；返回有效缓存项 {url: entry}。
+
+    供 normalize / ci_assert 复算排序使用：产物里的顺序必须能由磁盘上的缓存
+    原样重算出来，否则断言会误报。任何异常都退化为空结果。
+    """
+    try:
+        from speed_test_lite import _uniq_urls
+        out = {}
+        for u in _uniq_urls(items):
+            e = _CACHE.get(u)
+            if e is not None and _cache_valid(e):
+                out[u] = e
+        return out
+    except Exception:
+        return {}
+
+
 def validate_urls(items, use_cache=True, workers=None, budget=None, max_items=None):
     """返回 {url: 结果}，只包含命中有效缓存或本轮实际覆盖的地址。"""
     workers = workers or WORKERS

@@ -3,8 +3,8 @@
 """normalize_tv.py —— tv.txt / tv.m3u 最终归一、分组、去重与排序。
 
 非置顶条目先做 canonical 归一，再交给 output.build_groups 统一处理：
-无法分组的条目舍弃、按 URL 全局去重、同频道按缓存速度排序。茂哥TV 只认
-mgou_tv.txt，保留人工顺序；文件缺失时才回退到当前 tv.txt 的置顶条目。
+无法分组的条目舍弃、按 URL 全局去重、同频道按「校验结论 + 归属 + 速度」排序。
+茂哥TV 只认 mgou_tv.txt，保留人工顺序；文件缺失时才回退到当前 tv.txt 的置顶条目。
 """
 import os
 import sys
@@ -12,6 +12,10 @@ import sys
 from canonical import canonical_name, split_clarity
 from output import write_txt, write_m3u, build_groups
 from speed_test_lite import cached_results
+from validate_lite import cached_results as cached_validate
+from geo_lite import cached_urls as cached_geo
+from probe_resolution import cached_playable
+from rank_lite import Ranker
 from grouping_common import (
     VALID_SCHEMES, DIRTY_NAME_MARKERS, MGOU_GROUP, UNGROUPED,
     is_genre_line, clean_group_name, parse_txt_groups,
@@ -92,14 +96,28 @@ def build(path: str = OUTPUT):
     other, folded = _fold_clarity_labels(other)
     mgou_items = _load_mgou_items(fallback_mgou)
 
+    pairs = [(nm, url) for _, nm, url in other]
+    urls = [url for _, _, url in other]
     try:
-        speed_results = cached_results([(nm, url) for _, nm, url in other])
+        speed_results = cached_results(pairs)
     except Exception:
         speed_results = {}
+    try:
+        validate_results = cached_validate(pairs)
+    except Exception:
+        validate_results = {}
+    try:
+        geo_results = cached_geo(urls)
+    except Exception:
+        geo_results = {}
+    try:
+        playable_results = cached_playable(urls)
+    except Exception:
+        playable_results = {}
+    ranker = Ranker(speed_results, validate_results, geo_results, playable_results)
 
     # 不在此处提前去重：build_groups 必须先归类，再按 URL 全局去重。
-    groups = build_groups(other, mgou_items=mgou_items,
-                          speed_results=speed_results, sort=True)
+    groups = build_groups(other, mgou_items=mgou_items, sort=True, ranker=ranker)
     if folded:
         print(f"[FIX] 清晰度标签折叠 {folded} 条（与同名裸频道合并）")
     return groups, dropped
