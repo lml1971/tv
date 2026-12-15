@@ -10,7 +10,7 @@ import os
 import sys
 
 from canonical import canonical_name, split_clarity
-from output import write_txt, write_m3u, build_groups
+from output import write_txt, write_m3u, build_groups, CANONICAL_GROUPS
 from speed_test_lite import cached_results
 from probe_resolution import cached_heights
 from grouping_common import (
@@ -102,9 +102,13 @@ def build(path: str = OUTPUT):
     except Exception:
         heights = {}
 
+    # 非标准分组来自本地节目（模板里没有规则，约定原样保留），此处沿用文件里的分组。
+    forced_groups = {url: g for g, _nm, url in other if g not in CANONICAL_GROUPS}
+
     # 不在此处提前去重：build_groups 必须先归类，再按 URL 全局去重。
     groups = build_groups(other, mgou_items=mgou_items,
-                          speed_results=speed_results, sort=True, heights=heights)
+                          speed_results=speed_results, sort=True, heights=heights,
+                          forced_groups=forced_groups)
     if folded:
         print(f"[FIX] 清晰度标签折叠 {folded} 条（与同名裸频道合并）")
     return groups, dropped
