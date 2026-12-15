@@ -176,6 +176,25 @@ class ProbeCache:
             pass
 
 
+def cached_heights(urls=None) -> dict:
+    """只读缓存的实测帧高 {url: height}（零网络，normalize / ci_assert 复算排序用）。"""
+    try:
+        cache = ProbeCache()
+        wanted = set(urls) if urls is not None else None
+        out = {}
+        for url in list(cache._mem):
+            if wanted is not None and url not in wanted:
+                continue
+            if not cache.has(url):
+                continue
+            info = cache.get(url)
+            if info and info.get("height"):
+                out[url] = int(info["height"])
+        return out
+    except Exception:
+        return {}
+
+
 def probe_batch(items, workers: int = None, cache: ProbeCache = None,
                 budget: float = None, max_items: int = None) -> dict:
     """探测带标注的源；已缓存（含已判定失败）的直接跳过。

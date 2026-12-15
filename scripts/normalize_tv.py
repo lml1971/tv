@@ -12,6 +12,7 @@ import sys
 from canonical import canonical_name, split_clarity
 from output import write_txt, write_m3u, build_groups
 from speed_test_lite import cached_results
+from probe_resolution import cached_heights
 from grouping_common import (
     VALID_SCHEMES, DIRTY_NAME_MARKERS, MGOU_GROUP, UNGROUPED,
     is_genre_line, clean_group_name, parse_txt_groups,
@@ -96,10 +97,14 @@ def build(path: str = OUTPUT):
         speed_results = cached_results([(nm, url) for _, nm, url in other])
     except Exception:
         speed_results = {}
+    try:
+        heights = cached_heights([url for _, _, url in other])
+    except Exception:
+        heights = {}
 
     # 不在此处提前去重：build_groups 必须先归类，再按 URL 全局去重。
     groups = build_groups(other, mgou_items=mgou_items,
-                          speed_results=speed_results, sort=True)
+                          speed_results=speed_results, sort=True, heights=heights)
     if folded:
         print(f"[FIX] 清晰度标签折叠 {folded} 条（与同名裸频道合并）")
     return groups, dropped

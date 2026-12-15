@@ -10,12 +10,9 @@
      现改为 GET 并只读首块数据（默认 1 字节，SPEED_READ_BYTES 可调），
      以「首包到达耗时」近似播放器开局的卡顿时间；GET 被拒再回退 HEAD。
 
-  2. 三级排序键（快者在前、未测居中、判死沉底）：
-        可达（ok）    → (0, 首包耗时)      快者在前
-        未测（无数据）→ (1, 0)            排在可达之后
-        判死（失败）  → (2, 0)            沉底
-     旧版把「未测」与「判死」并成同一档，导致已知死源可能排在未测源前面，
-     播放器开局先撞死源 → 更卡。
+  2. 排序键交给 rank_lite.rank_key 统一合成：
+     工作流在海外，首包耗时不代表国内体验，因此默认按 settings.txt 的
+     SORT_SPEED=0 关闭「按速度排序」（本模块仍可单独调用做测量）。
 
   3. 双预算：SPEED_MAX_ITEMS（条数）+ SPEED_BUDGET_SEC（时间），
      增量落盘缓存，job 被取消也保留已完成部分。
@@ -39,6 +36,8 @@ import random
 import urllib.request
 import urllib.error
 import concurrent.futures as futures
+
+import settings  # noqa: F401  先应用 settings.txt，再读下面的 SPEED_* 常量
 
 TIMEOUT = float(os.environ.get("SPEED_TIMEOUT", "2"))
 CACHE_FILE = os.environ.get("SPEED_CACHE", "speed_cache.json")
@@ -226,21 +225,6 @@ def speed_test(items, workers=None, timeout=None, use_cache=True,
     print(f"[SPEED-LITE] 覆盖 {len(results)} 条（本轮实测 {done}），"
           f"可达 {ok_count} 条，耗时 {time.time() - t0:.0f}s")
     return results
-
-
-def speed_sort_key(url, results):
-    """组内「每个节目的源」排序键：可达快者在前 < 未测 < 判死沉底。
-
-    返回三元组的后两段，配合频道名排序键使用，示例：
-        sorted(items, key=lambda x: (name_key(x[0]), speed_sort_key(x[1], res)))
-    """
-    info = (results or {}).get(url)
-    if info is None:
-        return (1, 0.0)                 # 未测：可达源之后、判死源之前
-    rt = info.get("response_time")
-    if info.get("ok") and rt is not None:
-        return (0, float(rt))           # 可达：首包耗时升序，快者在前
-    return (2, 0.0)                     # 判死：沉底
 
 
 if __name__ == "__main__":
