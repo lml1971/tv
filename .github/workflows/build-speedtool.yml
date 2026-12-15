@@ -29,11 +29,21 @@ jobs:
       - name: Build one-file EXE
         run: pyinstaller --noconfirm --clean speed_tool/MaogeTV-SpeedTool.spec
 
-      - name: Verify bundled resources and pipeline
+      - name: Build console self-test binary
         shell: pwsh
         run: |
-          $p = Start-Process -FilePath ".\dist\MaogeTV-SpeedTool.exe" -ArgumentList "--self-test" -Wait -PassThru
-          if ($p.ExitCode -ne 0) { throw "EXE self-test failed with exit code $($p.ExitCode)" }
+          $source = Get-Content -Raw speed_tool/MaogeTV-SpeedTool.spec
+          $source = $source.Replace('name="MaogeTV-SpeedTool"', 'name="MaogeTV-SpeedTool-Console"')
+          $source = $source.Replace('console=False', 'console=True')
+          Set-Content -Encoding utf8 speed_tool/MaogeTV-SpeedTool-Console.spec $source
+          pyinstaller --noconfirm --clean speed_tool/MaogeTV-SpeedTool-Console.spec
+
+      - name: Verify bundled resources and pipeline
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          & .\dist\MaogeTV-SpeedTool-Console.exe --self-test
+          if ($LASTEXITCODE -ne 0) { throw "EXE self-test failed with exit code $LASTEXITCODE" }
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
