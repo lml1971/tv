@@ -53,7 +53,7 @@ FIRST_PROBE_MAX_ITEMS = int(os.environ.get("FIRST_PROBE_MAX_ITEMS", "1200"))
 FIRST_PROBE_BUDGET_SEC = float(os.environ.get("FIRST_PROBE_BUDGET_SEC", "600"))
 USER_AGENT = "Mozilla/5.0 (compatible; IPTV-Aggregator/2.0)"
 
-MIN_HEIGHT = int(os.environ.get("MIN_HEIGHT", "720"))
+MIN_HEIGHT = int(os.environ.get("MIN_HEIGHT", "1080"))
 
 
 # ==================== [1] 抓取与解析（自动识别 txt / m3u）====================
