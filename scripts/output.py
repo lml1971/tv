@@ -226,7 +226,8 @@ def channel_sort_key(name: str):
     return (1, 0, 0, (name or "").lower())
 
 
-def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=None):
+def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=None,
+                 forced_groups=None):
     """把扁平 [(组名, 频道名, 地址), ...] 组装成唯一、有序的标准分组。
 
     归类先于去重：无法归类的条目直接舍弃，不能占用 URL；之后按完整 URL
@@ -234,9 +235,13 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
     即使属于同一频道也全部保留，并按 rank_lite.rank_key 排序（本地节目优先
     → 实测清晰度 → 首包耗时；后两者受 settings.txt 开关控制，全关时保持
     上游原始顺序）。调用方负责提前 canonical 归一频道名。
+
+    forced_groups: {url: 组名} —— 本地节目里「模板中没有规则」的分组，
+    原样保留成独立分组（排在标准分组之后），不参与语义归类。
     """
     speed_results = speed_results or {}
     heights = heights or {}
+    forced_groups = forced_groups or {}
     seen_urls = set()
     duplicate_count = 0
 
@@ -252,7 +257,7 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
     ungrouped_count = 0
     for g, nm, url in items:
         nm = canonical_name(nm, g)
-        target = classify_channel(nm, g)
+        target = forced_groups.get(url) or classify_channel(nm, g)
         if target is None:
             ungrouped_count += 1
             continue

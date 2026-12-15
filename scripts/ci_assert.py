@@ -27,6 +27,7 @@ from collections import OrderedDict
 from canonical import canonical_name
 from grouping_common import is_genre_line, clean_group_name, MGOU_GROUP
 from output import CANONICAL_GROUPS, classify_channel
+from local_tv import group_names as local_group_names
 from speed_test_lite import cached_results
 from probe_resolution import cached_heights
 from rank_lite import rank_key
@@ -123,12 +124,17 @@ def main():
         failures.append("[名称规范] 仍存在未归一的别名写法"
                         f"（共 {len(alias_left)} 处，示例：{'；'.join(shown)}）")
 
-    # 2. 标准分组（阻断级）：不允许未分组、其他或任意上游组名漏进产物
-    invalid_groups = [g for g in groups if g != MGOU_GROUP and g not in CANONICAL_GROUPS]
+    # 2. 标准分组（阻断级）：不允许未分组、其他或任意上游组名漏进产物；
+    #    例外是 local_tv.txt 里「模板中没有规则」的分组，约定原样保留。
+    extra_groups = local_group_names()
+    invalid_groups = [g for g in groups
+                      if g != MGOU_GROUP and g not in CANONICAL_GROUPS
+                      and g not in extra_groups]
     if invalid_groups:
         failures.append(f"[分组] 存在非标准分组：{'、'.join(invalid_groups[:20])}")
     invalid_entries = [(g, nm) for g, nm, _ in entries
-                       if g != MGOU_GROUP and classify_channel(nm, g) != g]
+                       if g != MGOU_GROUP and g not in extra_groups
+                       and classify_channel(nm, g) != g]
     if invalid_entries:
         shown = "；".join(f"{g}/{nm}" for g, nm in invalid_entries[:20])
         failures.append(f"[白名单] 外国、不规则或错组条目 {len(invalid_entries)} 条：{shown}")
