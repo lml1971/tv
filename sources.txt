@@ -5,16 +5,13 @@
 # · 修改地址：本文件（仓库根目录），改完推送仓库即自动生效（push 触发工作流重跑）
 # ============================================================
 https://ysp.lml1971.ccwu.cc/txt
-https://txt.lml1971.ccwu.cc
-# 外国台居多https://raw.githubusercontent.com/cs3306/IPTV-Sources/main/data/output/iptv_collection.m3u
-# http://1.94.31.214/live/live9/dgtv.txt
-# http://iptv.ruyitv.cc/m3u/tv.txt
+# https://txt.lml1971.ccwu.cc
 # http://8.138.7.223/live.txt
 https://raw.githubusercontent.com/kakaxi-1/IPTV/refs/heads/main/ipv4.txt
 https://raw.githubusercontent.com/bang359/dsj/main/dsjcs1.txt
-https://raw.githubusercontent.com/JE668/m3u-checker-max/refs/heads/main/output/live.m3u
+# https://raw.githubusercontent.com/JE668/m3u-checker-max/refs/heads/main/output/live.m3u
 https://raw.githubusercontent.com/kakaxi-1/IPTV/refs/heads/main/iptv.txt
-https://raw.githubusercontent.com/kakaxi-1/zubo/refs/heads/main/itvlist.txt
+# https://raw.githubusercontent.com/kakaxi-1/zubo/refs/heads/main/itvlist.txt
 # https://raw.githubusercontent.com/q1017673817/iptvz/refs/heads/main/zubo_all.txt
 https://live.zbds.top/tv/iptv4.txt
 # https://raw.githubusercontent.com/mursor1985/LIVE/refs/heads/main/huyayqk.m3u
