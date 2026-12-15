@@ -137,11 +137,14 @@ jobs:
           VALIDATE_MAX_ITEMS: "4000"
           PROBE_TIMEOUT: "8"        # 单条 ffprobe 上限
           PROBE_WORKERS: "8"        # 并发数
-          PROBE_MAX_ITEMS: "300"    # 每轮最多探测条数
-          PROBE_BUDGET_SEC: "900"   # 探测总耗时上限 15 分钟
+          PROBE_MAX_ITEMS: "300"    # 分辨率标签修正每轮最多探测条数
+          PROBE_BUDGET_SEC: "300"   # 分辨率标签修正预算
+          FIRST_PROBE_MAX_ITEMS: "1200"  # 每频道默认首源出图校验上限
+          FIRST_PROBE_BUDGET_SEC: "600"  # 首源出图校验预算（10分钟）
+          PROBE_FAIL_CACHE_TTL: "21600"  # 抓流失败只缓存6小时，避免长期误删
           SPEED_TIMEOUT: "2"        # 单条首包探测上限
-          SPEED_WORKERS: "32"       # 并发数
-          SPEED_MAX_ITEMS: "4000"   # 单轮最多探测条数（覆盖全部源）
+          SPEED_WORKERS: "64"       # 并发数（只读首包，不整段下载）
+          SPEED_MAX_ITEMS: "12000"  # 覆盖当前全部产物；预算未覆盖项留缓存下轮续测
           SPEED_BUDGET_SEC: "300"   # 测速总耗时上限 5 分钟
           SPEED_READ_BYTES: "1"     # 首包读取字节数（只取首包即断，不整段下载）
         run: |

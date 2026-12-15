@@ -30,6 +30,9 @@ PROBE_MAX_ITEMS = int(os.environ.get("PROBE_MAX_ITEMS", "300"))
 PROBE_BUDGET_SEC = float(os.environ.get("PROBE_BUDGET_SEC", "900"))
 PROBE_SAVE_EVERY = int(os.environ.get("PROBE_SAVE_EVERY", "24"))
 PROBE_CACHE_TTL = float(os.environ.get("PROBE_CACHE_TTL", str(10 * 24 * 3600)))
+# 成功分辨率可长期复用；抓流失败可能只是网络抖动，失败缓存单独缩短，
+# 供“默认首源出图校验”剔除时避免长期误伤。
+PROBE_FAIL_CACHE_TTL = float(os.environ.get("PROBE_FAIL_CACHE_TTL", str(6 * 3600)))
 
 USER_AGENT = "Mozilla/5.0 (compatible; IPTV-Probe/1.0)"
 CACHE_FILE = os.environ.get("PROBE_CACHE", "probe_cache.json")
@@ -132,8 +135,10 @@ class ProbeCache:
         e = self._mem.get(url)
         if not isinstance(e, dict):
             return False
-        if PROBE_CACHE_TTL > 0 and "ts" in e:
-            if time.time() - float(e.get("ts") or 0) > PROBE_CACHE_TTL:
+        # 失败结果短缓存：避免一次超时导致源十天不参与首源复核。
+        ttl = PROBE_FAIL_CACHE_TTL if e.get("ok") is False else PROBE_CACHE_TTL
+        if ttl > 0 and "ts" in e:
+            if time.time() - float(e.get("ts") or 0) > ttl:
                 return False
         return True
 

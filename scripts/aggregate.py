@@ -26,8 +26,9 @@ from validate_lite import validate_urls
 from speed_test_lite import (
     speed_test as lite_speed_test,
     cached_results as cached_speed_results,
+    speed_sort_key,
 )
-from probe_resolution import probe_batch, relabel_name
+from probe_resolution import probe_batch, relabel_name, ProbeCache
 from grouping_common import (
     VALID_SCHEMES, HTTP_SCHEMES, DIRTY_NAME_MARKERS, MGOU_GROUP,
     parse_txt_groups, parse_m3u_groups, looks_like_m3u,
@@ -43,6 +44,8 @@ RAW_OUTPUT = "tv_raw.txt"
 REQUEST_TIMEOUT = float(os.environ.get("REQUEST_TIMEOUT", "20"))
 MAX_RETRY = int(os.environ.get("MAX_RETRY", "2"))
 PROBE_WORKERS = int(os.environ.get("PROBE_WORKERS", "8"))
+FIRST_PROBE_MAX_ITEMS = int(os.environ.get("FIRST_PROBE_MAX_ITEMS", "1200"))
+FIRST_PROBE_BUDGET_SEC = float(os.environ.get("FIRST_PROBE_BUDGET_SEC", "600"))
 USER_AGENT = "Mozilla/5.0 (compatible; IPTV-Aggregator/2.0)"
 
 MIN_HEIGHT = int(os.environ.get("MIN_HEIGHT", "720"))
@@ -416,6 +419,38 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
             speed_results = lite_speed_test(all_urls)
     except Exception as e:
         print(f"[WARN] 测速异常，跳过择优: {e}", file=sys.stderr)
+
+    # ---- [阶段 4b] 默认首源出图校验 ----
+    # HTTP/TS签名只能证明“有字节”，不能证明能解码出视频。播放器通常只打开
+    # 第一源，因此这里按与最终产物相同的速度顺序挑出每频道首源，用ffprobe
+    # 验证确实存在可解码视频流。仅剔除已实际探测且失败的源；预算未覆盖者
+    # 保守保留，失败缓存6小时后会自动复测。
+    if (os.environ.get("DISABLE_PROBE") != "1" and
+            os.environ.get("FIRST_SOURCE_PROBE", "1") != "0"):
+        by_channel = OrderedDict()
+        for g, nm, url in other:
+            key = (g, canonical_name(nm, g))
+            urls = by_channel.setdefault(key, [])
+            if url not in urls:
+                urls.append(url)
+        first_items = []
+        for (_g, nm), urls in by_channel.items():
+            first = sorted(urls, key=lambda u: speed_sort_key(u, speed_results))[0]
+            if first.startswith(HTTP_SCHEMES):
+                first_items.append((nm, first))
+        if first_items:
+            print(f"[PLAYABLE] 默认首源出图校验候选 {len(first_items)} 条")
+            first_cache = ProbeCache()
+            probe_batch(first_items, workers=PROBE_WORKERS, cache=first_cache,
+                        budget=FIRST_PROBE_BUDGET_SEC,
+                        max_items=FIRST_PROBE_MAX_ITEMS)
+            failed_first = {u for _, u in first_items
+                            if first_cache.has(u) and first_cache.get(u) is None}
+            if failed_first:
+                before = len(other)
+                other = [item for item in other if item[2] not in failed_first]
+                print(f"[PLAYABLE] 首源无视频或无法解码，剔除 {before - len(other)} 条；"
+                      f"同频道备用源自动顺位")
 
     # ---- [阶段 5] 最终写出（此处归一，保证命名满足 CI 断言）----
     _write_out([(g, canonical_name(nm, g), u) for g, nm, u in other],
