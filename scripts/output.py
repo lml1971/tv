@@ -10,20 +10,14 @@ build_groups() 是产物组装的唯一入口：归类后按 URL 全局去重（
 组内先按频道名排列，同一频道的多条线路再按首包速度排列。组间顺序由
 GROUP_ORDER 固定，tv.txt 与 tv.m3u 始终使用同一份分组结果。
 
-tv.m3u 在表头挂 EPG 节目单地址，并可写 tvg-id / tvg-logo；图标校验使用
-LOGO_BUDGET_SEC 总预算，超时只省略剩余图标，不会拖住聚合任务。
+tv.m3u 在表头挂 EPG 节目单地址，并可写 tvg-id / tvg-logo；图标地址来自
+myTVlogo 图库，按随仓库维护的 logo_index.txt 离线匹配，不发网络请求。
 """
 
-import json
 import os
 import re
-import tempfile
-import time
-import urllib.error
 import urllib.parse
-import urllib.request
 from collections import OrderedDict
-from concurrent.futures import ThreadPoolExecutor
 
 from canonical import canonical_name, is_known_alias
 from speed_test_lite import speed_sort_key
@@ -122,14 +116,28 @@ _EPG_IDS = frozenset({
 })
 
 # ==================== 节目图标 ====================
-LOGO_BASE = "https://tb.zbds.top/logo/"
-_LOGO_UA = "Mozilla/5.0 (compatible; IPTV-Aggregator/2.0)"
-_LOGO_TIMEOUT = float(os.environ.get("LOGO_TIMEOUT", "2"))
-_LOGO_BUDGET_SEC = float(os.environ.get("LOGO_BUDGET_SEC", "20"))
-_LOGO_WORKERS = 16
+# 图标来自 myTVlogo 图库；仓库默认分支是 main（旧的 master 已不存在）。
+LOGO_BASE = "https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/"
+_LOGO_INDEX_FILE = os.path.join(os.path.dirname(__file__), "..", "logo_index.txt")
 _logo_cache = {}  # 频道名 -> 图标地址 / None（进程内缓存）
-_LOGO_CACHE_FILE = os.environ.get(
-    "LOGO_CACHE_FILE", os.path.join(tempfile.gettempdir(), "iptv_logo_cache.json"))
+_EMOJI_PREFIX_RE = re.compile(r"^[^\w\u4e00-\u9fff]+")
+
+
+def _load_logo_index():
+    """加载图库文件名清单（小写），用于本地判断图标是否存在，避免逐条发请求。"""
+    names = set()
+    try:
+        with open(_LOGO_INDEX_FILE, encoding="utf-8") as f:
+            for raw in f:
+                n = raw.strip()
+                if n:
+                    names.add(n.casefold())
+    except OSError:
+        pass
+    return names
+
+
+_LOGO_INDEX = _load_logo_index()
 
 
 def epg_id(name: str):
@@ -157,76 +165,47 @@ def _pick(cid: str):
 
 
 def _logo_keys(name: str):
-    """频道名 → 图标文件名的候选（按优先级）。"""
-    n = (name or "").strip()
-    m = re.match(r"^CCTV\s*-?\s*(\d)\s*[Kk]\b", n)
+    """频道名 → myTVlogo 文件名的候选（按优先级）。
+
+    图库命名并不统一：央视为「-CCTV1」，CGTN/CETV 去掉连字符，
+    其余多数是频道原名；少数上游名带 emoji 装饰或被加了「台」后缀。
+    """
+    n = _EMOJI_PREFIX_RE.sub("", (name or "").strip())
+    keys = []
+    m = re.match(r"^CCTV\s*-?\s*(\d{1,2})\s*(\+)?\s*(\d?\s*[Kk])?", n, re.I)
     if m:
-        return [f"CCTV{m.group(1)}K"]
-    m = re.match(r"^CCTV\s*-?\s*(\d{1,2})\s*(\+)?", n, re.I)
-    if m:
-        return [f"CCTV{int(m.group(1))}{'+' if m.group(2) else ''}"]
-    if n.upper().startswith("CCTV"):
-        body = n[4:].lstrip("- ").strip()
-        return [f"CCTV{body}", f"CCTV-{body}"]
-    if re.match(r"^(CETV|CHC)", n, re.I):
-        return [n.replace("-", "").replace(" ", ""), n.replace(" ", "")]
-    keys = [n]
-    if " " in n:
-        keys.append(n.replace(" ", ""))
-    return keys
+        num, plus = m.group(1), m.group(2)
+        k = (m.group(3) or "").replace(" ", "").upper()
+        base = f"CCTV{num}{'+' if plus else ''}{k}"
+        keys += [f"-{base}", base]
+        if num == "4" and "欧洲" in n:
+            keys.insert(0, "-CCTV4欧洲")
+        if num == "4" and "美洲" in n:
+            keys.insert(0, "-CCTV4美洲")
+    m = re.match(r"^(CGTN|CETV|CHC)[-\s]*(.+)$", n, re.I)
+    if m and m.group(2):
+        keys.insert(0, m.group(1).upper() + m.group(2))
+    keys += [n, n.replace(" ", ""), n + "台"]
+    return list(dict.fromkeys(k for k in keys if k))
 
 
-def _logo_exists(url: str) -> bool:
-    """HEAD 校验图标是否存在；404 直接判无，其余异常重试一次。"""
-    for attempt in range(2):
-        try:
-            req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": _LOGO_UA})
-            with urllib.request.urlopen(req, timeout=_LOGO_TIMEOUT) as resp:
-                return resp.status == 200 and \
-                    resp.headers.get("Content-Type", "").startswith("image/")
-        except urllib.error.HTTPError as e:
-            return e.code == 200
-        except Exception:
-            if attempt == 0:
-                continue
-    return False
-
-
-def _resolve_one(name: str, deadline=None):
+def _resolve_one(name: str):
     if name in _logo_cache:
         return _logo_cache[name]
     found = None
     for key in _logo_keys(name):
-        if deadline is not None and time.monotonic() >= deadline:
-            break
-        url = LOGO_BASE + urllib.parse.quote(key) + ".png"
-        if _logo_exists(url):
-            found = url
+        if key.casefold() in _LOGO_INDEX:
+            found = LOGO_BASE + urllib.parse.quote(key) + ".png"
             break
     _logo_cache[name] = found
     return found
 
 
 def resolve_logos(names):
-    """批量校验频道图标（并发），返回 {频道名: 图标地址}（无图的不在结果中）。"""
-    if not _logo_cache and os.path.exists(_LOGO_CACHE_FILE):
-        try:
-            with open(_LOGO_CACHE_FILE, encoding="utf-8") as f:
-                _logo_cache.update(json.load(f))
-        except Exception:
-            pass
-    uniq = list(dict.fromkeys(n for n in names if n and n not in _logo_cache))
-    if uniq and os.environ.get("DISABLE_LOGOS", "").lower() not in ("1", "true", "yes"):
-        # map 会一次性排队，但每个任务在发起请求前检查 deadline；预算耗尽后
-        # 排队任务立即返回，最多只剩正在执行的请求（单请求有独立超时）。
-        deadline = time.monotonic() + max(0, _LOGO_BUDGET_SEC)
-        with ThreadPoolExecutor(max_workers=_LOGO_WORKERS) as ex:
-            list(ex.map(lambda n: _resolve_one(n, deadline), uniq))
-        try:
-            with open(_LOGO_CACHE_FILE, "w", encoding="utf-8") as f:
-                json.dump(_logo_cache, f, ensure_ascii=False)
-        except Exception:
-            pass
+    """按图库清单匹配图标，返回 {频道名: 图标地址}（无图的不在结果中）。"""
+    if os.environ.get("DISABLE_LOGOS", "").lower() not in ("1", "true", "yes"):
+        for name in dict.fromkeys(n for n in names if n):
+            _resolve_one(name)
     return {n: _logo_cache[n] for n in names if _logo_cache.get(n)}
 
 

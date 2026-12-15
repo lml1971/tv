@@ -39,8 +39,6 @@ env:
   PYTHONUNBUFFERED: "1"
   MIN_HEIGHT: ${{ github.event.inputs.min_height || '720' }}
   FORCE_KEEP: "true"
-  # 图标校验只保留固定总预算；超时省略剩余图标，不阻塞直播源主链路。
-  LOGO_BUDGET_SEC: "20"
   # ★ 无效源剔除参数（阶段 A 使用）
   VALIDATE_TIMEOUT: "5"       # 单条 URL 全部子请求共享的总超时（秒）
   VALIDATE_WORKERS: "32"      # 全局并发线程数
