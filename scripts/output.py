@@ -20,7 +20,7 @@ import urllib.parse
 from collections import OrderedDict
 
 from canonical import canonical_name, is_known_alias
-from speed_test_lite import speed_sort_key
+from rank_lite import rank_key
 
 M3U_HEAD = "#EXTM3U"
 CENTRAL_GROUP = "央视频道"
@@ -226,15 +226,17 @@ def channel_sort_key(name: str):
     return (1, 0, 0, (name or "").lower())
 
 
-def build_groups(items, mgou_items=None, speed_results=None, sort=True):
+def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=None):
     """把扁平 [(组名, 频道名, 地址), ...] 组装成唯一、有序的标准分组。
 
     归类先于去重：无法归类的条目直接舍弃，不能占用 URL；之后按完整 URL
     全局去重，茂哥TV 置顶区优先，其余保留首次出现的可归类条目。不同 URL
-    即使属于同一频道也全部保留，并按 speed_sort_key 快者在前、未测居中、
-    判死沉底。调用方负责提前 canonical 归一频道名。
+    即使属于同一频道也全部保留，并按 rank_lite.rank_key 排序（本地节目优先
+    → 实测清晰度 → 首包耗时；后两者受 settings.txt 开关控制，全关时保持
+    上游原始顺序）。调用方负责提前 canonical 归一频道名。
     """
     speed_results = speed_results or {}
+    heights = heights or {}
     seen_urls = set()
     duplicate_count = 0
 
@@ -273,7 +275,8 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True):
         flat = [(nm, url) for nm, urls in by_name.items() for url in urls]
         if sort:
             flat = sorted(flat, key=lambda nu: (
-                channel_sort_key(nu[0]), speed_sort_key(nu[1], speed_results)))
+                channel_sort_key(nu[0]),
+                rank_key(nu[1], speed_results, heights)))
         groups.append((g, flat))
     return order_groups(groups, pin_first=(_MGOU_GROUP,))
 

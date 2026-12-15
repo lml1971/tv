@@ -27,7 +27,9 @@ from collections import OrderedDict
 from canonical import canonical_name
 from grouping_common import is_genre_line, clean_group_name, MGOU_GROUP
 from output import CANONICAL_GROUPS, classify_channel
-from speed_test_lite import cached_results, speed_sort_key
+from speed_test_lite import cached_results
+from probe_resolution import cached_heights
+from rank_lite import rank_key
 
 DEFAULT = "tv.txt"
 STRICT = os.environ.get("CI_STRICT", "0").lower() in ("1", "true", "yes")
@@ -141,19 +143,21 @@ def main():
     if duplicate_urls:
         failures.append(f"[去重] 重复 URL {len(duplicate_urls)} 个，示例：{duplicate_urls[:5]}")
 
-    # 4. 同频道速度顺序（阻断级）：无缓存时全部为未测，自然通过
+    # 4. 同频道顺序（阻断级）：排序规则见 rank_lite，无缓存时维度全同，自然通过
     speed_results = cached_results([(nm, url) for _, nm, url in entries])
+    heights = cached_heights([url for _, _, url in entries])
     by_channel = OrderedDict()
     for g, nm, url in entries:
         if g != MGOU_GROUP:
             by_channel.setdefault((g, nm), []).append(url)
     bad_speed_order = []
     for (g, nm), urls in by_channel.items():
-        keys = [speed_sort_key(url, speed_results) for url in urls]
+        keys = [rank_key(url, speed_results, heights) for url in urls]
         if keys != sorted(keys):
             bad_speed_order.append(f"{g}/{nm}")
     if bad_speed_order:
-        failures.append(f"[测速] 同频道线路未按速度排序：{'、'.join(bad_speed_order[:10])}")
+        failures.append(f"[排序] 同频道线路未按「本地→清晰度→速度」排序："
+                        f"{'、'.join(bad_speed_order[:10])}")
 
     # 5. 不变量：茂哥TV 必须存在、非空、置顶第一、顺序不变（阻断级）
     if MGOU_GROUP not in groups:

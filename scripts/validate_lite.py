@@ -74,6 +74,39 @@ def _retryable(reason, status) -> bool:
     return reason in _RETRY_REASONS or (status is not None and status >= 500)
 
 
+# 「彻底死链」：与网络位置无关的确定性失败 —— 换成任何运营商/任何省份都放不出来。
+# 其它失败（超时、连接重置、403、5xx）很可能只是海外服务器到国内的线路问题，
+# 回国内反而能播，不能删。
+DEFINITIVE_REASONS = frozenset({
+    "dns",               # 域名解析不出来
+    "error_page",        # 服务器回了网页/JSON/XML 错误页
+    "not_media",         # 回的是文本，不是视频/播放列表
+    "playlist_invalid",  # 声称是 m3u8，内容却不是合法播放列表
+    "playlist_empty",    # 合法播放列表但没有任何分片
+})
+
+
+def is_definitively_dead(info) -> bool:
+    """只判定「彻底死链」，给「外网判死 ≠ 国内不能播」留足余地。"""
+    if not isinstance(info, dict) or info.get("alive"):
+        return False
+    status = info.get("status")
+    try:
+        status_num = int(status)
+    except (TypeError, ValueError):
+        status_num = None
+    reason = str(info.get("reason") or "")
+    if status_num in (404, 410):
+        return True
+    if reason.endswith(("http_404", "http_410")):
+        return True
+    if reason in DEFINITIVE_REASONS:
+        # 只有服务器正常应答（2xx）却给了非媒体内容，才算确定性判死；
+        # 5xx / 无状态的一律按线路问题保守保留。
+        return status_num is None or 200 <= status_num < 300
+    return False
+
+
 def _load_disk():
     if not os.path.exists(CACHE_FILE):
         return {}
@@ -132,7 +165,12 @@ def _read_url(url, deadline):
             return status, resp.geturl(), resp.headers.get("Content-Type", "").lower(), body
     except urllib.error.HTTPError as e:
         raise _Dead(f"http_{e.code}", e.code) from e
-    except (urllib.error.URLError, socket.timeout, TimeoutError, OSError, ValueError) as e:
+    except urllib.error.URLError as e:
+        # 域名根本解析不出来 = 彻底死链；其它（拒绝连接、被重置）可能只是外网到国内的线路问题。
+        if isinstance(getattr(e, "reason", None), socket.gaierror):
+            raise _Dead("dns") from e
+        raise _Dead("network") from e
+    except (socket.timeout, TimeoutError, OSError, ValueError) as e:
         raise _Dead("network") from e
 
 
@@ -237,7 +275,10 @@ def _inspect(url, deadline, depth=0):
                 try:
                     _inspect(seg_url, deadline, depth + 1)
                 except _Dead as e:
-                    raise _Dead("playlist_segment", status) from e
+                    # 子分片 404/410 属于「彻底死链」，把子请求的状态码带出来，
+                    # 供上层 is_definitively_dead 判定；其余原因仍按线路问题保守保留。
+                    code = e.status if e.status in (404, 410) else status
+                    raise _Dead(f"playlist_segment:{e.reason}", code) from e
             for seg_url in optional:
                 try:
                     _inspect(seg_url, deadline, depth + 1)

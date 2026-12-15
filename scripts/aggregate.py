@@ -20,15 +20,18 @@ import urllib.parse
 import urllib.request
 from collections import OrderedDict
 
+import settings  # noqa: F401  必须先应用 settings.txt，再读下面的环境变量常量
 from canonical import canonical_name
 from output import write_txt, write_m3u, build_groups, classify_channel
-from validate_lite import validate_urls
+from validate_lite import validate_urls, is_definitively_dead
 from speed_test_lite import (
     speed_test as lite_speed_test,
     cached_results as cached_speed_results,
-    speed_sort_key,
 )
-from probe_resolution import probe_batch, relabel_name, ProbeCache
+from probe_resolution import (
+    probe_batch, relabel_name, ProbeCache, cached_heights,
+)
+import rank_lite
 from grouping_common import (
     VALID_SCHEMES, HTTP_SCHEMES, DIRTY_NAME_MARKERS, MGOU_GROUP,
     parse_txt_groups, parse_m3u_groups, looks_like_m3u,
@@ -36,6 +39,7 @@ from grouping_common import (
 
 SOURCES_FILE = "sources.txt"             # ★ 上游源列表（可修改：仓库根目录 sources.txt）
 MGOU_FILE = "mgou_tv.txt"                # ★ 茂哥TV 置顶节目（可修改：仓库根目录 mgou_tv.txt）
+LOCAL_TV_FILE = settings.get("LOCAL_TV", "local_tv.txt")  # ★ 本地节目（settings.txt 可改）
 GROUP_BLACKLIST_FILE = os.environ.get("GROUP_BLACKLIST", "group_blacklist.txt")
 NAME_BLACKLIST_FILE = os.environ.get("NAME_BLACKLIST", "name_blacklist.txt")
 OUTPUT = "tv.txt"
@@ -48,7 +52,12 @@ FIRST_PROBE_MAX_ITEMS = int(os.environ.get("FIRST_PROBE_MAX_ITEMS", "1200"))
 FIRST_PROBE_BUDGET_SEC = float(os.environ.get("FIRST_PROBE_BUDGET_SEC", "600"))
 USER_AGENT = "Mozilla/5.0 (compatible; IPTV-Aggregator/2.0)"
 
-MIN_HEIGHT = int(os.environ.get("MIN_HEIGHT", "720"))
+# ★ 以下开关都来自仓库根目录 settings.txt（每行都有中文注释）
+MIN_HEIGHT = int(os.environ.get("MIN_HEIGHT", "1080"))
+DELETE_MODE = settings.get("DELETE_MODE", "definitive").strip().lower()
+
+# 本地节目：用户自己实测可播，不参与死链剔除 / 清晰度门槛
+_LOCAL_URLS = set()
 
 
 # ==================== [1] 抓取与解析（自动识别 txt / m3u）====================
@@ -268,22 +277,63 @@ def _label_height(nm: str) -> int:
     return int(m.group(1)) if m else 0
 
 
+def _load_local_items() -> list:
+    """读取本地节目文件（默认 local_tv.txt），返回 [(组名, 频道名, 地址), ...]。
+
+    这些是用户在自己网络里实测过的源：会与上游节目一起聚合分组，排在每个
+    频道最前面（settings.txt 里 LOCAL_FIRST=1），且不参与死链剔除与清晰度门槛。
+    """
+    path = LOCAL_TV_FILE
+    if not path or not os.path.exists(path):
+        print(f"[LOCAL] 未找到本地节目 {path}（可选，在仓库根目录创建即可）")
+        return []
+    try:
+        items = parse_m3u_or_txt(_read_text(path))
+    except Exception as e:
+        print(f"[WARN] 解析本地节目 {path} 失败: {e}", file=sys.stderr)
+        return []
+    out = [(g, nm, u) for g, nm, u in items
+           if nm and u and u.startswith(VALID_SCHEMES)]
+    print(f"[LOCAL] 本地节目 {path} -> {len(out)} 条（优先排序、不参与剔除）")
+    return out
+
+
 def validate_stage(items):
-    """剔除无效节目源（http/https 才能探测；rtp/rtsp/udp 保守保留）。"""
+    """剔除无效节目源（http/https 才能探测；rtp/rtsp/udp 保守保留）。
+
+    ★ 工作流跑在海外服务器：深度校验判死不等于国内不能播。因此默认
+      DELETE_MODE=definitive 只删「彻底死链」（404/410、域名解析失败、
+      明确返回网页错误页），超时 / 403 / 502 等一律保留。
+    """
     if os.environ.get("DISABLE_VALIDATE", "0") == "1":
         print("[VALIDATE] 已关闭（DISABLE_VALIDATE=1），跳过剔除")
         return items, 0
+    if DELETE_MODE == "off":
+        print("[VALIDATE] 策略=off，一条都不删")
+        return items, 0
+
     http_items = [(g, nm, u) for g, nm, u in items if u.startswith(HTTP_SCHEMES)]
     other_items = [(g, nm, u) for g, nm, u in items if not u.startswith(HTTP_SCHEMES)]
     results = validate_urls([(nm, u) for _, nm, u in http_items])
-    kept, dropped = list(other_items), 0
+    kept, dropped, kept_unknown = list(other_items), 0, 0
     for g, nm, u in http_items:
         info = results.get(u)
-        if info is not None and not info.get("alive"):
+        if u in _LOCAL_URLS:
+            kept.append((g, nm, u))          # 本地实测源永不剔除
+            continue
+        if info is None:
+            kept.append((g, nm, u))          # 预算未覆盖：保守保留
+            continue
+        should_drop = (not info.get("alive")) if DELETE_MODE == "strict" \
+            else is_definitively_dead(info)
+        if should_drop:
             dropped += 1
             continue
+        if not info.get("alive"):
+            kept_unknown += 1
         kept.append((g, nm, u))
-    print(f"[VALIDATE] 剔除无效源 {dropped} 条（未覆盖项保守保留）")
+    print(f"[VALIDATE] 策略={DELETE_MODE}，剔除 {dropped} 条彻底死链"
+          f"（外网不可达但保留 {kept_unknown} 条，国外打不开国内可能能播）")
     return kept, dropped
 
 
@@ -292,13 +342,14 @@ def m3u_path_of(txt_path: str) -> str:
     return txt_path[:-len(".txt")] + ".m3u" if txt_path.endswith(".txt") else txt_path + ".m3u"
 
 
-def _write_out(items, mgou_items, dst, speed_results=None, label="[DONE]"):
+def _write_out(items, mgou_items, dst, speed_results=None, heights=None, label="[DONE]"):
     """组装分组 → 排序 → 写 tv.txt + tv.m3u，返回总条数。
 
     分组归类 / 去重 / 排序 / 组间排队全部委托 output.build_groups（唯一实现），
     与 normalize_tv.py 共用同一套规则，避免多处逻辑漂移。
     """
-    groups = build_groups(items, mgou_items=mgou_items, speed_results=speed_results)
+    groups = build_groups(items, mgou_items=mgou_items,
+                          speed_results=speed_results, heights=heights)
     write_txt(groups, dst)
     write_m3u(groups, m3u_path_of(dst))
     total = sum(len(it) for _, it in groups)
@@ -385,6 +436,9 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
     below = kept_fb = 0
     kept = []
     for g, nm, url in other:
+        if url in _LOCAL_URLS:               # 本地实测源不参与清晰度门槛
+            kept.append((g, nm, url))
+            continue
         h = _eff_height(nm, probe_info.get(url))
         if not h:
             kept_fb += 1
@@ -398,35 +452,33 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
         print(f"[INFO] 清晰度门槛 <{MIN_HEIGHT}p 舍弃 {below} 条"
               f"（保守保留无标注 {kept_fb} 条）")
 
-    # ---- [阶段 4] 测速择优（并发 + 双预算，按「每个节目的源」排序）----
-    # ★ 被调用时先测首包耗时：同一频道的多条源里，快者在前、判死沉底，
-    #   播放器开局就先拿到最快的线路，避免一上来就卡在慢/死源上。
-    # ★ 无论是否开启网络测速都参与排序：关闭网络测速时仅读本地缓存（零网络、
-    #   不阻塞），保证快速通道的产物同样按速度排序。测速只是优化项，任何异常
-    #   都只跳过排序，绝不让整个聚合失败。
+    # ---- [阶段 4] 测速择优（仅当 settings.txt 里 SORT_SPEED=1 时执行）----
+    # ★ 工作流在海外服务器，首包耗时只代表海外网络。默认 SORT_SPEED=0：
+    #   完全不发测速请求、也不按速度排序，保持「本地节目在前 + 上游原始顺序」。
     speed_results = {}
-    seen, all_urls = set(), []
-    for g, nm, url in other:
-        if url not in seen:
-            seen.add(url)
-            all_urls.append((f"{g}|{nm}", url))
-    try:
-        if os.environ.get("DISABLE_SPEED") == "1":
-            speed_results = cached_speed_results(all_urls)
-            if speed_results:
-                print(f"[SPEED] 已关闭网络测速，按缓存为 {len(speed_results)} 条源排序")
-        else:
-            speed_results = lite_speed_test(all_urls)
-    except Exception as e:
-        print(f"[WARN] 测速异常，跳过择优: {e}", file=sys.stderr)
+    heights = cached_heights()               # 只读缓存，零网络（SORT_HEIGHT=0 时不参与排序）
+    if settings.flag("SORT_SPEED", False):
+        seen, all_urls = set(), []
+        for g, nm, url in other:
+            if url not in seen:
+                seen.add(url)
+                all_urls.append((f"{g}|{nm}", url))
+        try:
+            if os.environ.get("DISABLE_SPEED") == "1":
+                speed_results = cached_speed_results(all_urls)
+                if speed_results:
+                    print(f"[SPEED] 已关闭网络测速，按缓存为 {len(speed_results)} 条源排序")
+            else:
+                speed_results = lite_speed_test(all_urls)
+        except Exception as e:
+            print(f"[WARN] 测速异常，跳过择优: {e}", file=sys.stderr)
+    else:
+        print("[SPEED] settings.txt 中 SORT_SPEED=0：不测速、不按速度排序")
 
-    # ---- [阶段 4b] 默认首源出图校验 ----
-    # HTTP/TS签名只能证明“有字节”，不能证明能解码出视频。播放器通常只打开
-    # 第一源，因此这里按与最终产物相同的速度顺序挑出每频道首源，用ffprobe
-    # 验证确实存在可解码视频流。仅剔除已实际探测且失败的源；预算未覆盖者
-    # 保守保留，失败缓存6小时后会自动复测。
-    if (os.environ.get("DISABLE_PROBE") != "1" and
-            os.environ.get("FIRST_SOURCE_PROBE", "1") != "0"):
+    # ---- [阶段 4b] 默认首源出图校验（仅当 settings.txt 里 FIRST_SOURCE_PROBE=1）----
+    # 海外 ffprobe 探测国内源容易误判，默认关闭；开启后仅剔除已实际探测失败的源。
+    if (settings.flag("FIRST_SOURCE_PROBE", False) and
+            os.environ.get("DISABLE_PROBE") != "1"):
         by_channel = OrderedDict()
         for g, nm, url in other:
             key = (g, canonical_name(nm, g))
@@ -435,7 +487,8 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
                 urls.append(url)
         first_items = []
         for (_g, nm), urls in by_channel.items():
-            first = sorted(urls, key=lambda u: speed_sort_key(u, speed_results))[0]
+            first = sorted(urls, key=lambda u: rank_lite.rank_key(
+                u, speed_results, heights))[0]
             if first.startswith(HTTP_SCHEMES):
                 first_items.append((nm, first))
         if first_items:
@@ -454,7 +507,7 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
 
     # ---- [阶段 5] 最终写出（此处归一，保证命名满足 CI 断言）----
     _write_out([(g, canonical_name(nm, g), u) for g, nm, u in other],
-               mgou_items, dst, speed_results=speed_results)
+               mgou_items, dst, speed_results=speed_results, heights=heights)
 
 
 def _bootstrap(dst: str, mgou_items: list):
@@ -506,6 +559,13 @@ def main():
                 sys.exit(0)
             _bootstrap(args.outfile, mgou_items)
         sources_items = aggregate(sources)
+
+    # ---- 本地节目：最先入场（去重时先占位），与上游节目一起聚合分组 ----
+    global _LOCAL_URLS
+    local_items = _load_local_items()
+    _LOCAL_URLS = {u for _, _, u in local_items}
+    if local_items:
+        sources_items.insert(0, local_items)
 
     # ---- 组名处理：黑名单 + 保留组剥离；标准组在 build_groups 统一归类合并 ----
     group_bl = _load_blacklist(GROUP_BLACKLIST_FILE, "组名黑名单")
