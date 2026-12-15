@@ -20,7 +20,7 @@ import urllib.request
 import zipfile
 
 APP_NAME = "茂哥TV 直播源测速工具"
-APP_VERSION = "1.0.1"
+APP_VERSION = "1.0.2"
 SOURCE_SUFFIXES = {".txt", ".m3u", ".m3u8"}
 NON_SOURCE_FILES = {
     "settings.txt", "sources.txt", "channel_alias.txt", "channel_groups.txt",
@@ -28,6 +28,17 @@ NON_SOURCE_FILES = {
 }
 CACHE_FILES = ("probe_cache.json", "speed_cache.json", "validate_cache.json")
 FFMPEG_ZIP_URL = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
+
+
+def configure_output():
+    """Windows 的窗口/控制台子系统可能使用 cp1252，统一日志为 UTF-8。"""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            reconfigure = getattr(stream, "reconfigure", None)
+            if reconfigure:
+                reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, OSError):
+            pass
 
 
 def resource_root() -> Path:
@@ -245,6 +256,7 @@ def validate_options(cfg):
 
 def run_pipeline(cfg):
     """在独立进程中执行，避免重复运行时受到模块缓存和工作目录影响。"""
+    configure_output()
     validate_options(cfg)
     output = Path(cfg["output_dir"]).expanduser().resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -343,13 +355,18 @@ def self_test():
             "sort_height": False, "first_source_probe": False, "lag_filter": False,
             "open_output": False,
         })
-        result = run_pipeline(cfg)
-        txt = (output_dir / "TV.txt").read_text(encoding="utf-8")
-        assert result == {"groups": 2, "total": 2}, result
-        assert "CCTV-1 综合,rtp://239.1.1.1:1000" in txt
-        assert (output_dir / "TV.m3u").is_file()
-        assert (output_dir / "settings.txt").is_file()
-        print("SELF-TEST PASSED", flush=True)
+        previous_cwd = Path.cwd()
+        try:
+            result = run_pipeline(cfg)
+            txt = (output_dir / "TV.txt").read_text(encoding="utf-8")
+            assert result == {"groups": 2, "total": 2}, result
+            assert "CCTV-1 综合,rtp://239.1.1.1:1000" in txt
+            assert (output_dir / "TV.m3u").is_file()
+            assert (output_dir / "settings.txt").is_file()
+            print("SELF-TEST PASSED", flush=True)
+        finally:
+            # Windows 不允许删除进程当前所在的目录。
+            os.chdir(previous_cwd)
 
 
 def open_folder(path):
@@ -778,6 +795,7 @@ class DesktopApp:
 
 
 def main():
+    configure_output()
     parser = argparse.ArgumentParser(description=APP_NAME)
     parser.add_argument("--worker", metavar="CONFIG", help="按 JSON 配置执行处理（图形界面内部使用）")
     parser.add_argument("--self-test", action="store_true", help="运行无网络冒烟测试")
