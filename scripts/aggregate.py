@@ -464,12 +464,17 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
         print(f"[INFO] 清晰度门槛 <{MIN_HEIGHT}p 舍弃 {below} 条"
               f"（保守保留无标注 {kept_fb} 条）")
 
-    # ---- [阶段 4] 测速择优（仅当 settings.txt 里 SORT_SPEED=1 时执行）----
-    # ★ 工作流在海外服务器，首包耗时只代表海外网络。默认 SORT_SPEED=0：
-    #   完全不发测速请求、也不按速度排序，保持「本地节目在前 + 上游原始顺序」。
+    # ---- [阶段 4] 本机测速（速度排序或卡顿剔除任一开启时执行）----
+    # ★ 工作流在海外服务器，默认 SORT_SPEED=0、LAG_MAX_SEC=0，完全不测速。
+    #   桌面版由用户在自己网络里运行，可分别选择是否按速度排序、是否剔除卡顿。
+    try:
+        lag_max = float(settings.get("LAG_MAX_SEC", "0") or 0)
+    except (ValueError, TypeError):
+        lag_max = 0.0
+    need_speed = settings.flag("SORT_SPEED", False) or lag_max > 0
     speed_results = {}
     heights = cached_heights()               # 只读缓存，零网络（SORT_HEIGHT=0 时不参与排序）
-    if settings.flag("SORT_SPEED", False):
+    if need_speed:
         seen, all_urls = set(), []
         for g, nm, url in other:
             if url not in seen:
@@ -485,7 +490,35 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
         except Exception as e:
             print(f"[WARN] 测速异常，跳过择优: {e}", file=sys.stderr)
     else:
-        print("[SPEED] settings.txt 中 SORT_SPEED=0：不测速、不按速度排序")
+        print("[SPEED] 速度排序与卡顿剔除均关闭：不测速")
+
+    # ---- [阶段 4a] 卡顿剔除（LAG_MAX_SEC>0 且已测速时启用）----
+    # 本地网络下，首包耗时近似播放器开局卡顿：http 源中「测速失败 / 首包超过阈值 /
+    # 未被测到」的一律判定为预测卡顿并删除；rtp/rtsp/udp 组播源无法 http 测速，保守保留。
+    if lag_max > 0 and speed_results:
+        before = len(other)
+        kept = []
+        drop_fail = drop_slow = drop_untested = 0
+        for g, nm, url in other:
+            if not url.startswith(HTTP_SCHEMES):
+                kept.append((g, nm, url))          # 组播源保留
+                continue
+            r = speed_results.get(url)
+            if r is None:
+                drop_untested += 1                 # 未测到=不可靠，删
+                continue
+            if not r.get("ok"):
+                drop_fail += 1                     # 测速失败=卡顿/死链，删
+                continue
+            rt = r.get("response_time")
+            if rt is not None and rt > lag_max:
+                drop_slow += 1                     # 首包过慢=预测卡顿，删
+                continue
+            kept.append((g, nm, url))
+        other = kept
+        print(f"[LAG] 卡顿剔除 {before - len(other)} 条"
+              f"（测速失败 {drop_fail}、首包>{lag_max}s {drop_slow}、未测 {drop_untested}），"
+              f"保留 {len(other)} 条")
 
     # ---- [阶段 4b] 默认首源出图校验（仅当 settings.txt 里 FIRST_SOURCE_PROBE=1）----
     # 海外 ffprobe 探测国内源容易误判，默认关闭；开启后仅剔除已实际探测失败的源。

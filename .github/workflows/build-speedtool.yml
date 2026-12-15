@@ -1,0 +1,58 @@
+name: 打包 Windows 单文件测速工具
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "speedtool-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Windows EXE + 冒烟测试
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: Build one-file EXE
+        run: pyinstaller --noconfirm --clean speed_tool/MaogeTV-SpeedTool.spec
+
+      - name: Verify bundled resources and pipeline
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath ".\dist\MaogeTV-SpeedTool.exe" -ArgumentList "--self-test" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "EXE self-test failed with exit code $($p.ExitCode)" }
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MaogeTV-SpeedTool-windows-x64
+          path: dist/MaogeTV-SpeedTool.exe
+          if-no-files-found: error
+
+      - name: Publish release on version tag
+        if: startsWith(github.ref, 'refs/tags/speedtool-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: 茂哥TV 测速工具 ${{ github.ref_name }}
+          body: |
+            Windows x64 单文件版，无需安装 Python。
+            选择测试源目录、输出目录和处理选项后点击“开始测速”。
+            首次实测清晰度时如未安装 FFprobe，程序会询问是否下载。
+            MaogeTV-SpeedTool1.zip 为随附的原始浏览器版工具包。
+          files: |
+            dist/MaogeTV-SpeedTool.exe
+            release_assets/MaogeTV-SpeedTool1.zip
+          generate_release_notes: true
