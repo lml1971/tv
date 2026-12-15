@@ -43,6 +43,12 @@ GROUP_ORDER = (
 CANONICAL_GROUPS = frozenset(GROUP_ORDER)
 _GROUP_RANK = {name: i for i, name in enumerate(GROUP_ORDER, 1)}
 _CHANNEL_GROUP_FILE = os.path.join(os.path.dirname(__file__), "..", "channel_groups.txt")
+_WS_ANY_RE = re.compile(r"\s+")
+
+
+def _squash_key(name: str) -> str:
+    """忽略空白与大小写的查表键：兼容「睛彩 青少」「NEWTV…」这类写法差异。"""
+    return _WS_ANY_RE.sub("", (name or "").strip()).casefold()
 
 
 def _load_channel_groups():
@@ -68,7 +74,7 @@ def _load_channel_groups():
                 group, name = (part.strip() for part in line.split("|", 1))
                 if group not in CANONICAL_GROUPS or not name:
                     continue
-                for key in dict.fromkeys((canonical_name(name), name)):
+                for key in dict.fromkeys((canonical_name(name), name, _squash_key(name))):
                     old = catalog.get(key)
                     if old is None:
                         catalog[key] = group
@@ -326,6 +332,33 @@ def _name_has(name: str, keywords) -> bool:
     return any(kw.lower() in low for kw in keywords)
 
 
+# 虎牙轮播等上游节目用「电影_」「剧集_」「解说_」前缀和「「音乐」」后缀标类型，
+# 目录里已逐条收录；这里再做一层兜底，覆盖以后新增的同名前缀节目。
+_ROLL_PREFIX = (
+    ("电影_", "电影轮播"), ("电影·", "电影轮播"),
+    ("剧集_", "剧集轮播"), ("剧集·", "剧集轮播"),
+    ("搞笑_", "剧集轮播"),
+    ("解说_", "影视解说"), ("解说·", "影视解说"),
+)
+_ROLL_SUFFIX = (
+    ("「音乐」", "音乐频道"),
+    ("「动漫」", "儿童频道"), ("「动画」", "儿童频道"),
+    ("「解说」", "影视解说"),
+    ("「其他」", "生活频道"),
+)
+
+
+def _program_roll_group(name: str):
+    n = (name or "").strip()
+    for prefix, group in _ROLL_PREFIX:
+        if n.startswith(prefix):
+            return group
+    for suffix, group in _ROLL_SUFFIX:
+        if n.endswith(suffix):
+            return group
+    return None
+
+
 def _region_from_name(name: str):
     low = (name or "").lower()
     # TVBS 含 TVB 子串，必须先排除，否则台湾频道会被误判成香港频道。
@@ -360,9 +393,12 @@ def classify_channel(name: str, current_group: str):
         return region
     if "卫视" in nm:
         return "卫视频道"
-    target = _CHANNEL_GROUPS.get(nm)
+    target = _CHANNEL_GROUPS.get(nm) or _CHANNEL_GROUPS.get(_squash_key(nm))
     if target:
         return target
+    roll = _program_roll_group(nm)
+    if roll:
+        return roll
     if not is_known_alias(nm):
         return None
     if is_central_channel(nm):

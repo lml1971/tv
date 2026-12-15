@@ -96,7 +96,7 @@ CGTN 英語頻道,CGTN 英語頻道
 
 北京卡酷少儿,卡酷少儿高清,卡酷少儿HD,北京卡酷少儿HD,卡酷少儿高码,北京卡酷少儿高码,KAKU,kaku,KaKu,卡酷动画HD,br卡酷,卡酷卡通
 
-黑莓电影,黑莓电影
+NewTV黑莓电影,黑莓电影
 黑莓动画,黑莓动画
 家庭剧场,家庭剧场
 惊悚悬疑,惊悚悬疑
@@ -168,7 +168,8 @@ CHC家庭影院,chc家庭影院,[BD]chc家庭影院,CHC家庭影院HD,CHC高清�
 CHC动作电影,CHC動作電影,chc动作电影,[BD]chc动作电影,CHC动作电影HD,CHC动作影院高清,动作
 生活时尚,[BD]生活时尚,生活时尚HD,生活时尚HD 1080P,sitv生活时尚,Lifestyle Channel
 乐游,乐游HD,乐游HD 1080P,sitv乐游
-求索记录,求索记录HD,求索记录HD 1080P
+睛彩青少,睛彩 青少,睛彩青少HD
+求索纪录,求索记录,求索记录HD,求索记录HD 1080P
 CGTN纪录,CGTN Documentary,cgtn documentary,[BD]cgtn纪录,[BD]cgtn documentary,CGTN纪录HD,CGTN纪录频道,CGNT记录频道,CGTN外语纪录,CGTN-外语纪录,CGTN纪录片,CGNT记录,CGNT 记录频道
 华丽翡翠台,翡翠台华丽,翡翠台(馬來),翡翠台(马来),华丽翡翠台(多音轨字幕),华丽翡翠台(新加坡),无线华丽,TVB华丽翡翠,TVB华丽翡翠新加坡,tvb華麗,Astro华丽台 *b,无线华丽Pdtv,无线华丽台,華麗翡翠台
 TVB Plus,TVBPlus,TVB plus 超清,TVB+,TVB PLUS(多音轨字幕),tvb plus超清,tvb+,tvbplus,tvb plus,TVBS Plus,Plus综合Pdtv,Plus综合,Plus综合频晴,无线Plus频伍,TVB82,82台,无线82台,TVB Plus 82,TVB综合频道,TVB Plus82,TVBplus,TVB Plus H.265,备用源1:TVB Plus,TVB综合,无线Plus台,TVB PLUS,TVBPLUS,Plus综合高码,TVB plus

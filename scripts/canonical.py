@@ -372,7 +372,10 @@ def _canonical_base(name: str) -> str:
     c = canonical_chc(n)
     if c != n or re.match(r"^CHC", n, re.I):
         return c
-    return strip_clarity(n) or n
+    out = strip_clarity(n) or n
+    # 上游把 NewTV 写成 NEWTV / newtv，统一成官方写法，避免同一频道散成多条。
+    m = re.match(r"^newtv\s*", out, re.I)
+    return "NewTV" + out[m.end():] if m else out
 
 
 def canonical_name(name: str, current_group: str = None) -> str:
