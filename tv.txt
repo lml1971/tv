@@ -58,18 +58,19 @@ CCTV-1 综合,http://45.192.97.170:8880/play/1577.m3u8
 CCTV-1 综合,https://ysp.lml1971.ccwu.cc/cctv1/playlist.m3u8
 CCTV-1 综合,http://116.52.173.148:1234/608807420$仅供娱乐
 CCTV-1 综合,http://101.35.240.114:88/live.php?id=CCTV1$切勿商用
-CCTV-1 综合,http://121.237.245.5:8888/rtp/239.49.8.129:6000$江苏电信11
-CCTV-1 综合,http://220.169.109.72:802/udp/239.76.253.151:9000$湖南电信11
-CCTV-1 综合,http://220.169.109.72:802/udp/239.76.251.87:9000$湖南电信12
-CCTV-1 综合,http://220.169.109.72:802/udp/239.76.246.151:1234$湖南电信13
-CCTV-1 综合,http://121.237.245.192:8888/rtp/239.49.8.129:6000$江苏电信21
-CCTV-1 综合,http://220.169.100.41:10087/udp/239.76.251.87:9000$湖南电信22
+CCTV-1 综合,https://iptv.catvod.com/douyin/cctv1
 CCTV-1 综合,http://175.24.134.198:1234/608807420
 CCTV-1 综合,http://120.238.84.45:9901/tsfile/live/1018_1.m3u8?key=txiptv&playlive=1&authid=0
 CCTV-1 综合,http://120.238.84.45:9901/tsfile/live/1013_1.m3u8?key=txiptv&playlive=1&authid=0
 CCTV-1 综合,http://gslbserv.itv.cmvideo.cn:80/5068253659616166748/1.m3u8?channel-id=wasusyt&Contentid=5068253659616166748&livemode=1&stbId=toShengfen&mode=1
 CCTV-1 综合,http://gslbserv.itv.cmvideo.cn:80/reallive-cctv1/1.m3u8?channel-id=ystenlive&Contentid=reallive-cctv1&livemode=1&stbId=toShengfen&mode=1
 CCTV-1 综合,http://gslbserv.itv.cmvideo.cn:80/reallive-hdcctv1/1.m3u8?channel-id=ystenlive&Contentid=reallive-hdcctv1&livemode=1&stbId=toShengfen&mode=1
+CCTV-1 综合,http://121.237.245.5:8888/rtp/239.49.8.129:6000$江苏电信11
+CCTV-1 综合,http://220.169.109.72:802/udp/239.76.253.151:9000$湖南电信11
+CCTV-1 综合,http://220.169.109.72:802/udp/239.76.251.87:9000$湖南电信12
+CCTV-1 综合,http://220.169.109.72:802/udp/239.76.246.151:1234$湖南电信13
+CCTV-1 综合,http://121.237.245.192:8888/rtp/239.49.8.129:6000$江苏电信21
+CCTV-1 综合,http://220.169.100.41:10087/udp/239.76.251.87:9000$湖南电信22
 CCTV-2 财经,http://45.192.97.170:8880/play/265868.m3u8
 CCTV-2 财经,http://113.195.172.192:1808/hls/159/index.m3u8
 CCTV-2 财经,http://8.134.101.151/cctv2
@@ -112,16 +113,17 @@ CCTV-2 财经,http://45.192.97.170:8880/play/1611.m3u8
 CCTV-2 财经,http://106.115.27.134:9901/tsfile/live/faacts/1001_1.m3u8?key=txiptv&playlive=1&authid=0
 CCTV-2 财经,https://ysp.lml1971.ccwu.cc/cctv2/playlist.m3u8
 CCTV-2 财经,http://116.52.173.148:1234/631780532
-CCTV-2 财经,http://121.237.245.5:8888/rtp/239.49.8.130:6000$江苏电信11
-CCTV-2 财经,http://220.169.109.72:802/udp/239.76.253.152:9000$湖南电信11
-CCTV-2 财经,http://1.192.242.60:8188/rtp/239.16.20.2:10020$河南电信11
-CCTV-2 财经,http://220.169.109.72:802/udp/239.76.246.152:1234$湖南电信12
-CCTV-2 财经,http://121.237.245.192:8888/rtp/239.49.8.130:6000$江苏电信21
+CCTV-2 财经,http://101.35.240.114:88/live.php?id=CCTV2
 CCTV-2 财经,https://iptv.catvod.com/douyin/nuanxinnengl
 CCTV-2 财经,http://175.24.134.198:1234/631780532
 CCTV-2 财经,http://120.238.84.45:9901/tsfile/live/1019_1.m3u8?key=txiptv&playlive=1&authid=0
 CCTV-2 财经,http://gslbserv.itv.cmvideo.cn:80/8878432746825677699/1.m3u8?channel-id=wasusyt&Contentid=8878432746825677699&livemode=1&stbId=toShengfen&mode=1
 CCTV-2 财经,http://gslbserv.itv.cmvideo.cn:80/5353323539453949720/1.m3u8?channel-id=ystenlive&Contentid=5353323539453949720&livemode=1&stbId=toShengfen&mode=1
+CCTV-2 财经,http://121.237.245.5:8888/rtp/239.49.8.130:6000$江苏电信11
+CCTV-2 财经,http://220.169.109.72:802/udp/239.76.253.152:9000$湖南电信11
+CCTV-2 财经,http://1.192.242.60:8188/rtp/239.16.20.2:10020$河南电信11
+CCTV-2 财经,http://220.169.109.72:802/udp/239.76.246.152:1234$湖南电信12
+CCTV-2 财经,http://121.237.245.192:8888/rtp/239.49.8.130:6000$江苏电信21
 CCTV-3 综艺,rtsp://111.48.34.138:1554/170000004112/99180001000000050000000000000391
 CCTV-3 综艺,http://221.13.235.48:9901/tsfile/live/0003_1.m3u8?key=txiptv&playlive=1&authid=0
 CCTV-3 综艺,http://222.169.85.8:9901/tsfile/live/0003_1.m3u8?key=txiptv&playlive=1&authid=0
@@ -168,14 +170,15 @@ CCTV-3 综艺,http://112.109.206.234:9999/rtp/239.255.40.195:8208
 CCTV-3 综艺,https://ysp.lml1971.ccwu.cc/cctv3/playlist.m3u8
 CCTV-3 综艺,http://gmxw.7766.org:808/hls/91/index.m3u8
 CCTV-3 综艺,http://116.52.173.148:1234/624878271
-CCTV-3 综艺,http://121.237.245.5:8888/rtp/239.49.1.3:6000$江苏电信11
-CCTV-3 综艺,http://220.169.109.72:802/udp/239.76.253.153:9000$湖南电信11
-CCTV-3 综艺,http://220.169.109.72:802/udp/239.76.246.153:1234$湖南电信12
-CCTV-3 综艺,http://121.237.245.192:8888/rtp/239.49.1.3:6000$江苏电信21
+CCTV-3 综艺,http://101.35.240.114:88/live.php?id=CCTV3
 CCTV-3 综艺,https://iptv.catvod.com/douyin/662843050230
 CCTV-3 综艺,http://175.24.134.198:1234/624878271
 CCTV-3 综艺,http://120.238.84.45:9901/tsfile/live/1020_1.m3u8?key=txiptv&playlive=1&authid=0
 CCTV-3 综艺,http://gslbserv.itv.cmvideo.cn:80/8378175926191110263/1.m3u8?channel-id=ystenlive&Contentid=8378175926191110263&livemode=1&stbId=toShengfen&mode=1
+CCTV-3 综艺,http://121.237.245.5:8888/rtp/239.49.1.3:6000$江苏电信11
+CCTV-3 综艺,http://220.169.109.72:802/udp/239.76.253.153:9000$湖南电信11
+CCTV-3 综艺,http://220.169.109.72:802/udp/239.76.246.153:1234$湖南电信12
+CCTV-3 综艺,http://121.237.245.192:8888/rtp/239.49.1.3:6000$江苏电信21
 CCTV-4 中文国际,http://222.223.41.27:8888/hls/4/index.m3u8
 CCTV-4 中文国际,http://122.136.195.178:8085/hls/4/index.m3u8
 CCTV-4 中文国际,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-4-HQ/G_CCTV-4-HQ.m3u8
@@ -226,6 +229,10 @@ CCTV-4 中文国际,http://45.192.97.170:8880/play/1580.m3u8
 CCTV-4 中文国际,http://45.192.97.170:8880/play/1613.m3u8
 CCTV-4 中文国际,https://ysp.lml1971.ccwu.cc/cctv4/playlist.m3u8
 CCTV-4 中文国际,http://116.52.173.148:1234/631780421
+CCTV-4 中文国际,http://101.35.240.114:88/live.php?id=CCTV4
+CCTV-4 中文国际,http://175.24.134.198:1234/631780421
+CCTV-4 中文国际,http://120.238.84.45:9901/tsfile/live/1021_1.m3u8?key=txiptv&playlive=1&authid=0
+CCTV-4 中文国际,http://gslbserv.itv.cmvideo.cn:80/8183388942203045169/1.m3u8?channel-id=ystenlive&Contentid=8183388942203045169&livemode=1&stbId=toShengfen&mode=1
 CCTV-4 中文国际,http://121.237.245.5:8888/rtp/239.49.8.131:6000$江苏电信11
 CCTV-4 中文国际,http://220.169.109.72:802/udp/239.76.253.154:9000$湖南电信11
 CCTV-4 中文国际,http://220.169.109.72:802/udp/239.76.253.95:9000$湖南电信12
@@ -235,9 +242,6 @@ CCTV-4 中文国际,http://220.169.109.72:802/udp/239.76.245.195:1234$湖南电�
 CCTV-4 中文国际,http://220.169.109.72:802/udp/239.76.246.95:1234$湖南电信16
 CCTV-4 中文国际,http://220.169.109.72:802/udp/239.76.246.96:1234$湖南电信17
 CCTV-4 中文国际,http://121.237.245.192:8888/rtp/239.49.8.131:6000$江苏电信21
-CCTV-4 中文国际,http://175.24.134.198:1234/631780421
-CCTV-4 中文国际,http://120.238.84.45:9901/tsfile/live/1021_1.m3u8?key=txiptv&playlive=1&authid=0
-CCTV-4 中文国际,http://gslbserv.itv.cmvideo.cn:80/8183388942203045169/1.m3u8?channel-id=ystenlive&Contentid=8183388942203045169&livemode=1&stbId=toShengfen&mode=1
 CCTV-4 中文国际欧洲,http://39.77.161.195:4002/rtp/239.253.254.186:8000
 CCTV-4 中文国际欧洲,http://39.77.159.206:4002/rtp/239.253.254.186:8000
 CCTV-4 中文国际欧洲,http://60.4.28.14:8077/rtp/239.253.93.192:6370$河北联通11
@@ -325,14 +329,15 @@ CCTV-5 体育,http://116.77.33.98:44330/tsfile/live/0005_1.m3u8?key=txiptv&playl
 CCTV-5 体育,https://ysp.lml1971.ccwu.cc/cctv5/playlist.m3u8
 CCTV-5 体育,http://gmxw.7766.org:808/hls/93/index.m3u8
 CCTV-5 体育,http://116.52.173.148:1234/641886683
+CCTV-5 体育,http://101.35.240.114:88/live.php?id=CCTV5
+CCTV-5 体育,http://175.24.134.198:1234/641886683
+CCTV-5 体育,http://120.238.84.45:9901/tsfile/live/1022_1.m3u8?key=txiptv&playlive=1&authid=0
+CCTV-5 体育,http://gslbserv.itv.cmvideo.cn:80/reallive-cctv5/1.m3u8?channel-id=ystenlive&Contentid=reallive-cctv5&livemode=1&stbId=toShengfen&mode=1
 CCTV-5 体育,http://121.237.245.5:8888/rtp/239.49.1.5:6000$江苏电信11
 CCTV-5 体育,http://220.169.109.72:802/udp/239.76.253.155:9000$湖南电信11
 CCTV-5 体育,http://220.169.109.72:802/udp/239.76.254.214:9000$湖南电信12
 CCTV-5 体育,http://220.169.109.72:802/udp/239.76.246.155:1234$湖南电信13
 CCTV-5 体育,http://121.237.245.192:8888/rtp/239.49.1.5:6000$江苏电信21
-CCTV-5 体育,http://175.24.134.198:1234/641886683
-CCTV-5 体育,http://120.238.84.45:9901/tsfile/live/1022_1.m3u8?key=txiptv&playlive=1&authid=0
-CCTV-5 体育,http://gslbserv.itv.cmvideo.cn:80/reallive-cctv5/1.m3u8?channel-id=ystenlive&Contentid=reallive-cctv5&livemode=1&stbId=toShengfen&mode=1
 CCTV-5+ 体育赛事,http://223.112.114.228:50080/newlive/live/hls/180/live.m3u8
 CCTV-5+ 体育赛事,http://112.64.108.59:7788/641886773
 CCTV-5+ 体育赛事,http://114.241.110.52:85/tsfile/live/23/1023_1.m3u8?key=txiptv
@@ -377,12 +382,13 @@ CCTV-5+ 体育赛事,http://223.78.65.165:9901/tsfile/live/0006_1.m3u8?key=txipt
 CCTV-5+ 体育赛事,http://220.169.109.72:802/udp/239.76.254.215:9000$湖南电信13
 CCTV-5+ 体育赛事,https://ysp.lml1971.ccwu.cc/cctv5p/playlist.m3u8
 CCTV-5+ 体育赛事,http://116.52.173.148:1234/641886773
-CCTV-5+ 体育赛事,http://220.169.109.72:802/udp/239.76.253.168:9000$湖南电信11
-CCTV-5+ 体育赛事,http://220.169.109.72:802/udp/239.76.251.88:9000$湖南电信12
-CCTV-5+ 体育赛事,http://220.169.109.72:802/udp/239.76.246.168:1234$湖南电信14
+CCTV-5+ 体育赛事,http://101.35.240.114:88/live.php?id=CCTV5p
 CCTV-5+ 体育赛事,http://175.24.134.198:1234/641886773
 CCTV-5+ 体育赛事,http://120.238.84.45:9901/tsfile/live/1023_1.m3u8?key=txiptv&playlive=1&authid=0
 CCTV-5+ 体育赛事,http://gslbserv.itv.cmvideo.cn:80/reallive-cctv5plus/1.m3u8?channel-id=ystenlive&Contentid=reallive-cctv5plus&livemode=1&stbId=toShengfen&mode=1
+CCTV-5+ 体育赛事,http://220.169.109.72:802/udp/239.76.253.168:9000$湖南电信11
+CCTV-5+ 体育赛事,http://220.169.109.72:802/udp/239.76.251.88:9000$湖南电信12
+CCTV-5+ 体育赛事,http://220.169.109.72:802/udp/239.76.246.168:1234$湖南电信14
 CCTV-6 电影,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-6-HQ/G_CCTV-6-HQ.m3u8
 CCTV-6 电影,http://8.138.7.223/so/tool/live/20261201111447_00005.m3u8
 CCTV-6 电影,http://8.134.101.151/cctv6
@@ -424,15 +430,16 @@ CCTV-6 电影,http://45.192.97.170:8880/play/1616.m3u8
 CCTV-6 电影,http://116.77.33.98:44330/tsfile/live/0007_1.m3u8?key=txiptv&playlive=0&authid=0
 CCTV-6 电影,https://ysp.lml1971.ccwu.cc/cctv6/playlist.m3u8
 CCTV-6 电影,http://116.52.173.148:1234/624878396
+CCTV-6 电影,http://101.35.240.114:88/live.php?id=CCTV6
+CCTV-6 电影,https://iptv.catvod.com/douyin/cctv6cinema
+CCTV-6 电影,http://175.24.134.198:1234/624878396
+CCTV-6 电影,http://120.238.84.45:9901/tsfile/live/1024_1.m3u8?key=txiptv&playlive=1&authid=0
+CCTV-6 电影,http://gslbserv.itv.cmvideo.cn:80/6117099895556651277/1.m3u8?channel-id=ystenlive&Contentid=6117099895556651277&livemode=1&stbId=toShengfen&mode=1
 CCTV-6 电影,http://121.237.245.5:8888/rtp/239.49.1.6:6000$江苏电信11
 CCTV-6 电影,http://220.169.109.72:802/udp/239.76.253.156:9000$湖南电信11
 CCTV-6 电影,http://1.192.242.60:8188/rtp/239.16.20.6:10060$河南电信11
 CCTV-6 电影,http://220.169.109.72:802/udp/239.76.246.156:1234$湖南电信12
 CCTV-6 电影,http://121.237.245.192:8888/rtp/239.49.1.6:6000$江苏电信21
-CCTV-6 电影,https://iptv.catvod.com/douyin/cctv6cinema
-CCTV-6 电影,http://175.24.134.198:1234/624878396
-CCTV-6 电影,http://120.238.84.45:9901/tsfile/live/1024_1.m3u8?key=txiptv&playlive=1&authid=0
-CCTV-6 电影,http://gslbserv.itv.cmvideo.cn:80/6117099895556651277/1.m3u8?channel-id=ystenlive&Contentid=6117099895556651277&livemode=1&stbId=toShengfen&mode=1
 CCTV-7 国防军事,https://ldocctvwbcdtxy.liveplay.myqcloud.com/ldocctvwbcd/cdrmldcctv7_1_td.m3u8
 CCTV-7 国防军事,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-7-HQ/G_CCTV-7-HQ.m3u8
 CCTV-7 国防军事,http://45.192.97.170:8880/play/265873.m3u8
@@ -472,13 +479,14 @@ CCTV-7 国防军事,http://45.192.97.170:8880/play/98354.m3u8
 CCTV-7 国防军事,http://106.115.27.134:9901/tsfile/live/faacts/1031_1.m3u8?key=txiptv&playlive=1&authid=0
 CCTV-7 国防军事,https://ysp.lml1971.ccwu.cc/cctv7/playlist.m3u8
 CCTV-7 国防军事,http://116.52.173.148:1234/673168121
+CCTV-7 国防军事,http://101.35.240.114:88/live.php?id=CCTV7
+CCTV-7 国防军事,http://175.24.134.198:1234/673168121
+CCTV-7 国防军事,http://120.238.84.45:9901/tsfile/live/1025_1.m3u8?key=txiptv&playlive=1&authid=0
+CCTV-7 国防军事,http://gslbserv.itv.cmvideo.cn:80/7050628689018054317/1.m3u8?channel-id=ystenlive&Contentid=7050628689018054317&livemode=1&stbId=toShengfen&mode=1
 CCTV-7 国防军事,http://121.237.245.5:8888/rtp/239.49.1.254:6000$江苏电信11
 CCTV-7 国防军事,http://220.169.109.72:802/udp/239.76.253.157:9000$湖南电信11
 CCTV-7 国防军事,http://220.169.109.72:802/udp/239.76.246.157:1234$湖南电信12
 CCTV-7 国防军事,http://121.237.245.192:8888/rtp/239.49.1.254:6000$江苏电信21
-CCTV-7 国防军事,http://175.24.134.198:1234/673168121
-CCTV-7 国防军事,http://120.238.84.45:9901/tsfile/live/1025_1.m3u8?key=txiptv&playlive=1&authid=0
-CCTV-7 国防军事,http://gslbserv.itv.cmvideo.cn:80/7050628689018054317/1.m3u8?channel-id=ystenlive&Contentid=7050628689018054317&livemode=1&stbId=toShengfen&mode=1
 CCTV-8 电视剧,http://125.43.244.220:9901/tsfile/live/1007_1.m3u8?key=txiptv&playlive=1&authid=0
 CCTV-8 电视剧,http://121.57.88.206:898/hls/8/index.m3u8
 CCTV-8 电视剧,http://122.136.195.178:8085/hls/8/index.m3u8
@@ -518,14 +526,15 @@ CCTV-8 电视剧,https://ysp.lml1971.ccwu.cc/cctv8/playlist.m3u8
 CCTV-8 电视剧,http://gmxw.7766.org:808/hls/96/index.m3u8
 CCTV-8 电视剧,http://124.165.251.82:85/tsfile/live/0008_1.m3u8?key=txiptv&playlive=1&authid=0
 CCTV-8 电视剧,http://116.52.173.148:1234/624878356
+CCTV-8 电视剧,http://101.35.240.114:88/live.php?id=CCTV8
+CCTV-8 电视剧,http://175.24.134.198:1234/624878356
+CCTV-8 电视剧,http://120.238.84.45:9901/tsfile/live/1026_1.m3u8?key=txiptv&playlive=1&authid=0
+CCTV-8 电视剧,http://gslbserv.itv.cmvideo.cn:80/8871488051501921127/1.m3u8?channel-id=ystenlive&Contentid=8871488051501921127&livemode=1&stbId=toShengfen&mode=1
 CCTV-8 电视剧,http://121.237.245.5:8888/rtp/239.49.1.8:6000$江苏电信11
 CCTV-8 电视剧,http://220.169.109.72:802/udp/239.76.253.158:9000$湖南电信11
 CCTV-8 电视剧,http://60.4.28.14:8077/rtp/239.253.92.195:6060$河北联通11
 CCTV-8 电视剧,http://220.169.109.72:802/udp/239.76.246.158:1234$湖南电信12
 CCTV-8 电视剧,http://121.237.245.192:8888/rtp/239.49.1.8:6000$江苏电信21
-CCTV-8 电视剧,http://175.24.134.198:1234/624878356
-CCTV-8 电视剧,http://120.238.84.45:9901/tsfile/live/1026_1.m3u8?key=txiptv&playlive=1&authid=0
-CCTV-8 电视剧,http://gslbserv.itv.cmvideo.cn:80/8871488051501921127/1.m3u8?channel-id=ystenlive&Contentid=8871488051501921127&livemode=1&stbId=toShengfen&mode=1
 CCTV-8K,http://38.75.136.137:98/gslb/dsdqpub/cctv8k.m3u8?auth=testpub
 CCTV-8K,http://107.150.60.122/live/cctv8k.m3u8
 CCTV-9 纪录,http://114.241.110.52:85/tsfile/live/9/1009_1.m3u8?key=txiptv
@@ -571,13 +580,14 @@ CCTV-9 纪录,http://107.150.60.122/live/cctv9hd.m3u8
 CCTV-9 纪录,http://45.192.97.170:8880/play/98356.m3u8
 CCTV-9 纪录,https://ysp.lml1971.ccwu.cc/cctv9/playlist.m3u8
 CCTV-9 纪录,http://116.52.173.148:1234/673168140
-CCTV-9 纪录,http://220.169.109.72:802/udp/239.76.253.159:9000$湖南电信11
-CCTV-9 纪录,http://220.169.109.72:802/udp/239.76.246.159:1234$湖南电信12
+CCTV-9 纪录,http://101.35.240.114:88/live.php?id=CCTV9
 CCTV-9 纪录,https://iptv.catvod.com/douyin/48025733893
 CCTV-9 纪录,http://175.24.134.198:1234/673168140
 CCTV-9 纪录,http://120.238.84.45:9901/tsfile/live/1027_1.m3u8?key=txiptv&playlive=1&authid=0
 CCTV-9 纪录,http://gslbserv.itv.cmvideo.cn:80/6350727550077620987/1.m3u8?channel-id=wasusyt&Contentid=6350727550077620987&livemode=1&stbId=toShengfen&mode=1
 CCTV-9 纪录,http://gslbserv.itv.cmvideo.cn:80/6275371742726901431/1.m3u8?channel-id=ystenlive&Contentid=6275371742726901431&livemode=1&stbId=toShengfen&mode=1
+CCTV-9 纪录,http://220.169.109.72:802/udp/239.76.253.159:9000$湖南电信11
+CCTV-9 纪录,http://220.169.109.72:802/udp/239.76.246.159:1234$湖南电信12
 CCTV-10 科教,http://122.136.195.178:8085/hls/10/index.m3u8
 CCTV-10 科教,http://113.26.251.182:8009/hls/10/index.m3u8
 CCTV-10 科教,http://114.241.110.52:85/tsfile/live/10/1010_1.m3u8?key=txiptv
@@ -620,16 +630,17 @@ CCTV-10 科教,http://39.77.161.195:4002/rtp/239.253.254.234:8000
 CCTV-10 科教,http://45.192.97.170:8880/play/1585.m3u8
 CCTV-10 科教,https://ysp.lml1971.ccwu.cc/cctv10/playlist.m3u8
 CCTV-10 科教,http://116.52.173.148:1234/624878405
-CCTV-10 科教,http://121.237.245.5:8888/rtp/239.49.8.134:6000$江苏电信11
-CCTV-10 科教,http://220.169.109.72:802/udp/239.76.253.160:9000$湖南电信11
-CCTV-10 科教,http://220.169.109.72:802/udp/239.76.246.160:1234$湖南电信12
-CCTV-10 科教,http://121.237.245.192:8888/rtp/239.49.8.134:6000$江苏电信21
+CCTV-10 科教,http://101.35.240.114:88/live.php?id=CCTV10
 CCTV-10 科教,https://iptv.catvod.com/douyin/23265780613
 CCTV-10 科教,http://183.94.146.79:9901/tsfile/live/0010_1.m3u8?key=txiptv&playlive=1&authid=0
 CCTV-10 科教,http://175.24.134.198:1234/624878405
 CCTV-10 科教,http://120.238.84.45:9901/tsfile/live/1028_1.m3u8?key=txiptv&playlive=1&authid=0
 CCTV-10 科教,http://121.57.88.206:898/hls/10/index.m3u8
 CCTV-10 科教,http://gslbserv.itv.cmvideo.cn:80/7019587760656900133/1.m3u8?channel-id=ystenlive&Contentid=7019587760656900133&livemode=1&stbId=toShengfen&mode=1
+CCTV-10 科教,http://121.237.245.5:8888/rtp/239.49.8.134:6000$江苏电信11
+CCTV-10 科教,http://220.169.109.72:802/udp/239.76.253.160:9000$湖南电信11
+CCTV-10 科教,http://220.169.109.72:802/udp/239.76.246.160:1234$湖南电信12
+CCTV-10 科教,http://121.237.245.192:8888/rtp/239.49.8.134:6000$江苏电信21
 CCTV-11 戏曲,http://45.192.97.170:8880/play/265877.m3u8
 CCTV-11 戏曲,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-11-HQ/G_CCTV-11-HQ.m3u8
 CCTV-11 戏曲,http://8.134.101.151/cctv11
@@ -661,15 +672,16 @@ CCTV-11 戏曲,http://106.59.3.189:55555/rtp/239.200.201.125:8480
 CCTV-11 戏曲,http://e3.woc.iiiya.cn:18888/rtp/239.61.2.21:8120
 CCTV-11 戏曲,https://ysp.lml1971.ccwu.cc/cctv11/playlist.m3u8
 CCTV-11 戏曲,http://116.52.173.148:1234/667987558
+CCTV-11 戏曲,http://101.35.240.114:88/live.php?id=CCTV11
+CCTV-11 戏曲,http://175.24.134.198:1234/667987558
+CCTV-11 戏曲,http://120.238.84.45:9901/tsfile/live/1029_1.m3u8?key=txiptv&playlive=1&authid=0
+CCTV-11 戏曲,http://gslbserv.itv.cmvideo.cn:80/6351457414282570521/1.m3u8?channel-id=ystenlive&Contentid=6351457414282570521&livemode=1&stbId=toShengfen&mode=1
 CCTV-11 戏曲,http://121.237.245.5:8888/rtp/239.49.1.11:6000$江苏电信11
 CCTV-11 戏曲,http://220.169.109.72:802/udp/239.76.252.251:9000$湖南电信11
 CCTV-11 戏曲,http://60.4.28.14:8077/rtp/239.253.93.153:6321$河北联通11
 CCTV-11 戏曲,http://1.192.242.60:8188/rtp/239.16.20.11:10110$河南电信11
 CCTV-11 戏曲,http://220.169.109.72:802/udp/239.76.245.251:1234$湖南电信12
 CCTV-11 戏曲,http://121.237.245.192:8888/rtp/239.49.1.11:6000$江苏电信21
-CCTV-11 戏曲,http://175.24.134.198:1234/667987558
-CCTV-11 戏曲,http://120.238.84.45:9901/tsfile/live/1029_1.m3u8?key=txiptv&playlive=1&authid=0
-CCTV-11 戏曲,http://gslbserv.itv.cmvideo.cn:80/6351457414282570521/1.m3u8?channel-id=ystenlive&Contentid=6351457414282570521&livemode=1&stbId=toShengfen&mode=1
 CCTV-12 社会与法,http://114.241.110.52:85/tsfile/live/12/1012_1.m3u8?key=txiptv
 CCTV-12 社会与法,http://8.134.101.151/cctv12
 CCTV-12 社会与法,http://122.136.195.178:8085/hls/12/index.m3u8
@@ -711,15 +723,16 @@ CCTV-12 社会与法,http://121.237.245.5:8888/rtp/239.49.8.55:9822$江苏电信
 CCTV-12 社会与法,http://123.118.61.80:8686/rtp/239.3.1.64:8124$北京联通11
 CCTV-12 社会与法,https://ysp.lml1971.ccwu.cc/cctv12/playlist.m3u8
 CCTV-12 社会与法,http://116.52.173.148:1234/673168185
+CCTV-12 社会与法,http://101.35.240.114:88/live.php?id=CCTV12
+CCTV-12 社会与法,http://gslbserv.itv.cmvideo.cn:80/5325631075193490169/1.m3u8?channel-id=ystenlive&Contentid=5325631075193490169&livemode=1&stbId=toShengfen&mode=1
+CCTV-12 社会与法,http://175.24.134.198:1234/673168185
+CCTV-12 社会与法,http://120.238.84.45:9901/tsfile/live/1030_1.m3u8?key=txiptv&playlive=1&authid=0
 CCTV-12 社会与法,http://121.237.245.5:8888/rtp/239.49.8.135:6000$江苏电信11
 CCTV-12 社会与法,http://220.169.109.72:802/udp/239.76.253.162:9000$湖南电信11
 CCTV-12 社会与法,http://60.4.28.14:8077/rtp/239.253.92.197:6062$河北联通11
 CCTV-12 社会与法,http://1.192.242.60:8188/rtp/239.16.20.12:10120$河南电信11
 CCTV-12 社会与法,http://220.169.109.72:802/udp/239.76.246.162:1234$湖南电信12
 CCTV-12 社会与法,http://121.237.245.192:8888/rtp/239.49.8.135:6000$江苏电信21
-CCTV-12 社会与法,http://gslbserv.itv.cmvideo.cn:80/5325631075193490169/1.m3u8?channel-id=ystenlive&Contentid=5325631075193490169&livemode=1&stbId=toShengfen&mode=1
-CCTV-12 社会与法,http://175.24.134.198:1234/673168185
-CCTV-12 社会与法,http://120.238.84.45:9901/tsfile/live/1030_1.m3u8?key=txiptv&playlive=1&authid=0
 CCTV-13 新闻,rtsp://111.48.34.138:1554/170000004112/99180001000000050000000000000514
 CCTV-13 新闻,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-13-HQ/G_CCTV-13-HQ.m3u8
 CCTV-13 新闻,http://ali-m-l.cztv.com/channels/lantian/channel21/1080p.m3u8
@@ -759,14 +772,15 @@ CCTV-13 新闻,http://220.169.100.41:10087/udp/239.76.251.84:9000$湖南电信22
 CCTV-13 新闻,http://220.169.100.41:10087/udp/239.76.251.84:9000
 CCTV-13 新闻,https://ysp.lml1971.ccwu.cc/cctv13/playlist.m3u8
 CCTV-13 新闻,http://116.52.173.148:1234/608807423
+CCTV-13 新闻,http://101.35.240.114:88/live.php?id=CCTV13
+CCTV-13 新闻,http://175.24.134.198:1234/608807423
+CCTV-13 新闻,http://120.238.84.45:9901/tsfile/live/1031_1.m3u8?key=txiptv&playlive=1&authid=0
+CCTV-13 新闻,http://gslbserv.itv.cmvideo.cn:80/6918130250570453526/1.m3u8?channel-id=ystenlive&Contentid=6918130250570453526&livemode=1&stbId=toShengfen&mode=1
 CCTV-13 新闻,http://121.237.245.5:8888/rtp/239.49.1.13:6000$江苏电信11
 CCTV-13 新闻,http://220.169.109.72:802/udp/239.76.253.93:9000$湖南电信11
 CCTV-13 新闻,http://220.169.109.72:802/udp/239.76.251.84:9000$湖南电信12
 CCTV-13 新闻,http://220.169.109.72:802/udp/239.76.246.93:1234$湖南电信13
 CCTV-13 新闻,http://121.237.245.192:8888/rtp/239.49.1.13:6000$江苏电信21
-CCTV-13 新闻,http://175.24.134.198:1234/608807423
-CCTV-13 新闻,http://120.238.84.45:9901/tsfile/live/1031_1.m3u8?key=txiptv&playlive=1&authid=0
-CCTV-13 新闻,http://gslbserv.itv.cmvideo.cn:80/6918130250570453526/1.m3u8?channel-id=ystenlive&Contentid=6918130250570453526&livemode=1&stbId=toShengfen&mode=1
 CCTV-14 少儿,http://125.43.244.220:9901/tsfile/live/1017_1.m3u8?key=txiptv&playlive=1&authid=0
 CCTV-14 少儿,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-14-HQ/G_CCTV-14-HQ.m3u8
 CCTV-14 少儿,http://114.241.110.52:85/tsfile/live/14/1014_1.m3u8?key=txiptv
@@ -807,13 +821,14 @@ CCTV-14 少儿,http://45.192.97.170:8880/play/1624.m3u8
 CCTV-14 少儿,http://45.192.97.170:8880/play/98361.m3u8
 CCTV-14 少儿,https://ysp.lml1971.ccwu.cc/cctv14/playlist.m3u8
 CCTV-14 少儿,http://116.52.173.148:1234/624878440
+CCTV-14 少儿,http://101.35.240.114:88/live.php?id=CCTV14
+CCTV-14 少儿,http://gslbserv.itv.cmvideo.cn:80/8203666801302077036/1.m3u8?channel-id=ystenlive&Contentid=8203666801302077036&livemode=1&stbId=toShengfen&mode=1
+CCTV-14 少儿,http://175.24.134.198:1234/624878440
+CCTV-14 少儿,http://gslbserv.itv.cmvideo.cn:80/6113730085955692619/1.m3u8?channel-id=wasusyt&Contentid=6113730085955692619&livemode=1&stbId=toShengfen&mode=1
 CCTV-14 少儿,http://121.237.245.5:8888/rtp/239.49.8.136:6000$江苏电信11
 CCTV-14 少儿,http://220.169.109.72:802/udp/239.76.253.164:9000$湖南电信11
 CCTV-14 少儿,http://220.169.109.72:802/udp/239.76.246.164:1234$湖南电信12
 CCTV-14 少儿,http://121.237.245.192:8888/rtp/239.49.8.136:6000$江苏电信21
-CCTV-14 少儿,http://gslbserv.itv.cmvideo.cn:80/8203666801302077036/1.m3u8?channel-id=ystenlive&Contentid=8203666801302077036&livemode=1&stbId=toShengfen&mode=1
-CCTV-14 少儿,http://175.24.134.198:1234/624878440
-CCTV-14 少儿,http://gslbserv.itv.cmvideo.cn:80/6113730085955692619/1.m3u8?channel-id=wasusyt&Contentid=6113730085955692619&livemode=1&stbId=toShengfen&mode=1
 CCTV-15 音乐,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-15-HQ/G_CCTV-15-HQ.m3u8
 CCTV-15 音乐,http://222.89.19.39:808/hls/15/index.m3u8
 CCTV-15 音乐,http://122.136.195.178:8085/hls/15/index.m3u8
@@ -850,13 +865,15 @@ CCTV-15 音乐,http://120.40.39.246:352/newlive/live/hls/16/live.m3u8
 CCTV-15 音乐,http://45.192.97.170:8880/play/1660.m3u8
 CCTV-15 音乐,https://ysp.lml1971.ccwu.cc/cctv15/playlist.m3u8
 CCTV-15 音乐,http://116.52.173.148:1234/673168223
+CCTV-15 音乐,http://101.35.240.114:88/live.php?id=CCTV15
+CCTV-15 音乐,https://iptv.catvod.com/douyin/cctvleling
+CCTV-15 音乐,http://175.24.134.198:1234/673168223
+CCTV-15 音乐,http://gslbserv.itv.cmvideo.cn:80/4832596595465032187/1.m3u8?channel-id=ystenlive&Contentid=4832596595465032187&livemode=1&stbId=toShengfen&mode=1
 CCTV-15 音乐,http://121.237.245.5:8888/rtp/239.49.1.15:6000$江苏电信11
 CCTV-15 音乐,http://220.169.109.72:802/udp/239.76.252.252:9000$湖南电信11
 CCTV-15 音乐,http://1.192.242.60:8188/rtp/239.16.20.15:10150$河南电信11
 CCTV-15 音乐,http://220.169.109.72:802/udp/239.76.245.252:1234$湖南电信12
 CCTV-15 音乐,http://121.237.245.192:8888/rtp/239.49.1.15:6000$江苏电信21
-CCTV-15 音乐,http://175.24.134.198:1234/673168223
-CCTV-15 音乐,http://gslbserv.itv.cmvideo.cn:80/4832596595465032187/1.m3u8?channel-id=ystenlive&Contentid=4832596595465032187&livemode=1&stbId=toShengfen&mode=1
 CCTV-16 奥林匹克,http://122.136.195.178:8085/hls/16/index.m3u8
 CCTV-16 奥林匹克,http://112.27.5.218:9901/tsfile/live/faacts/1001_1.m3u8?key=txiptv&playlive=1&authid=0
 CCTV-16 奥林匹克,http://220.169.100.41:10087/udp/239.76.246.230:1234$湖南电信25
@@ -883,6 +900,8 @@ CCTV-16 奥林匹克,http://8.134.101.151/cctv16-n
 CCTV-16 奥林匹克,http://220.169.109.72:802/udp/239.76.254.200:9000$湖南电信13
 CCTV-16 奥林匹克,https://ysp.lml1971.ccwu.cc/cctv16/playlist.m3u8
 CCTV-16 奥林匹克,http://gmxw.7766.org:808/hls/169/index.m3u8
+CCTV-16 奥林匹克,http://101.35.240.114:88/live.php?id=CCTV16
+CCTV-16 奥林匹克,http://121.57.88.206:898/hls/16/index.m3u8
 CCTV-16 奥林匹克,http://220.169.109.72:802/udp/239.76.253.98:9000$湖南电信11
 CCTV-16 奥林匹克,http://220.169.109.72:802/udp/239.76.253.230:9000$湖南电信12
 CCTV-16 奥林匹克,http://220.169.109.72:802/udp/239.76.246.98:1234$湖南电信14
@@ -923,15 +942,16 @@ CCTV-17 农业农村,https://ysp.lml1971.ccwu.cc/cctv17/playlist.m3u8
 CCTV-17 农业农村,https://live.264788.xyz/channel/cctv17?streamid=348c8c0c04a6d2b900e5a3bcb4af8ce1&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
 CCTV-17 农业农村,https://live.264788.xyz/channel/cctv17?streamid=f9c36f1e95b5b35eac89cc89583e7c0a&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
 CCTV-17 农业农村,http://116.52.173.148:1234/673168256
+CCTV-17 农业农村,http://101.35.240.114:88/live.php?id=CCTV17
+CCTV-17 农业农村,https://iptv.catvod.com/douyin/783811579858
+CCTV-17 农业农村,http://175.24.134.198:1234/673168256
+CCTV-17 农业农村,http://120.238.84.45:9901/tsfile/live/1048_1.m3u8?key=txiptv&playlive=1&authid=0
+CCTV-17 农业农村,http://gslbserv.itv.cmvideo.cn:80/1000000005000056836/1.m3u8?channel-id=ystenlive&Contentid=1000000005000056836&livemode=1&stbId=toShengfen&mode=1
 CCTV-17 农业农村,http://121.237.245.5:8888/rtp/239.49.8.132:6000$江苏电信11
 CCTV-17 农业农村,http://220.169.109.72:802/udp/239.76.252.238:9000$湖南电信11
 CCTV-17 农业农村,http://1.192.242.60:8188/rtp/239.16.20.7:10070$河南电信11
 CCTV-17 农业农村,http://220.169.109.72:802/udp/239.76.245.238:1234$湖南电信12
 CCTV-17 农业农村,http://121.237.245.192:8888/rtp/239.49.8.132:6000$江苏电信21
-CCTV-17 农业农村,https://iptv.catvod.com/douyin/783811579858
-CCTV-17 农业农村,http://175.24.134.198:1234/673168256
-CCTV-17 农业农村,http://120.238.84.45:9901/tsfile/live/1048_1.m3u8?key=txiptv&playlive=1&authid=0
-CCTV-17 农业农村,http://gslbserv.itv.cmvideo.cn:80/1000000005000056836/1.m3u8?channel-id=ystenlive&Contentid=1000000005000056836&livemode=1&stbId=toShengfen&mode=1
 CCTV-世界地理,http://107.150.60.122/live/sjdl.m3u8
 CCTV-世界地理,http://38.75.136.137:98/gslb/dsdqpub/sjdl.m3u8?auth=testpub
 CCTV-世界地理,http://192.151.150.154/live/sjdl.m3u8
@@ -940,8 +960,8 @@ CCTV-世界地理,http://220.169.100.41:10087/udp/239.76.254.57:9000
 CCTV-世界地理,http://173.208.212.130:8181/720p/sjdl.m3u8
 CCTV-世界地理,http://60.4.28.14:8077/rtp/239.253.92.131:6113$河北联通11
 CCTV-世界地理,http://220.169.100.41:10087/udp/239.76.254.57:9000$湖南电信21
-CCTV-世界地理,http://220.169.109.72:802/udp/239.76.254.57:9000$湖南电信11
 CCTV-世界地理,http://120.238.84.45:9901/tsfile/live/1088_1.m3u8?key=txiptv&playlive=1&authid=0
+CCTV-世界地理,http://220.169.109.72:802/udp/239.76.254.57:9000$湖南电信11
 CCTV-中国天气,http://38.75.136.137:98/gslb/dsdqpub/zgqx.m3u8?auth=testpub
 CCTV-中国天气,http://173.208.212.130:8181/720p/zgqx.m3u8
 CCTV-中国天气,http://192.151.150.154/live/zgqx.m3u8
@@ -949,6 +969,7 @@ CCTV-中国天气,http://www.893224162.xyz:8188/rtp/239.94.1.167:5140
 CCTV-中国天气,http://198.204.228.26/live/zgqx.m3u8
 CCTV-中学生,http://38.75.136.137:98/gslb/dsdqpub/zxs.m3u8?auth=testpub
 CCTV-中学生,http://116.52.173.148:1234/708869532
+CCTV-中学生,http://175.24.134.198:1234/708869532
 CCTV-兵器科技,http://38.75.136.137:98/gslb/dsdqpub/gfjs.m3u8?auth=testpub
 CCTV-兵器科技,http://60.4.28.14:8077/rtp/239.253.93.47:6435$河北联通11
 CCTV-兵器科技,http://118.251.63.166:8888/udp/239.76.254.59:9000
@@ -958,8 +979,8 @@ CCTV-兵器科技,http://59.174.161.9:4022/rtp/239.69.1.79:10114
 CCTV-兵器科技,http://107.150.60.122/live/gfjs.m3u8
 CCTV-兵器科技,https://live.264788.xyz/channel/bingqikeji?streamid=6fc55a0966bdad1e1cdf39a4d37dd776&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
 CCTV-兵器科技,https://live.264788.xyz/channel/bingqikeji?streamid=530cb4e58bbc48b7fc26f5e0a2e47966&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
-CCTV-兵器科技,http://220.169.109.72:802/udp/239.76.254.59:9000$湖南电信11
 CCTV-兵器科技,http://120.238.84.45:9901/tsfile/live/1096_1.m3u8?key=txiptv&playlive=1&authid=0
+CCTV-兵器科技,http://220.169.109.72:802/udp/239.76.254.59:9000$湖南电信11
 CCTV-卫生健康,http://38.75.136.137:98/gslb/dsdqpub/wsjk.m3u8?auth=testpub
 CCTV-卫生健康,http://107.150.60.122/live/wsjk.m3u8
 CCTV-卫生健康,http://173.208.212.130:8181/1080p/wsjk.m3u8
@@ -1022,8 +1043,8 @@ CCTV-第一剧场,http://220.169.100.41:10087/udp/239.76.254.49:9000
 CCTV-第一剧场,http://107.150.60.122/live/dyjc.m3u8
 CCTV-第一剧场,https://live.264788.xyz/channel/diyijuchang?streamid=e9b0fb1ca135a4aeae12944494883794&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
 CCTV-第一剧场,https://live.264788.xyz/channel/diyijuchang?streamid=d81e188b59ece96b7e8f1ce34aea3ef8&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
-CCTV-第一剧场,http://220.169.109.72:802/udp/239.76.254.49:9000$湖南电信11
 CCTV-第一剧场,http://120.238.84.45:9901/tsfile/live/1086_1.m3u8?key=txiptv&playlive=1&authid=0
+CCTV-第一剧场,http://220.169.109.72:802/udp/239.76.254.49:9000$湖南电信11
 CCTV-老故事,http://110.53.235.13:10085/tsfile/live/1002_1.m3u8?key=txiptv&playlive=1&authid=0
 CCTV-老故事,http://116.52.173.148:1234/884121956
 CCTV-老故事,http://101.35.240.114:88/live.php?id=重温经典
@@ -1050,9 +1071,9 @@ CCTV-风云足球,http://118.251.63.166:8888/udp/239.76.254.52:9000
 CCTV-风云足球,http://220.169.100.41:10087/udp/239.76.254.52:9000$湖南电信21
 CCTV-风云足球,http://220.169.100.41:10087/udp/239.76.254.52:9000
 CCTV-风云足球,http://192.151.150.154/live/fyzq.m3u8
+CCTV-风云足球,http://120.238.84.45:9901/tsfile/live/1087_1.m3u8?key=txiptv&playlive=1&authid=0
 CCTV-风云足球,http://220.169.109.72:802/udp/239.76.254.52:9000$湖南电信11
 CCTV-风云足球,http://60.4.28.14:8077/rtp/239.253.93.254:6432$河北联通11
-CCTV-风云足球,http://120.238.84.45:9901/tsfile/live/1087_1.m3u8?key=txiptv&playlive=1&authid=0
 CCTV-风云音乐,http://221.7.49.226:50085/tsfile/live/0017_8.m3u8?key=txiptv&playlive=1&authid=0
 CCTV-风云音乐,http://198.204.228.26/live/fyyy.m3u8
 CCTV-风云音乐,http://38.75.136.137:98/gslb/dsdqbv/fyyy.m3u8?auth=test20251009
@@ -1064,10 +1085,10 @@ CCTV-风云音乐,http://220.169.100.41:10087/udp/239.76.254.51:9000$湖南电�
 CCTV-风云音乐,http://220.169.100.41:10087/udp/239.76.254.51:9000
 CCTV-风云音乐,http://60.4.28.14:8077/rtp/239.253.93.253:6431$河北联通11
 CCTV-风云音乐,http://38.75.136.137:98/gslb/dsdqpub/fyyy.m3u8?auth=testpub
-CCTV-风云音乐,http://220.169.109.72:802/udp/239.76.254.51:9000$湖南电信11
 CCTV-风云音乐,https://live.264788.xyz/channel/fengyunyinyue?streamid=1b41fb9153cba3ee19bd5d1b323da27e&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
 CCTV-风云音乐,https://live.264788.xyz/channel/fengyunyinyue?streamid=be37d16b874e7ba11dd383d7ecd75752&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
 CCTV-风云音乐,http://120.238.84.45:9901/tsfile/live/1089_1.m3u8?key=txiptv&playlive=1&authid=0
+CCTV-风云音乐,http://220.169.109.72:802/udp/239.76.254.51:9000$湖南电信11
 CCTV-高尔夫网球,http://192.151.150.154/live/gefwq.m3u8
 CCTV-高尔夫网球,http://198.204.228.26/live/gefwq.m3u8
 CCTV-高尔夫网球,http://173.208.212.130:8181/720p/gefwq.m3u8
@@ -1093,17 +1114,17 @@ CETV-1,http://107.150.60.122/live/cetv1hd.m3u8
 CETV-1,http://220.167.170.205:4000/rtp/239.120.1.133:8856
 CETV-1,http://220.169.109.72:802/udp/239.76.252.192:9000
 CETV-1,http://116.52.173.148:1234/923287154
-CETV-1,http://220.169.109.72:802/udp/239.76.252.192:9000$湖南电信11
-CETV-1,http://60.4.28.14:8077/rtp/239.253.92.211:6069$河北联通11
-CETV-1,http://1.192.242.60:8188/rtp/239.16.20.78:10780$河南电信11
-CETV-1,http://220.169.109.72:802/udp/239.76.245.192:1234$湖南电信12
 CETV-1,http://120.237.39.10:9901/tsfile/live/1039_1.m3u8?key=txiptv&playlive=1&down=1
 CETV-1,http://175.24.134.198:1234/923287154
 CETV-1,http://120.238.84.45:9901/tsfile/live/1061_1.m3u8?key=txiptv&playlive=1&authid=0
 CETV-1,http://gslbserv.itv.cmvideo.cn:80/7106250793420582078/1.m3u8?channel-id=ystenlive&Contentid=7106250793420582078&livemode=1&stbId=toShengfen&mode=1
+CETV-1,http://220.169.109.72:802/udp/239.76.252.192:9000$湖南电信11
+CETV-1,http://60.4.28.14:8077/rtp/239.253.92.211:6069$河北联通11
+CETV-1,http://1.192.242.60:8188/rtp/239.16.20.78:10780$河南电信11
+CETV-1,http://220.169.109.72:802/udp/239.76.245.192:1234$湖南电信12
 CETV-2,http://116.52.173.148:1234/923287211
-CETV-2,http://60.4.28.14:8077/rtp/239.253.92.108:6136$河北联通11
 CETV-2,http://175.24.134.198:1234/923287211
+CETV-2,http://60.4.28.14:8077/rtp/239.253.92.108:6136$河北联通11
 CETV-3,http://198.204.228.26/live/cetv3.m3u8
 CETV-3,http://183.222.15.202:4321/rtp/239.11.0.247:5140
 CETV-4,http://39.77.161.195:4002/rtp/239.253.254.116:8000
@@ -1114,10 +1135,10 @@ CETV-4,http://118.251.63.166:8888/udp/239.76.245.254:1234
 CETV-4,http://220.169.100.41:10087/udp/239.76.245.254:1234
 CETV-4,http://39.77.161.195:4002/rtp/239.253.254.116:8000$山东联通11
 CETV-4,http://116.52.173.148:1234/923287339
+CETV-4,http://175.24.134.198:1234/923287339
 CETV-4,http://220.169.109.72:802/udp/239.76.252.254:9000$湖南电信11
 CETV-4,http://60.4.28.14:8077/rtp/239.253.92.200:6137$河北联通11
 CETV-4,http://220.169.109.72:802/udp/239.76.245.254:1234$湖南电信12
-CETV-4,http://175.24.134.198:1234/923287339
 CETV-早教,http://220.169.100.41:10087/udp/239.76.254.202:9000$湖南电信21
 CETV-早教,http://60.4.28.14:8077/rtp/239.253.93.164:6440$河北联通11
 CETV-早教,http://220.169.109.72:802/udp/239.76.254.202:9000$湖南电信11
@@ -1164,6 +1185,7 @@ CGTN-纪录,http://219.156.82.219:4022/rtp/225.1.5.35:1345
 CGTN-纪录,http://220.169.100.41:10087/udp/239.76.245.67:1234
 CGTN-纪录,http://112.109.206.234:9999/rtp/239.255.40.183:8208
 CGTN-纪录,http://113.58.6.149:8188/rtp/239.254.96.58:7448
+CGTN-纪录,http://175.24.134.198:1234/609006487
 CGTN-纪录,http://gslbserv.itv.cmvideo.cn:80/8428799834696888424/1.m3u8?channel-id=ystenlive&Contentid=8428799834696888424&livemode=1&stbId=toShengfen&mode=1
 CGTN-西班牙语,https://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8VZNBLE1ZNEa220802cd/playlist.m3u8
 CGTN-西班牙语,http://8.138.7.223/so/tool/live/20261104221027_00003.m3u8
@@ -1172,6 +1194,7 @@ CGTN-西班语,http://220.169.100.41:10087/udp/239.76.246.88:1234
 CGTN-西班语,http://118.251.63.166:8888/udp/239.76.246.88:1234
 CGTN-西班语,http://39.77.161.195:4002/rtp/239.253.254.182:8000
 CGTN-西班语,http://59.174.161.9:4022/rtp/239.69.1.234:11046
+CGTN-西班语,http://175.24.134.198:1234/609006450
 CGTN-阿拉伯语,https://arabic-liveali.cgtn.com/hls/LSveq57bErWLinBnxosqjisZ220802LSTefTAS9zc9mpU08y3np9TH220802cd/playlist.m3u8
 CGTN-阿拉伯语,http://8.134.101.151/cgtna
 CGTN-阿拉伯语,http://8.138.7.223/so/tool/live/20261104221027_00004.m3u8
@@ -1204,9 +1227,10 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 三沙卫视,http://220.169.100.41:10087/udp/239.76.246.74:1234$湖南电信22
 三沙卫视,http://220.169.109.72:802/udp/239.76.246.74:1234
 三沙卫视,http://116.52.173.148:1234/961023778
+三沙卫视,http://175.24.134.198:1234/961023778
+三沙卫视,http://221.226.51.220:50081/newlive/live/hls/38/live.m3u8$1080p
 三沙卫视,http://220.169.109.72:802/udp/239.76.253.74:9000$湖南电信11
 三沙卫视,http://220.169.109.72:802/udp/239.76.246.74:1234$湖南电信12
-三沙卫视,http://175.24.134.198:1234/961023778
 东南卫视,http://113.195.172.192:1808/hls/118/index.m3u8
 东南卫视,http://live.zohi.tv/video/s10001-fztv-3/index.m3u8
 东南卫视,http://114.241.110.52:85/tsfile/live/43/1043_1.m3u8?key=txiptv
@@ -1239,14 +1263,14 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 东南卫视,http://39.77.161.195:4002/rtp/239.253.254.105:8000$山东联通11
 东南卫视,http://116.52.173.148:1234/849116810
 东南卫视,http://101.35.240.114:88/live.php?id=东南卫视
+东南卫视,http://175.24.134.198:1234/849116810
+东南卫视,http://120.238.84.45:9901/tsfile/live/1065_1.m3u8?key=txiptv&playlive=1&authid=0
+东南卫视,http://gslbserv.itv.cmvideo.cn:80/7721801662260370363/1.m3u8?channel-id=ystenlive&Contentid=7721801662260370363&livemode=1&stbId=toShengfen&mode=1
 东南卫视,http://121.237.245.5:8888/rtp/239.49.1.45:6000$江苏电信11
 东南卫视,http://220.169.109.72:802/udp/239.76.252.190:9000$湖南电信11
 东南卫视,http://1.192.242.60:8188/rtp/239.16.20.82:10820$河南电信11
 东南卫视,http://220.169.109.72:802/udp/239.76.245.190:1234$湖南电信12
 东南卫视,http://121.237.245.192:8888/rtp/239.49.1.45:6000$江苏电信21
-东南卫视,http://175.24.134.198:1234/849116810
-东南卫视,http://120.238.84.45:9901/tsfile/live/1065_1.m3u8?key=txiptv&playlive=1&authid=0
-东南卫视,http://gslbserv.itv.cmvideo.cn:80/7721801662260370363/1.m3u8?channel-id=ystenlive&Contentid=7721801662260370363&livemode=1&stbId=toShengfen&mode=1
 东方卫视,rtsp://111.48.34.138:1554/170000004112/99180001000000060000000000000198
 东方卫视,http://222.90.21.30:9901/hls/20/index.m3u8
 东方卫视,http://bp-resource-dfl.bestv.cn/148/3/video.m3u8
@@ -1290,16 +1314,16 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 东方卫视,http://116.52.173.148:1234/651632648
 东方卫视,http://101.35.240.114:88/live.php?id=东方卫视4K
 东方卫视,http://101.35.240.114:88/live.php?id=东方卫视
-东方卫视,http://121.237.245.5:8888/rtp/239.49.8.140:6000$江苏电信11
-东方卫视,http://220.169.109.72:802/udp/239.76.253.186:9000$湖南电信11
-东方卫视,http://1.192.242.60:8188/rtp/239.16.20.73:10730$河南电信11
-东方卫视,http://220.169.109.72:802/udp/239.76.246.186:1234$湖南电信12
-东方卫视,http://121.237.245.192:8888/rtp/239.49.8.140:6000$江苏电信21
 东方卫视,http://175.24.134.198:1234/651632648
 东方卫视,http://120.238.84.45:9901/tsfile/live/1046_1.m3u8?key=txiptv&playlive=1&authid=0
 东方卫视,http://gslbserv.itv.cmvideo.cn:80/6690661682550849647/1.m3u8?channel-id=wasusyt&Contentid=6690661682550849647&livemode=1&stbId=toShengfen&mode=1
 东方卫视,http://gslbserv.itv.cmvideo.cn:80/4699937686040264690/1.m3u8?channel-id=ystenlive&Contentid=4699937686040264690&livemode=1&stbId=toShengfen&mode=1
 东方卫视,http://gslbserv.itv.cmvideo.cn:80/6081477947334326291/1.m3u8?channel-id=ystenlive&Contentid=6081477947334326291&livemode=1&stbId=toShengfen&mode=1
+东方卫视,http://121.237.245.5:8888/rtp/239.49.8.140:6000$江苏电信11
+东方卫视,http://220.169.109.72:802/udp/239.76.253.186:9000$湖南电信11
+东方卫视,http://1.192.242.60:8188/rtp/239.16.20.73:10730$河南电信11
+东方卫视,http://220.169.109.72:802/udp/239.76.246.186:1234$湖南电信12
+东方卫视,http://121.237.245.192:8888/rtp/239.49.8.140:6000$江苏电信21
 东方卫视4K,http://45.192.97.170:8880/play/10115.m3u8
 东方卫视4K,https://bp-resource-dfl.bestv.cn/148/3/video.m3u8
 东方卫视4K,http://192.151.150.154/live/dfws4k.m3u8
@@ -1317,13 +1341,14 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 云南卫视,http://39.77.161.195:4002/rtp/239.253.254.196:8000
 云南卫视,http://112.109.206.234:9999/rtp/239.255.40.6:8208
 云南卫视,http://107.150.60.122/live/ynwshd.m3u8
+云南卫视,http://221.226.51.220:50081/newlive/live/hls/33/live.m3u8
+云南卫视,http://120.238.84.45:9901/tsfile/live/1069_1.m3u8?key=txiptv&playlive=1&authid=0
+云南卫视,http://221.226.51.220:50081/newlive/live/hls/33/live.m3u8$1080p
+云南卫视,http://gslbserv.itv.cmvideo.cn:80/8567124785369040339/1.m3u8?channel-id=ystenlive&Contentid=8567124785369040339&livemode=1&stbId=toShengfen&mode=1
 云南卫视,http://121.237.245.5:8888/rtp/239.49.1.235:6000$江苏电信11
 云南卫视,http://220.169.109.72:802/udp/239.76.254.60:9000$湖南电信11
 云南卫视,http://1.192.242.60:8188/rtp/239.16.20.85:10850$河南电信11
 云南卫视,http://121.237.245.192:8888/rtp/239.49.1.235:6000$江苏电信21
-云南卫视,http://221.226.51.220:50081/newlive/live/hls/33/live.m3u8
-云南卫视,http://120.238.84.45:9901/tsfile/live/1069_1.m3u8?key=txiptv&playlive=1&authid=0
-云南卫视,http://gslbserv.itv.cmvideo.cn:80/8567124785369040339/1.m3u8?channel-id=ystenlive&Contentid=8567124785369040339&livemode=1&stbId=toShengfen&mode=1
 人间卫视,https://5ddce30eb4b55.streamlock.net/bltvhd/bltv1/chunklist_w511254805.m3u8
 人间卫视,http://61.216.67.119:1935/bltvhd/bltv1/chunklist_w1266569526.m3u8
 兵团卫视,http://221.7.175.154:8445/tsfile/live/0115_1.m3u8?key=txiptv&playlive=1&authid=0
@@ -1335,9 +1360,9 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 兵团卫视,http://112.109.206.234:9999/rtp/239.255.40.29:8208
 兵团卫视,http://e3.woc.iiiya.cn:18888/rtp/239.61.2.228:9356
 兵团卫视,http://116.52.173.148:1234/956923145
-兵团卫视,http://60.4.28.14:8077/rtp/239.253.93.176:6344$河北联通11
 兵团卫视,http://175.24.134.198:1234/956923145
 兵团卫视,http://120.238.84.45:9901/tsfile/live/1080_1.m3u8?key=txiptv&playlive=1&authid=0
+兵团卫视,http://60.4.28.14:8077/rtp/239.253.93.176:6344$河北联通11
 内蒙古卫视,http://play1-qk.nmtv.cn/live/1769652018126032.m3u8
 内蒙古卫视,http://198.204.228.26/live/nmgws.m3u8
 内蒙古卫视,http://220.167.170.205:4000/rtp/239.120.1.135:8868
@@ -1396,16 +1421,16 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 北京卫视,http://39.77.161.195:4002/rtp/239.253.254.85:8000
 北京卫视,http://116.52.173.148:1234/630287636
 北京卫视,http://101.35.240.114:88/live.php?id=北京卫视
+北京卫视,http://175.24.134.198:1234/630287636
+北京卫视,http://120.238.84.45:9901/tsfile/live/1050_1.m3u8?key=txiptv&playlive=1&authid=0
+北京卫视,http://gslbserv.itv.cmvideo.cn:80/8186688740528366039/1.m3u8?channel-id=ystenlive&Contentid=8186688740528366039&livemode=1&stbId=toShengfen&mode=1
+北京卫视,http://gslbserv.itv.cmvideo.cn:80/8258663409451267714/1.m3u8?channel-id=ystenlive&Contentid=8258663409451267714&livemode=1&stbId=toShengfen&mode=1
 北京卫视,http://121.237.245.5:8888/rtp/239.49.8.141:6000$江苏电信11
 北京卫视,http://220.169.109.72:802/udp/239.76.253.184:9000$湖南电信11
 北京卫视,http://60.4.28.14:8077/rtp/239.253.92.87:8014$河北联通11
 北京卫视,http://1.192.242.60:8188/rtp/239.16.20.76:10760$河南电信11
 北京卫视,http://220.169.109.72:802/udp/239.76.246.184:1234$湖南电信12
 北京卫视,http://121.237.245.192:8888/rtp/239.49.8.141:6000$江苏电信21
-北京卫视,http://175.24.134.198:1234/630287636
-北京卫视,http://120.238.84.45:9901/tsfile/live/1050_1.m3u8?key=txiptv&playlive=1&authid=0
-北京卫视,http://gslbserv.itv.cmvideo.cn:80/8186688740528366039/1.m3u8?channel-id=ystenlive&Contentid=8186688740528366039&livemode=1&stbId=toShengfen&mode=1
-北京卫视,http://gslbserv.itv.cmvideo.cn:80/8258663409451267714/1.m3u8?channel-id=ystenlive&Contentid=8258663409451267714&livemode=1&stbId=toShengfen&mode=1
 厦门卫视,http://120.40.39.246:352/newlive/live/hls/28/live.m3u8
 厦门卫视,http://118.122.144.115:8888/newlive/live/hls/28/live.m3u8
 厦门卫视,http://183.250.156.180:9999/newlive/live/hls/27/live.m3u8
@@ -1434,14 +1459,14 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 吉林卫视,http://45.192.97.170:8880/play/1608.m3u8
 吉林卫视,http://116.52.173.148:1234/947472500
 吉林卫视,http://101.35.240.114:88/live.php?id=吉林卫视
+吉林卫视,http://175.24.134.198:1234/947472500
+吉林卫视,http://120.238.84.45:9901/tsfile/live/1066_1.m3u8?key=txiptv&playlive=1&authid=0
+吉林卫视,http://gslbserv.itv.cmvideo.cn:80/6042486520432105075/1.m3u8?channel-id=ystenlive&Contentid=6042486520432105075&livemode=1&stbId=toShengfen&mode=1
 吉林卫视,http://121.237.245.5:8888/rtp/239.49.1.49:6000$江苏电信11
 吉林卫视,http://220.169.109.72:802/udp/239.76.253.201:9000$湖南电信11
 吉林卫视,http://1.192.242.60:8188/rtp/239.16.20.94:10940$河南电信11
 吉林卫视,http://220.169.109.72:802/udp/239.76.246.201:1234$湖南电信12
 吉林卫视,http://121.237.245.192:8888/rtp/239.49.1.49:6000$江苏电信21
-吉林卫视,http://175.24.134.198:1234/947472500
-吉林卫视,http://120.238.84.45:9901/tsfile/live/1066_1.m3u8?key=txiptv&playlive=1&authid=0
-吉林卫视,http://gslbserv.itv.cmvideo.cn:80/6042486520432105075/1.m3u8?channel-id=ystenlive&Contentid=6042486520432105075&livemode=1&stbId=toShengfen&mode=1
 四川卫视,http://45.192.97.170:8880/play/1638.m3u8
 四川卫视,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_SICHUAN-HQ/G_SICHUAN-HQ.m3u8
 四川卫视,http://221.7.175.154:8445/tsfile/live/0123_1.m3u8?key=txiptv&playlive=1&authid=0
@@ -1467,24 +1492,24 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 四川卫视,https://live.264788.xyz/channel/sichuanweishi4k?streamid=401bf692a1a8b91298f26077d53316d6&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
 四川卫视,http://101.35.240.114:88/live.php?id=四川卫视4K
 四川卫视,http://101.35.240.114:88/live.php?id=四川卫视
+四川卫视,http://120.238.84.45:9901/tsfile/live/1058_1.m3u8?key=txiptv&playlive=1&authid=0
+四川卫视,http://gslbserv.itv.cmvideo.cn:80/8744805262559782299/1.m3u8?channel-id=ystenlive&Contentid=8744805262559782299&livemode=1&stbId=toShengfen&mode=1
 四川卫视,http://121.237.245.5:8888/rtp/239.49.1.43:6000$江苏电信11
 四川卫视,http://220.169.109.72:802/udp/239.76.253.91:9000$湖南电信11
 四川卫视,http://1.192.242.60:8188/rtp/239.16.20.86:10860$河南电信11
 四川卫视,http://220.169.109.72:802/udp/239.76.246.91:1234$湖南电信12
 四川卫视,http://121.237.245.192:8888/rtp/239.49.1.43:6000$江苏电信21
-四川卫视,http://120.238.84.45:9901/tsfile/live/1058_1.m3u8?key=txiptv&playlive=1&authid=0
-四川卫视,http://gslbserv.itv.cmvideo.cn:80/8744805262559782299/1.m3u8?channel-id=ystenlive&Contentid=8744805262559782299&livemode=1&stbId=toShengfen&mode=1
 大湾区卫视,http://38.75.136.137:98/gslb/dsdqpub/nfws.m3u8?auth=testpub
 大湾区卫视,http://107.150.60.122/live/nfws.m3u8
 大湾区卫视,https://tv.ygo233.top/relay/gdtv-46.m3u8
 大湾区卫视,http://192.151.150.154/live/nfws.m3u8
 大湾区卫视,https://tv.ygo233.top/relay/gdtv-51.m3u8
 大湾区卫视,http://167.88.62.43:64011/0.ts
-大湾区卫视,http://120.237.39.10:9901/tsfile/live/1012_1.m3u8?key=txiptv&playlive=1&down=1
 大湾区卫视,https://ysp.lml1971.ccwu.cc/gd_dawanquweishi/playlist.m3u8
 大湾区卫视,https://ysp.lml1971.ccwu.cc/gd_dawanquweishi_haiwai/playlist.m3u8
 大湾区卫视,http://175.24.134.198:1234/608917627
 大湾区卫视,http://120.238.84.45:9901/tsfile/live/1015_1.m3u8?key=txiptv&playlive=1&authid=0
+大湾区卫视,http://120.237.39.10:9901/tsfile/live/1012_1.m3u8?key=txiptv&playlive=1&down=1
 天津卫视,http://222.169.85.8:9901/tsfile/live/0135_1.m3u8?key=txiptv&playlive=1&authid=0
 天津卫视,http://45.192.97.170:8880/play/265900.m3u8
 天津卫视,http://221.7.175.154:8445/tsfile/live/0135_1.m3u8?key=txiptv&playlive=1&authid=0
@@ -1502,6 +1527,11 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 天津卫视,http://112.109.206.234:9999/rtp/239.255.40.48:8208
 天津卫视,http://220.169.109.72:802/udp/239.76.246.185:1234
 天津卫视,http://101.35.240.114:88/live.php?id=天津卫视
+天津卫视,http://221.226.51.220:50081/newlive/live/hls/26/live.m3u8
+天津卫视,http://120.238.84.45:9901/tsfile/live/1051_1.m3u8?key=txiptv&playlive=1&authid=0
+天津卫视,http://221.226.51.220:50081/newlive/live/hls/26/live.m3u8$1080p
+天津卫视,http://gslbserv.itv.cmvideo.cn:80/6707942579111517572/1.m3u8?channel-id=ystenlive&Contentid=6707942579111517572&livemode=1&stbId=toShengfen&mode=1
+天津卫视,http://gslbserv.itv.cmvideo.cn:80/8798367982904688776/1.m3u8?channel-id=ystenlive&Contentid=8798367982904688776&livemode=1&stbId=toShengfen&mode=1
 天津卫视,http://121.237.245.5:8888/rtp/239.49.8.148:6000$江苏电信11
 天津卫视,http://220.169.109.72:802/udp/239.76.253.185:9000$湖南电信11
 天津卫视,http://60.4.28.14:8077/rtp/239.253.92.91:8021$河北联通11
@@ -1512,10 +1542,6 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 天津卫视,http://121.237.245.192:8888/rtp/239.49.8.148:6000$江苏电信21
 天津卫视,http://220.169.100.41:10087/udp/239.76.251.92:9000$湖南电信22
 天津卫视,http://121.237.245.192:8888/rtp/239.49.8.35:8620$江苏电信22
-天津卫视,http://221.226.51.220:50081/newlive/live/hls/26/live.m3u8
-天津卫视,http://120.238.84.45:9901/tsfile/live/1051_1.m3u8?key=txiptv&playlive=1&authid=0
-天津卫视,http://gslbserv.itv.cmvideo.cn:80/6707942579111517572/1.m3u8?channel-id=ystenlive&Contentid=6707942579111517572&livemode=1&stbId=toShengfen&mode=1
-天津卫视,http://gslbserv.itv.cmvideo.cn:80/8798367982904688776/1.m3u8?channel-id=ystenlive&Contentid=8798367982904688776&livemode=1&stbId=toShengfen&mode=1
 宁夏卫视,http://107.150.60.122/live/nxws.m3u8
 宁夏卫视,http://112.109.206.234:9999/rtp/239.255.40.8:8208
 宁夏卫视,http://222.142.72.208:9901/tsfile/live/0112_1.m3u8?key=txiptv&playlive=1&authid=0
@@ -1557,15 +1583,16 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 安徽卫视,http://220.169.100.41:10087/udp/239.76.245.196:1234$湖南电信22
 安徽卫视,http://106.115.27.134:9901/tsfile/live/faacts/0130_1.m3u8?key=txiptv&playlive=1&authid=0
 安徽卫视,http://101.35.240.114:88/live.php?id=安徽卫视
+安徽卫视,http://221.226.51.220:50081/newlive/live/hls/36/live.m3u8
+安徽卫视,http://120.238.84.45:9901/tsfile/live/1060_1.m3u8?key=txiptv&playlive=1&authid=0
+安徽卫视,http://221.226.51.220:50081/newlive/live/hls/36/live.m3u8$1080p
+安徽卫视,http://gslbserv.itv.cmvideo.cn:80/4774346722046993363/1.m3u8?channel-id=ystenlive&Contentid=4774346722046993363&livemode=1&stbId=toShengfen&mode=1
 安徽卫视,http://121.237.245.5:8888/rtp/239.49.8.204:6000$江苏电信11
 安徽卫视,http://220.169.109.72:802/udp/239.76.252.196:9000$湖南电信11
 安徽卫视,http://60.4.28.14:8077/rtp/239.253.92.209:6566$河北联通11
 安徽卫视,http://1.192.242.60:8188/rtp/239.16.20.75:10750$河南电信11
 安徽卫视,http://220.169.109.72:802/udp/239.76.245.196:1234$湖南电信12
 安徽卫视,http://121.237.245.192:8888/rtp/239.49.8.204:6000$江苏电信21
-安徽卫视,http://221.226.51.220:50081/newlive/live/hls/36/live.m3u8
-安徽卫视,http://120.238.84.45:9901/tsfile/live/1060_1.m3u8?key=txiptv&playlive=1&authid=0
-安徽卫视,http://gslbserv.itv.cmvideo.cn:80/4774346722046993363/1.m3u8?channel-id=ystenlive&Contentid=4774346722046993363&livemode=1&stbId=toShengfen&mode=1
 少儿卫视,http://120.238.84.45:9901/tsfile/live/1035_1.m3u8?key=txiptv&playlive=1&authid=0
 山东卫视,http://45.192.97.170:8880/play/265897.m3u8
 山东卫视,http://45.192.97.170:8880/play/98103.m3u8
@@ -1592,15 +1619,15 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 山东卫视,https://ysp.lml1971.ccwu.cc/sd_sdtv/playlist.m3u8
 山东卫视,http://101.35.240.114:88/live.php?id=山东卫视4K
 山东卫视,http://101.35.240.114:88/live.php?id=山东卫视
+山东卫视,http://221.226.51.220:50081/newlive/live/hls/34/live.m3u8
+山东卫视,http://120.238.84.45:9901/tsfile/live/1052_1.m3u8?key=txiptv&playlive=1&authid=0
+山东卫视,http://gslbserv.itv.cmvideo.cn:80/7347081113971056899/1.m3u8?channel-id=ystenlive&Contentid=7347081113971056899&livemode=1&stbId=toShengfen&mode=1
+山东卫视,http://gslbserv.itv.cmvideo.cn:80/7744799445271696577/1.m3u8?channel-id=ystenlive&Contentid=7744799445271696577&livemode=1&stbId=toShengfen&mode=1
 山东卫视,http://121.237.245.5:8888/rtp/239.49.8.146:6000$江苏电信11
 山东卫视,http://220.169.109.72:802/udp/239.76.253.195:9000$湖南电信11
 山东卫视,http://1.192.242.60:8188/rtp/239.16.20.80:10800$河南电信11
 山东卫视,http://220.169.109.72:802/udp/239.76.246.195:1234$湖南电信12
 山东卫视,http://121.237.245.192:8888/rtp/239.49.8.146:6000$江苏电信21
-山东卫视,http://221.226.51.220:50081/newlive/live/hls/34/live.m3u8
-山东卫视,http://120.238.84.45:9901/tsfile/live/1052_1.m3u8?key=txiptv&playlive=1&authid=0
-山东卫视,http://gslbserv.itv.cmvideo.cn:80/7347081113971056899/1.m3u8?channel-id=ystenlive&Contentid=7347081113971056899&livemode=1&stbId=toShengfen&mode=1
-山东卫视,http://gslbserv.itv.cmvideo.cn:80/7744799445271696577/1.m3u8?channel-id=ystenlive&Contentid=7744799445271696577&livemode=1&stbId=toShengfen&mode=1
 山东卫视4K,http://173.208.212.130:8181/1080p/sdws4k.m3u8
 山东卫视4K,http://192.187.124.34:81/live/sdws4k.m3u8
 山东卫视4K,http://107.150.60.122/live/sdws4k.m3u8
@@ -1610,8 +1637,9 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 山东教育卫视,http://39.77.161.195:4002/rtp/239.253.254.59:8000
 山东教育卫视,http://39.77.161.195:4002/rtp/239.253.254.59:8000$山东联通11
 山东教育卫视,http://116.52.173.148:1234/609154353
-山东教育卫视,http://60.4.28.14:8077/rtp/239.253.92.106:6135$河北联通11
 山东教育卫视,http://gslbserv.itv.cmvideo.cn:80/7341476808603780321/1.m3u8?channel-id=ystenlive&Contentid=7341476808603780321&livemode=1&stbId=toShengfen&mode=1
+山东教育卫视,http://test1.live.sdetv.com.cn/live/dianshizhibo/playlist.m3u8
+山东教育卫视,http://60.4.28.14:8077/rtp/239.253.92.106:6135$河北联通11
 山西卫视,http://125.43.244.220:9901/tsfile/live/1035_1.m3u8?key=txiptv&playlive=1&authid=0
 山西卫视,http://222.89.19.39:808/hls/56/index.m3u8
 山西卫视,http://222.89.19.16:808/hls/56/index.m3u8
@@ -1628,11 +1656,11 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 山西卫视,https://live.264788.xyz/channel/shanxiweishi?streamid=eeb7d60ca6e0db131ea7a092a3cd28d2&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
 山西卫视,https://live.264788.xyz/channel/shanxiweishi?streamid=69e002ac7467d661ff7ad0671ed43f16&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
 山西卫视,http://101.35.240.114:88/live.php?id=山西卫视
-山西卫视,http://121.237.245.5:8888/rtp/239.49.1.51:6000$江苏电信11
-山西卫视,http://121.237.245.192:8888/rtp/239.49.1.51:6000$江苏电信21
 山西卫视,http://hbhyjq.ufyct.com:1088/hls/56/index.m3u8
 山西卫视,http://120.238.84.45:9901/tsfile/live/1071_1.m3u8?key=txiptv&playlive=1&authid=0
 山西卫视,http://gslbserv.itv.cmvideo.cn:80/4821787565788875765/1.m3u8?channel-id=ystenlive&Contentid=4821787565788875765&livemode=1&stbId=toShengfen&mode=1
+山西卫视,http://121.237.245.5:8888/rtp/239.49.1.51:6000$江苏电信11
+山西卫视,http://121.237.245.192:8888/rtp/239.49.1.51:6000$江苏电信21
 平潭卫视,http://112.109.206.234:9999/rtp/239.255.40.191:8208
 广东卫视,http://125.43.244.220:9901/tsfile/live/1026_1.m3u8?key=txiptv&playlive=1&authid=0
 广东卫视,http://125.43.244.141:9901/tsfile/live/1026_1.m3u8?key=txiptv&playlive=1&authid=0
@@ -1670,16 +1698,18 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 广东卫视,http://116.52.173.148:1234/608831231
 广东卫视,http://101.35.240.114:88/live.php?id=广东卫视
 广东卫视,http://101.35.240.114:88/live.php?id=广东卫视4K
+广东卫视,https://iptv.catvod.com/douyin/185300486
+广东卫视,http://175.24.134.198:1234/608831231
+广东卫视,http://120.238.84.45:9901/tsfile/live/1008_1.m3u8?key=txiptv&playlive=1&authid=0
+广东卫视,http://221.226.51.220:50081/newlive/live/hls/30/live.m3u8$1080p
+广东卫视,http://gslbserv.itv.cmvideo.cn:80/5306115082857917057/1.m3u8?channel-id=wasusyt&Contentid=5306115082857917057&livemode=1&stbId=toShengfen&mode=1
+广东卫视,http://gslbserv.itv.cmvideo.cn:80/5616881981321254555/1.m3u8?channel-id=ystenlive&Contentid=5616881981321254555&livemode=1&stbId=toShengfen&mode=1
+广东卫视,http://gslbserv.itv.cmvideo.cn:80/6604532991586541024/1.m3u8?channel-id=ystenlive&Contentid=6604532991586541024&livemode=1&stbId=toShengfen&mode=1
 广东卫视,http://121.237.245.5:8888/rtp/239.49.8.143:6000$江苏电信11
 广东卫视,http://220.169.109.72:802/udp/239.76.252.189:9000$湖南电信11
 广东卫视,http://1.192.242.60:8188/rtp/239.16.20.98:10980$河南电信11
 广东卫视,http://220.169.109.72:802/udp/239.76.245.189:1234$湖南电信12
 广东卫视,http://121.237.245.192:8888/rtp/239.49.8.143:6000$江苏电信21
-广东卫视,http://175.24.134.198:1234/608831231
-广东卫视,http://120.238.84.45:9901/tsfile/live/1008_1.m3u8?key=txiptv&playlive=1&authid=0
-广东卫视,http://gslbserv.itv.cmvideo.cn:80/5306115082857917057/1.m3u8?channel-id=wasusyt&Contentid=5306115082857917057&livemode=1&stbId=toShengfen&mode=1
-广东卫视,http://gslbserv.itv.cmvideo.cn:80/5616881981321254555/1.m3u8?channel-id=ystenlive&Contentid=5616881981321254555&livemode=1&stbId=toShengfen&mode=1
-广东卫视,http://gslbserv.itv.cmvideo.cn:80/6604532991586541024/1.m3u8?channel-id=ystenlive&Contentid=6604532991586541024&livemode=1&stbId=toShengfen&mode=1
 广东卫视4K,http://198.204.228.26/live/gdws4k.m3u8
 广东卫视4K,http://192.151.150.154/live/gdwshd.m3u8
 广东卫视4K,http://173.208.234.146/live/nfws.m3u8
@@ -1710,12 +1740,13 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 广西卫视,http://112.109.206.234:9999/rtp/239.255.40.22:8208
 广西卫视,http://107.150.60.122/live/gxwshd.m3u8
 广西卫视,http://59.39.89.130:60901/tsfile/live/0125_22.m3u8?key=txiptv&playlive=1&authid=0
+广西卫视,http://120.238.84.45:9901/tsfile/live/1067_1.m3u8?key=txiptv&playlive=1&authid=0
+广西卫视,http://221.226.51.220:50081/newlive/live/hls/25/live.m3u8$1080p
+广西卫视,http://gslbserv.itv.cmvideo.cn:80/8069815772565148726/1.m3u8?channel-id=ystenlive&Contentid=8069815772565148726&livemode=1&stbId=toShengfen&mode=1
 广西卫视,http://121.237.245.5:8888/rtp/239.49.1.40:6000$江苏电信11
 广西卫视,http://220.169.109.72:802/udp/239.76.254.54:9000$湖南电信11
 广西卫视,http://1.192.242.60:8188/rtp/239.16.20.84:10840$河南电信11
 广西卫视,http://121.237.245.192:8888/rtp/239.49.1.40:6000$江苏电信21
-广西卫视,http://120.238.84.45:9901/tsfile/live/1067_1.m3u8?key=txiptv&playlive=1&authid=0
-广西卫视,http://gslbserv.itv.cmvideo.cn:80/8069815772565148726/1.m3u8?channel-id=ystenlive&Contentid=8069815772565148726&livemode=1&stbId=toShengfen&mode=1
 康巴卫视,http://110.185.237.164:8888/hls/30/index.m3u8
 延边卫视,http://l.cztvcloud.com/channels/lantian/SXxinchang2/720p.m3u8#
 延边卫视,http://srs.iyb983.cn/video/CYS/index.m3u8
@@ -1775,6 +1806,10 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 江苏卫视,http://116.52.173.148:1234/623899368
 江苏卫视,http://101.35.240.114:88/live.php?id=江苏卫视
 江苏卫视,http://101.35.240.114:88/live.php?id=江苏卫视4K
+江苏卫视,http://175.24.134.198:1234/623899368
+江苏卫视,http://120.238.84.45:9901/tsfile/live/1045_1.m3u8?key=txiptv&playlive=1&authid=0
+江苏卫视,http://gslbserv.itv.cmvideo.cn:80/4690153511271751319/1.m3u8?channel-id=ystenlive&Contentid=4690153511271751319&livemode=1&stbId=toShengfen&mode=1
+江苏卫视,http://gslbserv.itv.cmvideo.cn:80/4796340999304424198/1.m3u8?channel-id=ystenlive&Contentid=4796340999304424198&livemode=1&stbId=toShengfen&mode=1
 江苏卫视,http://121.237.245.5:8888/rtp/239.49.8.138:6000$江苏电信11
 江苏卫视,http://220.169.109.72:802/udp/239.76.253.181:9000$湖南电信11
 江苏卫视,http://1.192.242.60:8188/rtp/239.16.20.74:10740$河南电信11
@@ -1782,10 +1817,6 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 江苏卫视,http://220.169.109.72:802/udp/239.76.246.181:1234$湖南电信13
 江苏卫视,http://121.237.245.192:8888/rtp/239.49.8.138:6000$江苏电信21
 江苏卫视,http://220.169.100.41:10087/udp/239.76.251.89:9000$湖南电信22
-江苏卫视,http://175.24.134.198:1234/623899368
-江苏卫视,http://120.238.84.45:9901/tsfile/live/1045_1.m3u8?key=txiptv&playlive=1&authid=0
-江苏卫视,http://gslbserv.itv.cmvideo.cn:80/4690153511271751319/1.m3u8?channel-id=ystenlive&Contentid=4690153511271751319&livemode=1&stbId=toShengfen&mode=1
-江苏卫视,http://gslbserv.itv.cmvideo.cn:80/4796340999304424198/1.m3u8?channel-id=ystenlive&Contentid=4796340999304424198&livemode=1&stbId=toShengfen&mode=1
 江苏卫视(),https://ysp.lml1971.ccwu.cc/js_jsws4k/playlist.m3u8
 江苏卫视4K,http://198.204.228.26/live/jsws4k.m3u8
 江苏卫视4K,http://38.75.136.137:98/gslb/dsdqbv/jsws4k.m3u8?auth=test20251009
@@ -1824,14 +1855,14 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 江西卫视,https://live.264788.xyz/channel/jiangxiweishi?streamid=555198f31caa33506ac6abb70d788959&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
 江西卫视,http://116.52.173.148:1234/783847495
 江西卫视,http://101.35.240.114:88/live.php?id=江西卫视
+江西卫视,http://175.24.134.198:1234/783847495
+江西卫视,http://120.238.84.45:9901/tsfile/live/1053_1.m3u8?key=txiptv&playlive=1&authid=0
+江西卫视,http://gslbserv.itv.cmvideo.cn:80/5616078396620462481/1.m3u8?channel-id=ystenlive&Contentid=5616078396620462481&livemode=1&stbId=toShengfen&mode=1
 江西卫视,http://121.237.245.5:8888/rtp/239.49.8.185:6000$江苏电信11
 江西卫视,http://220.169.109.72:802/udp/239.76.252.225:9000$湖南电信11
 江西卫视,http://1.192.242.60:8188/rtp/239.16.20.89:10890$河南电信11
 江西卫视,http://220.169.109.72:802/udp/239.76.245.225:1234$湖南电信12
 江西卫视,http://121.237.245.192:8888/rtp/239.49.8.185:6000$江苏电信21
-江西卫视,http://175.24.134.198:1234/783847495
-江西卫视,http://120.238.84.45:9901/tsfile/live/1053_1.m3u8?key=txiptv&playlive=1&authid=0
-江西卫视,http://gslbserv.itv.cmvideo.cn:80/5616078396620462481/1.m3u8?channel-id=ystenlive&Contentid=5616078396620462481&livemode=1&stbId=toShengfen&mode=1
 河北卫视,http://222.223.41.27:8888/hls/16/index.m3u8
 河北卫视,https://event.pull.hebtv.com/live/live101.m3u8
 河北卫视,http://45.192.97.170:8880/play/1563.m3u8
@@ -1856,14 +1887,14 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 河北卫视,https://ysp.lml1971.ccwu.cc/hb_hebeiweishi/playlist.m3u8
 河北卫视,http://116.52.173.148:1234/962042070
 河北卫视,http://101.35.240.114:88/live.php?id=河北卫视
+河北卫视,http://175.24.134.198:1234/962042070
+河北卫视,http://120.238.84.45:9901/tsfile/live/1064_1.m3u8?key=txiptv&playlive=1&authid=0
+河北卫视,http://gslbserv.itv.cmvideo.cn:80/8360637122634561354/1.m3u8?channel-id=ystenlive&Contentid=8360637122634561354&livemode=1&stbId=toShengfen&mode=1
 河北卫视,http://121.237.245.5:8888/rtp/239.49.8.188:6000$江苏电信11
 河北卫视,http://220.169.109.72:802/udp/239.76.252.199:9000$湖南电信11
 河北卫视,http://1.192.242.60:8188/rtp/239.16.20.88:10880$河南电信11
 河北卫视,http://220.169.109.72:802/udp/239.76.245.199:1234$湖南电信12
 河北卫视,http://121.237.245.192:8888/rtp/239.49.8.188:6000$江苏电信21
-河北卫视,http://175.24.134.198:1234/962042070
-河北卫视,http://120.238.84.45:9901/tsfile/live/1064_1.m3u8?key=txiptv&playlive=1&authid=0
-河北卫视,http://gslbserv.itv.cmvideo.cn:80/8360637122634561354/1.m3u8?channel-id=ystenlive&Contentid=8360637122634561354&livemode=1&stbId=toShengfen&mode=1
 河南卫视,http://114.241.110.52:85/tsfile/live/34/1034_1.m3u8?key=txiptv
 河南卫视,https://dxtx.hntv.tv/live/lypd.m3u8?txSecret=10c771842a0be59e8b575d765173ec96&txTime=7B923E0A&wsSecret=985ebb910dd1e9ad9603ffd7670bd155&wsTime=1791183481
 河南卫视,http://45.192.97.170:8880/play/1564.m3u8
@@ -1883,14 +1914,15 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 河南卫视,http://220.169.100.41:10087/udp/239.76.253.202:9000
 河南卫视,http://116.52.173.148:1234/790187291
 河南卫视,http://101.35.240.114:88/live.php?id=河南卫视
+河南卫视,http://175.24.134.198:1234/790187291
+河南卫视,http://120.238.84.45:9901/tsfile/live/1068_1.m3u8?key=txiptv&playlive=1&authid=0
+河南卫视,http://221.226.51.220:50081/newlive/live/hls/37/live.m3u8$1080p
+河南卫视,http://gslbserv.itv.cmvideo.cn:80/7304224304099543804/1.m3u8?channel-id=ystenlive&Contentid=7304224304099543804&livemode=1&stbId=toShengfen&mode=1
 河南卫视,http://121.237.245.5:8888/rtp/239.49.1.44:6000$江苏电信11
 河南卫视,http://220.169.109.72:802/udp/239.76.253.202:9000$湖南电信11
 河南卫视,http://1.192.242.60:8188/rtp/239.16.20.21:10210$河南电信11
 河南卫视,http://220.169.109.72:802/udp/239.76.246.202:1234$湖南电信12
 河南卫视,http://121.237.245.192:8888/rtp/239.49.1.44:6000$江苏电信21
-河南卫视,http://175.24.134.198:1234/790187291
-河南卫视,http://120.238.84.45:9901/tsfile/live/1068_1.m3u8?key=txiptv&playlive=1&authid=0
-河南卫视,http://gslbserv.itv.cmvideo.cn:80/7304224304099543804/1.m3u8?channel-id=ystenlive&Contentid=7304224304099543804&livemode=1&stbId=toShengfen&mode=1
 浙江卫视,rtsp://111.48.34.138:1554/170000004112/99180001000000060000000000000195
 浙江卫视,http://ali-xwl.cztv.com/live/channel011080Plxw.m3u8
 浙江卫视,http://ali-m-l.cztv.com/channels/lantian/channel001/720p.m3u8
@@ -1937,13 +1969,13 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 浙江卫视,http://ali-vl.cztv.com/channels/lantian/channel001/360p.m3u8
 浙江卫视,http://101.35.240.114:88/live.php?id=浙江卫视
 浙江卫视,http://101.35.240.114:88/live.php?id=浙江卫视4K
+浙江卫视,http://gslbserv.itv.cmvideo.cn:80/4945391150963996912/1.m3u8?channel-id=ystenlive&Contentid=4945391150963996912&livemode=1&stbId=toShengfen&mode=1
+浙江卫视,http://gslbserv.itv.cmvideo.cn:80/7889730693553663314/1.m3u8?channel-id=ystenlive&Contentid=7889730693553663314&livemode=1&stbId=toShengfen&mode=1
 浙江卫视,http://121.237.245.5:8888/rtp/239.49.8.139:6000$江苏电信11
 浙江卫视,http://220.169.109.72:802/udp/239.76.253.182:9000$湖南电信11
 浙江卫视,http://1.192.242.60:8188/rtp/239.16.20.71:10710$河南电信11
 浙江卫视,http://220.169.109.72:802/udp/239.76.246.182:1234$湖南电信12
 浙江卫视,http://121.237.245.192:8888/rtp/239.49.8.139:6000$江苏电信21
-浙江卫视,http://gslbserv.itv.cmvideo.cn:80/4945391150963996912/1.m3u8?channel-id=ystenlive&Contentid=4945391150963996912&livemode=1&stbId=toShengfen&mode=1
-浙江卫视,http://gslbserv.itv.cmvideo.cn:80/7889730693553663314/1.m3u8?channel-id=ystenlive&Contentid=7889730693553663314&livemode=1&stbId=toShengfen&mode=1
 浙江卫视4K,http://ali-xwl.cztv.com/live/channel4k2160p.m3u8
 浙江卫视4K,http://45.192.97.170:8880/play/6561.m3u8
 浙江卫视4K,http://45.192.97.170:8880/play/1880.m3u8
@@ -1968,13 +2000,13 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 海南卫视,http://113.58.6.149:8188/rtp/239.254.96.179:7154
 海南卫视,http://116.52.173.148:1234/947472502
 海南卫视,http://101.35.240.114:88/live.php?id=海南卫视
+海南卫视,http://175.24.134.198:1234/947472502
+海南卫视,http://gslbserv.itv.cmvideo.cn:80/7899627377857656087/1.m3u8?channel-id=ystenlive&Contentid=7899627377857656087&livemode=1&stbId=toShengfen&mode=1
 海南卫视,http://121.237.245.5:8888/rtp/239.49.1.41:6000$江苏电信11
 海南卫视,http://220.169.109.72:802/udp/239.76.253.203:9000$湖南电信11
 海南卫视,http://1.192.242.60:8188/rtp/239.16.20.97:10970$河南电信11
 海南卫视,http://220.169.109.72:802/udp/239.76.246.203:1234$湖南电信12
 海南卫视,http://121.237.245.192:8888/rtp/239.49.1.41:6000$江苏电信21
-海南卫视,http://175.24.134.198:1234/947472502
-海南卫视,http://gslbserv.itv.cmvideo.cn:80/7899627377857656087/1.m3u8?channel-id=ystenlive&Contentid=7899627377857656087&livemode=1&stbId=toShengfen&mode=1
 海峡卫视,http://183.250.156.180:9999/newlive/live/hls/25/live.m3u8
 海峡卫视,http://38.75.136.137:98/gslb/dsdqbv/hxws.m3u8?auth=test20251009
 海峡卫视,http://198.204.228.26/live/hxws.m3u8
@@ -2011,17 +2043,17 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 深圳卫视,http://39.77.159.206:4002/rtp/239.253.254.91:8000
 深圳卫视,http://39.77.161.195:4002/rtp/239.253.254.91:8000$山东联通11
 深圳卫视,http://107.150.60.122/live/szwshd.m3u8
-深圳卫视,http://110.72.39.159:808/hls/26/index.m3u8
 深圳卫视,http://101.35.240.114:88/live.php?id=深圳卫视4K
 深圳卫视,http://101.35.240.114:88/live.php?id=深圳卫视
+深圳卫视,http://120.238.84.45:9901/tsfile/live/1054_1.m3u8?key=txiptv&playlive=1&authid=0
+深圳卫视,http://gslbserv.itv.cmvideo.cn:80/5352218613763113657/1.m3u8?channel-id=ystenlive&Contentid=5352218613763113657&livemode=1&stbId=toShengfen&mode=1
+深圳卫视,http://gslbserv.itv.cmvideo.cn:80/7696950400632248401/1.m3u8?channel-id=ystenlive&Contentid=7696950400632248401&livemode=1&stbId=toShengfen&mode=1
+深圳卫视,http://110.72.39.159:808/hls/26/index.m3u8
 深圳卫视,http://121.237.245.5:8888/rtp/239.49.8.145:6000$江苏电信11
 深圳卫视,http://220.169.109.72:802/udp/239.76.253.188:9000$湖南电信11
 深圳卫视,http://1.192.242.60:8188/rtp/239.16.20.77:10770$河南电信11
 深圳卫视,http://220.169.109.72:802/udp/239.76.246.188:1234$湖南电信12
 深圳卫视,http://121.237.245.192:8888/rtp/239.49.8.145:6000$江苏电信21
-深圳卫视,http://120.238.84.45:9901/tsfile/live/1054_1.m3u8?key=txiptv&playlive=1&authid=0
-深圳卫视,http://gslbserv.itv.cmvideo.cn:80/5352218613763113657/1.m3u8?channel-id=ystenlive&Contentid=5352218613763113657&livemode=1&stbId=toShengfen&mode=1
-深圳卫视,http://gslbserv.itv.cmvideo.cn:80/7696950400632248401/1.m3u8?channel-id=ystenlive&Contentid=7696950400632248401&livemode=1&stbId=toShengfen&mode=1
 深圳卫视4K,http://livepull-tcyzb.sztv.com.cn/4KBack.m3u8
 深圳卫视4K,http://198.204.228.26/live/szws4k.m3u8
 深圳卫视4K,http://173.208.212.130:8181/1080p/szws4k.m3u8
@@ -2057,14 +2089,14 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 湖北卫视,http://220.169.100.41:10087/udp/239.76.246.193:1234
 湖北卫视,http://116.52.173.148:1234/947472496
 湖北卫视,http://101.35.240.114:88/live.php?id=湖北卫视
+湖北卫视,http://175.24.134.198:1234/947472496
+湖北卫视,http://120.238.84.45:9901/tsfile/live/1055_1.m3u8?key=txiptv&playlive=1&authid=0
+湖北卫视,http://gslbserv.itv.cmvideo.cn:80/6956052407855047826/1.m3u8?channel-id=ystenlive&Contentid=6956052407855047826&livemode=1&stbId=toShengfen&mode=1
 湖北卫视,http://121.237.245.5:8888/rtp/239.49.8.147:6000$江苏电信11
 湖北卫视,http://220.169.109.72:802/udp/239.76.253.193:9000$湖南电信11
 湖北卫视,http://1.192.242.60:8188/rtp/239.16.20.87:10870$河南电信11
 湖北卫视,http://220.169.109.72:802/udp/239.76.246.193:1234$湖南电信12
 湖北卫视,http://121.237.245.192:8888/rtp/239.49.8.147:6000$江苏电信21
-湖北卫视,http://175.24.134.198:1234/947472496
-湖北卫视,http://120.238.84.45:9901/tsfile/live/1055_1.m3u8?key=txiptv&playlive=1&authid=0
-湖北卫视,http://gslbserv.itv.cmvideo.cn:80/6956052407855047826/1.m3u8?channel-id=ystenlive&Contentid=6956052407855047826&livemode=1&stbId=toShengfen&mode=1
 湖南卫视,rtsp://111.48.34.138:1554/170000004112/00000001000000060000000000000174
 湖南卫视,http://222.90.21.30:9901/hls/18/index.m3u8
 湖南卫视,http://125.43.244.220:9901/tsfile/live/1021_1.m3u8?key=txiptv&playlive=1&authid=0
@@ -2119,6 +2151,10 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 湖南卫视,http://220.169.109.72:802/udp/239.76.252.115:9000$湖南电信14
 湖南卫视,http://101.35.240.114:88/live.php?id=湖南卫视4K
 湖南卫视,http://101.35.240.114:88/live.php?id=湖南卫视
+湖南卫视,http://120.238.84.45:9901/tsfile/live/1043_1.m3u8?key=txiptv&playlive=1&authid=0
+湖南卫视,http://221.226.51.220:50081/newlive/live/hls/29/live.m3u8$1080p
+湖南卫视,http://gslbserv.itv.cmvideo.cn:80/6954818217931477266/1.m3u8?channel-id=ystenlive&Contentid=6954818217931477266&livemode=1&stbId=toShengfen&mode=1
+湖南卫视,http://gslbserv.itv.cmvideo.cn:80/8655038471675748531/1.m3u8?channel-id=ystenlive&Contentid=8655038471675748531&livemode=1&stbId=toShengfen&mode=1
 湖南卫视,http://121.237.245.5:8888/rtp/239.49.8.142:6000$江苏电信11
 湖南卫视,http://220.169.109.72:802/udp/239.76.253.101:9000$湖南电信11
 湖南卫视,http://1.192.242.60:8188/rtp/239.16.20.72:10720$河南电信11
@@ -2129,9 +2165,6 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 湖南卫视,http://220.169.109.72:802/udp/239.76.245.115:1234$湖南电信17
 湖南卫视,http://121.237.245.192:8888/rtp/239.49.8.142:6000$江苏电信21
 湖南卫视,http://220.169.100.41:10087/udp/239.76.251.85:9000$湖南电信22
-湖南卫视,http://120.238.84.45:9901/tsfile/live/1043_1.m3u8?key=txiptv&playlive=1&authid=0
-湖南卫视,http://gslbserv.itv.cmvideo.cn:80/6954818217931477266/1.m3u8?channel-id=ystenlive&Contentid=6954818217931477266&livemode=1&stbId=toShengfen&mode=1
-湖南卫视,http://gslbserv.itv.cmvideo.cn:80/8655038471675748531/1.m3u8?channel-id=ystenlive&Contentid=8655038471675748531&livemode=1&stbId=toShengfen&mode=1
 湖南卫视F,http://220.169.100.41:10087/udp/239.76.245.115:1234
 湖南卫视F,http://220.169.100.41:10087/udp/239.76.252.115:9000
 湖南卫视F,http://220.169.109.72:802/udp/239.76.252.115:9000
@@ -2152,12 +2185,12 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 甘肃卫视,http://220.169.100.41:10087/udp/239.76.253.94:9000
 甘肃卫视,http://218.13.170.98:9901/tsfile/live/0141_1.m3u8
 甘肃卫视,http://101.35.240.114:88/live.php?id=甘肃卫视
-甘肃卫视,http://220.169.109.72:802/udp/239.76.253.94:9000$湖南电信11
-甘肃卫视,http://1.192.242.60:8188/rtp/239.16.20.102:11020$河南电信11
-甘肃卫视,http://220.169.109.72:802/udp/239.76.246.94:1234$湖南电信12
 甘肃卫视,http://119.62.24.75:50085/tsfile/live/0131_1.m3u8?key=txiptv&playlive=0&authid=0
 甘肃卫视,http://120.238.84.45:9901/tsfile/live/1079_1.m3u8?key=txiptv&playlive=1&authid=0
 甘肃卫视,http://gslbserv.itv.cmvideo.cn:80/8938598377512027715/1.m3u8?channel-id=ystenlive&Contentid=8938598377512027715&livemode=1&stbId=toShengfen&mode=1
+甘肃卫视,http://220.169.109.72:802/udp/239.76.253.94:9000$湖南电信11
+甘肃卫视,http://1.192.242.60:8188/rtp/239.16.20.102:11020$河南电信11
+甘肃卫视,http://220.169.109.72:802/udp/239.76.246.94:1234$湖南电信12
 藏语卫视,http://123.207.224.130:123/xizang/xizang.php?id=xzzy
 西藏卫视,https://live.vtibet.cn/live/ZYWS20261016.stream.m3u8
 西藏卫视,http://221.7.175.154:8445/tsfile/live/1017_1.m3u8?key=txiptv&playlive=1&authid=0
@@ -2199,12 +2232,13 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 贵州卫视,http://218.13.170.98:9901/tsfile/live/1014_1.m3u8?key=txiptv&playlive=1&authid=0
 贵州卫视,https://live.264788.xyz/channel/guizhouweishi?streamid=091bd59ea031989839c23459bb8cc9d4&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
 贵州卫视,http://101.35.240.114:88/live.php?id=贵州卫视
+贵州卫视,http://120.238.84.45:9901/tsfile/live/1057_1.m3u8?key=txiptv&playlive=1&authid=0
+贵州卫视,http://221.226.51.220:50081/newlive/live/hls/35/live.m3u8$1080p
+贵州卫视,http://gslbserv.itv.cmvideo.cn:80/5468064193211864646/1.m3u8?channel-id=ystenlive&Contentid=5468064193211864646&livemode=1&stbId=toShengfen&mode=1
 贵州卫视,http://121.237.245.5:8888/rtp/239.49.1.52:6000$江苏电信11
 贵州卫视,http://1.192.242.60:8188/rtp/239.16.20.81:10810$河南电信11
 贵州卫视,http://220.169.109.72:802/udp/239.76.245.198:1234$湖南电信12
 贵州卫视,http://121.237.245.192:8888/rtp/239.49.1.52:6000$江苏电信21
-贵州卫视,http://120.238.84.45:9901/tsfile/live/1057_1.m3u8?key=txiptv&playlive=1&authid=0
-贵州卫视,http://gslbserv.itv.cmvideo.cn:80/5468064193211864646/1.m3u8?channel-id=ystenlive&Contentid=5468064193211864646&livemode=1&stbId=toShengfen&mode=1
 辽宁卫视,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_LIAONING-HQ/G_LIAONING-HQ.m3u8
 辽宁卫视,http://114.241.110.52:85/tsfile/live/31/1031_1.m3u8?key=txiptv
 辽宁卫视,http://45.192.97.170:8880/play/265896.m3u8
@@ -2235,6 +2269,9 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 辽宁卫视,http://198.204.228.26/live/lnwshd.m3u8
 辽宁卫视,http://116.52.173.148:1234/630291707
 辽宁卫视,http://101.35.240.114:88/live.php?id=辽宁卫视
+辽宁卫视,http://175.24.134.198:1234/630291707
+辽宁卫视,http://120.238.84.45:9901/tsfile/live/1056_1.m3u8?key=txiptv&playlive=1&authid=0
+辽宁卫视,http://gslbserv.itv.cmvideo.cn:80/7638375013635582245/1.m3u8?channel-id=ystenlive&Contentid=7638375013635582245&livemode=1&stbId=toShengfen&mode=1
 辽宁卫视,http://121.237.245.5:8888/rtp/239.49.1.35:6000$江苏电信11
 辽宁卫视,http://220.169.109.72:802/udp/239.76.252.197:9000$湖南电信11
 辽宁卫视,http://1.192.242.60:8188/rtp/239.16.20.95:10950$河南电信11
@@ -2242,9 +2279,6 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 辽宁卫视,http://220.169.109.72:802/udp/239.76.245.197:1234$湖南电信12
 辽宁卫视,http://121.237.245.192:8888/rtp/239.49.1.35:6000$江苏电信21
 辽宁卫视,http://121.237.245.192:8888/rtp/239.49.8.48:8000$江苏电信22
-辽宁卫视,http://175.24.134.198:1234/630291707
-辽宁卫视,http://120.238.84.45:9901/tsfile/live/1056_1.m3u8?key=txiptv&playlive=1&authid=0
-辽宁卫视,http://gslbserv.itv.cmvideo.cn:80/7638375013635582245/1.m3u8?channel-id=ystenlive&Contentid=7638375013635582245&livemode=1&stbId=toShengfen&mode=1
 重庆卫视,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CHONGQING-HQ/G_CHONGQING-HQ.m3u8
 重庆卫视,http://222.223.41.27:8888/hls/43/index.m3u8
 重庆卫视,http://114.241.110.52:85/tsfile/live/42/1042_1.m3u8?key=txiptv
@@ -2273,14 +2307,14 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 重庆卫视,http://106.115.27.176:9901/tsfile/live/faacts/0142_1.m3u8?key=txiptv&playlive=1&authid=0
 重庆卫视,http://116.52.173.148:1234/738910914
 重庆卫视,http://101.35.240.114:88/live.php?id=重庆卫视
+重庆卫视,http://221.226.51.220:50081/newlive/live/hls/28/live.m3u8
+重庆卫视,http://175.24.134.198:1234/738910914
+重庆卫视,http://gslbserv.itv.cmvideo.cn:80/4995134319251569870/1.m3u8?channel-id=ystenlive&Contentid=4995134319251569870&livemode=1&stbId=toShengfen&mode=1
 重庆卫视,http://121.237.245.5:8888/rtp/239.49.8.149:6000$江苏电信11
 重庆卫视,http://220.169.109.72:802/udp/239.76.253.92:9000$湖南电信11
 重庆卫视,http://1.192.242.60:8188/rtp/239.16.20.79:10790$河南电信11
 重庆卫视,http://220.169.109.72:802/udp/239.76.246.92:1234$湖南电信12
 重庆卫视,http://121.237.245.192:8888/rtp/239.49.8.149:6000$江苏电信21
-重庆卫视,http://221.226.51.220:50081/newlive/live/hls/28/live.m3u8
-重庆卫视,http://175.24.134.198:1234/738910914
-重庆卫视,http://gslbserv.itv.cmvideo.cn:80/4995134319251569870/1.m3u8?channel-id=ystenlive&Contentid=4995134319251569870&livemode=1&stbId=toShengfen&mode=1
 陕西农林卫视,http://175.24.134.198:1234/956904896
 陕西卫视,http://45.192.97.170:8880/play/265898.m3u8
 陕西卫视,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_SHANXI-HQ/G_SHANXI-HQ.m3u8
@@ -2299,11 +2333,11 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 陕西卫视,https://live.264788.xyz/channel/shaanxiweishi?streamid=9dc887dba8ecb4e4143baf4f2373800c&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
 陕西卫视,http://116.52.173.148:1234/738910838
 陕西卫视,http://101.35.240.114:88/live.php?id=陕西卫视
-陕西卫视,http://220.169.109.72:802/udp/239.76.254.76:9000$湖南电信11
-陕西卫视,http://1.192.242.60:8188/rtp/239.16.20.83:10830$河南电信11
 陕西卫视,http://175.24.134.198:1234/738910838
 陕西卫视,http://120.238.84.45:9901/tsfile/live/1070_1.m3u8?key=txiptv&playlive=1&authid=0
 陕西卫视,http://gslbserv.itv.cmvideo.cn:80/7120278140251237664/1.m3u8?channel-id=ystenlive&Contentid=7120278140251237664&livemode=1&stbId=toShengfen&mode=1
+陕西卫视,http://220.169.109.72:802/udp/239.76.254.76:9000$湖南电信11
+陕西卫视,http://1.192.242.60:8188/rtp/239.16.20.83:10830$河南电信11
 青海卫视,http://192.151.150.154/live/qhws.m3u8
 青海卫视,http://107.150.60.122/live/qhws.m3u8
 青海卫视,http://198.204.228.26/live/qhws.m3u8
@@ -2319,13 +2353,13 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 青海卫视,http://220.169.100.41:10087/udp/239.76.254.132:9000$湖南电信21
 青海卫视,http://116.52.173.148:1234/947472506
 青海卫视,http://101.35.240.114:88/live.php?id=青海卫视
+青海卫视,http://175.24.134.198:1234/947472506
+青海卫视,http://120.238.84.45:9901/tsfile/live/1073_1.m3u8?key=txiptv&playlive=1&authid=0
+青海卫视,http://gslbserv.itv.cmvideo.cn:80/6721180114242078041/1.m3u8?channel-id=ystenlive&Contentid=6721180114242078041&livemode=1&stbId=toShengfen&mode=1
 青海卫视,http://121.237.245.5:8888/rtp/239.49.1.53:6000$江苏电信11
 青海卫视,http://220.169.109.72:802/udp/239.76.254.132:9000$湖南电信11
 青海卫视,http://1.192.242.60:8188/rtp/239.16.20.101:11010$河南电信11
 青海卫视,http://121.237.245.192:8888/rtp/239.49.1.53:6000$江苏电信21
-青海卫视,http://175.24.134.198:1234/947472506
-青海卫视,http://120.238.84.45:9901/tsfile/live/1073_1.m3u8?key=txiptv&playlive=1&authid=0
-青海卫视,http://gslbserv.itv.cmvideo.cn:80/6721180114242078041/1.m3u8?channel-id=ystenlive&Contentid=6721180114242078041&livemode=1&stbId=toShengfen&mode=1
 黑龙江卫视,http://125.43.244.220:9901/tsfile/live/1024_1.m3u8?key=txiptv&playlive=1&authid=0
 黑龙江卫视,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_HEILONGJIANG-HQ/G_HEILONGJIANG-HQ.m3u8
 黑龙江卫视,http://45.192.97.170:8880/play/165056.m3u8
@@ -2356,15 +2390,17 @@ CGTN-阿拉伯语,http://175.24.134.198:1234/609154345
 黑龙江卫视,http://120.40.39.246:352/newlive/live/hls/29/live.m3u8
 黑龙江卫视,https://idclive.hljtv.com:4430/live/hljws_own.m3u8
 黑龙江卫视,http://101.35.240.114:88/live.php?id=黑龙江卫视
+黑龙江卫视,http://120.238.84.45:9901/tsfile/live/1049_1.m3u8?key=txiptv&playlive=1&authid=0
+黑龙江卫视,http://221.226.51.220:50081/newlive/live/hls/31/live.m3u8$1080p
+黑龙江卫视,http://gslbserv.itv.cmvideo.cn:80/8467838254824392379/1.m3u8?channel-id=ystenlive&Contentid=8467838254824392379&livemode=1&stbId=toShengfen&mode=1
 黑龙江卫视,http://121.237.245.5:8888/rtp/239.49.8.144:6000$江苏电信11
 黑龙江卫视,http://220.169.109.72:802/udp/239.76.253.200:9000$湖南电信11
 黑龙江卫视,http://1.192.242.60:8188/rtp/239.16.20.99:10990$河南电信11
 黑龙江卫视,http://220.169.109.72:802/udp/239.76.246.200:1234$湖南电信12
 黑龙江卫视,http://121.237.245.192:8888/rtp/239.49.8.144:6000$江苏电信21
-黑龙江卫视,http://120.238.84.45:9901/tsfile/live/1049_1.m3u8?key=txiptv&playlive=1&authid=0
-黑龙江卫视,http://gslbserv.itv.cmvideo.cn:80/8467838254824392379/1.m3u8?channel-id=ystenlive&Contentid=8467838254824392379&livemode=1&stbId=toShengfen&mode=1
 💚东南卫视,http://183.250.156.180:9999/newlive/live/hls/20/live.m3u8
 💚云南卫视,http://221.7.49.226:50085/tsfile/live/0119_1.m3u8?key=txiptv&playlive=1&authid=0
+💚内蒙古蒙语卫视,http://play1-qk.nmtv.cn/live/2315general.m3u8
 💚北京卫视,http://114.241.110.52:85/tsfile/live/16/1016_1.m3u8?key=txiptv
 💚吉林卫视,https://live-master.jlntv.cn/jlwshd/sd/live.m3u8
 💚四川卫视,http://221.7.49.226:50085/tsfile/live/0123_1.m3u8?key=txiptv&playlive=1&authid=0
@@ -2400,11 +2436,11 @@ NewTV武搏世界,http://220.169.100.41:10087/udp/239.76.252.181:9000$湖南电�
 NewTV武搏世界,http://39.77.161.195:4002/rtp/239.253.254.140:8000
 NewTV武搏世界,http://106.59.3.189:55555/rtp/239.200.200.90:8064
 NewTV武搏世界,http://220.169.100.41:10087/udp/239.76.245.181:1234
+NewTV武搏世界,http://175.24.134.198:1234/958475359
 NewTV武搏世界,http://124.77.81.21:1905/hntv-156
 NewTV武搏世界,http://220.169.109.72:802/udp/239.76.252.181:9000$湖南电信11
 NewTV武搏世界,http://60.4.28.14:8077/rtp/239.253.93.46:6434$河北联通11
 NewTV武搏世界,http://220.169.109.72:802/udp/239.76.245.181:1234$湖南电信12
-NewTV武搏世界,http://175.24.134.198:1234/958475359
 万州三峡移民,http://123.146.162.24:8017/c2F0hmi/1000/live.m3u8
 万荣综合,http://60.222.246.220:19433/hls1.m3u8
 上海东方影视,http://198.204.228.26/live/shdsjhd.m3u8
@@ -2434,8 +2470,8 @@ NewTV武搏世界,http://175.24.134.198:1234/958475359
 上街电视台,http://live.dxhmt.cn:9081/tv/10106-1.m3u8
 上街电视台,http://tvpull.dxhmt.cn:9081/tv/10106-1.m3u8
 东丰,http://stream5.jlntv.cn/df/sd/live.m3u8?zjild
-东方影视,http://180.165.12.42:50001/tsfile/live/0001_19.m3u8?key=txiptv&playlive=1&authid=0
 东方影视,http://175.24.134.198:1234/617290047
+东方影视,http://180.165.12.42:50001/tsfile/live/0001_19.m3u8?key=txiptv&playlive=1&authid=0
 东阳影视生活,http://l.cztvcloud.com/channels/lantian/SXdongyang1/720p.m3u8
 中华特产,http://38.75.136.137:98/gslb/dsdqpub/zhtc.m3u8?auth=testpub
 中华特产,http://192.151.150.154/live/zhtc.m3u8
@@ -2470,11 +2506,11 @@ NewTV武搏世界,http://175.24.134.198:1234/958475359
 任丘综合,https://jwcdnqx.hebyun.com.cn/live/rqtv1/1500k/tzwj_video.m3u8
 优漫卡通,http://121.237.245.192:8888/rtp/239.49.8.119:8000$江苏电信21
 优漫卡通,http://121.237.245.5:8888/rtp/239.49.8.119:8000$江苏电信11
-优漫卡通,http://106.52.119.159:1234/626064703
 优漫卡通,https://ysp.lml1971.ccwu.cc/js_ymkt/playlist.m3u8
 优漫卡通,http://116.52.173.148:1234/626064703
-优漫卡通,http://60.4.28.14:8077/rtp/239.253.93.204:6382$河北联通11
 优漫卡通,http://gslbserv.itv.cmvideo.cn:80/5574405527570022182/1.m3u8?channel-id=ystenlive&Contentid=5574405527570022182&livemode=1&stbId=toShengfen&mode=1
+优漫卡通,http://106.52.119.159:1234/626064703
+优漫卡通,http://60.4.28.14:8077/rtp/239.253.93.204:6382$河北联通11
 优漫卡通频道,http://175.24.134.198:1234/626064703
 余姚姚江文化,https://l.cztvcloud.com/channels/lantian/SXyuyao3/720p.m3u8
 余姚姚江文化,http://l.cztvcloud.com/channels/lantian/SXyuyao3/720p.m3u8?zzhed
@@ -2495,14 +2531,20 @@ NewTV武搏世界,http://175.24.134.198:1234/958475359
 兵团十三师新星综合,http://test5.btzx.com.cn/live/13TV.stream/playlist.m3u8
 内蒙农牧,http://play1-qk.nmtv.cn/live/1769652168071023.m3u8
 内蒙古农牧,http://45.192.97.170:8880/play/165090.m3u8
+内蒙古农牧,http://play1-qk.nmtv.cn/live/2320general.m3u8
 内蒙古文体娱乐,http://play1-qk.nmtv.cn/live/1769652136365000.m3u8
 内蒙古文体娱乐,http://45.192.97.170:8880/play/165089.m3u8
+内蒙古文体娱乐,http://play1-qk.nmtv.cn/live/2319general.m3u8
+内蒙古文化,http://play1-qk.nmtv.cn/live/2321general.m3u8
 内蒙古经济生活,http://play1-qk.nmtv.cn/live/1769652200508020.m3u8
 内蒙古经济生活,http://45.192.97.170:8880/play/165087.m3u8
+内蒙古经济生活,http://play1-qk.nmtv.cn/live/2317general.m3u8
 内蒙少儿,http://play1-qk.nmtv.cn/live/1769652083789030.m3u8
 内蒙少儿,http://45.192.97.170:8880/play/165088.m3u8
+内蒙少儿,http://play1-qk.nmtv.cn/live/2318general.m3u8
 内蒙新闻,http://play1-qk.nmtv.cn/live/1769652054950003.m3u8
 内蒙新闻,http://45.192.97.170:8880/play/165086.m3u8
+内蒙新闻,http://play1-qk.nmtv.cn/live/2316general.m3u8
 剑阁综合,https://m3u8.channel.dzsm.com/nmip-media/channellive/channel105549/playlist.m3u8
 北京卡酷少儿,http://173.208.212.130:8181/1080p/btvkk.m3u8
 北京卡酷少儿,http://107.150.60.122/live/btvkk.m3u8
@@ -2513,9 +2555,9 @@ NewTV武搏世界,http://175.24.134.198:1234/958475359
 北京卡酷少儿,http://shangkeyou.9966.org:4001/rtp/239.253.254.66:8000
 北京卡酷少儿,http://220.169.100.41:10087/udp/239.76.254.81:9000$湖南电信21
 北京卡酷少儿,http://123.118.61.80:8686/rtp/239.3.1.189:8000$北京联通11
+北京卡酷少儿,http://gslbserv.itv.cmvideo.cn:80/7589856436881630561/1.m3u8?channel-id=ystenlive&Contentid=7589856436881630561&livemode=1&stbId=toShengfen&mode=1
 北京卡酷少儿,http://220.169.109.72:802/udp/239.76.254.81:9000$湖南电信11
 北京卡酷少儿,http://60.4.28.14:8077/rtp/239.253.92.162:8054$河北联通11
-北京卡酷少儿,http://gslbserv.itv.cmvideo.cn:80/7589856436881630561/1.m3u8?channel-id=ystenlive&Contentid=7589856436881630561&livemode=1&stbId=toShengfen&mode=1
 北京影视,http://223.70.234.222:20080/hls/20/index.m3u8
 北京影视,http://107.150.60.122/live/btv4.m3u8
 北京影视,http://198.204.228.26/live/btv4.m3u8
@@ -2537,11 +2579,14 @@ NewTV武搏世界,http://175.24.134.198:1234/958475359
 北京新闻,http://38.75.136.137:98/gslb/dsdqbv/btv9.m3u8?auth=test20251009
 北京新闻,http://111.196.133.116:20000/rtp/239.3.1.159:8000
 北京新闻,http://107.150.60.122/live/btv9.m3u8
+北京时间,https://iptv.catvod.com/douyin/87324405858
 北京生活,http://198.204.228.26/live/btv7.m3u8
 北京生活,http://38.75.136.137:98/gslb/dsdqbv/btv7.m3u8?auth=test20251009
 北京生活,http://107.150.60.122/live/btv7.m3u8
 北京财经,http://198.204.228.26/live/btv5.m3u8
 北京财经,http://111.196.133.116:20000/rtp/239.3.1.116:8000
+十堰新闻,https://p8.vzan.com/slowlive/687885422202942639/live.m3u8
+十堰经济,https://p8.vzan.com/slowlive/701367497774448672/live.m3u8
 南京十八,http://175.24.134.198:1234/838151753
 南京教科,http://nklive.nbs.cn/hls/75b3c462-b831-4de7-a34b-5d3221db2069/index.m3u8
 南京教科,http://175.24.134.198:1234/838153729
@@ -2603,22 +2648,22 @@ NewTV武搏世界,http://175.24.134.198:1234/958475359
 哈哈炫动,http://gslbserv.itv.cmvideo.cn:80/5101217554085087042/1.m3u8?channel-id=ystenlive&Contentid=5101217554085087042&livemode=1&stbId=toShengfen&mode=1
 哈尔滨娱乐,https://stream.hrbtv.net/ylpd/sd/live.m3u8
 哈尔滨娱乐,http://stream.hrbtv.net/ylpd/sd/live.m3u8?zheild
-哈尔滨影视,http://stream.hrbtv.net/yspd/sd/live.m3u8$官网
 哈尔滨影视,http://stream.hrbtv.net/yspd/sd/live.m3u8?zheild
+哈尔滨影视,http://stream.hrbtv.net/yspd/sd/live.m3u8$官网
 哈尔滨新闻,http://stream.hrbtv.net/xwzh/sd/live.m3u8$官网
 哈尔滨新闻综合,https://rmplive.hljtv.com/live/haerbin.m3u8
 哈尔滨新闻综合,http://stream.hrbtv.net/xwzh/sd/live.m3u8?zheild
-哈尔滨生活,http://stream.hrbtv.net/shpd/sd/live.m3u8$官网
 哈尔滨生活,http://stream.hrbtv.net/shpd/sd/live.m3u8?zheild
+哈尔滨生活,http://stream.hrbtv.net/shpd/sd/live.m3u8$官网
 哈尔滨资讯,http://stream.hrbtv.net/zxpd/sd/live.m3u8
 哈尔滨都市资讯,http://stream.hrbtv.net/zxpd/sd/live.m3u8?zheild
 嘉佳卡通,https://tv.ygo233.top/relay/gdtv-66.m3u8
 嘉佳卡通,http://198.204.228.26/live/gdjjkt.m3u8
 嘉佳卡通,https://ysp.lml1971.ccwu.cc/gd_jiajiakatong/playlist.m3u8
 嘉佳卡通,http://116.52.173.148:1234/614952364
-嘉佳卡通,http://60.4.28.14:8077/rtp/239.253.93.203:6381$河北联通11
 嘉佳卡通,http://175.24.134.198:1234/614952364
 嘉佳卡通,http://120.238.84.45:9901/tsfile/live/1038_1.m3u8?key=txiptv&playlive=1&authid=0
+嘉佳卡通,http://60.4.28.14:8077/rtp/239.253.93.203:6381$河北联通11
 嘉兴新闻综合,http://live.zohi.tv/video/s10001-fztv-1/index.m3u8
 嘉兴新闻综合,http://tvfile.jyrmt.cn:80/nmip-media/channellive/channel104452/playlist.m3u8
 嘉峪关综合,http://play.kankanlive.com/live/1720583434627241.m3u8
@@ -2711,8 +2756,8 @@ NewTV武搏世界,http://175.24.134.198:1234/958475359
 山西影视,http://45.192.97.170:8880/play/165095.m3u8
 山西影视,http://113.26.251.182:8009/hls/21/index.m3u8
 山西文体生活,http://45.192.97.170:8880/play/165097.m3u8
-山西文体生活,http://113.26.251.182:8009/hls/23/index.m3u8
 山西文体生活,http://175.24.134.198:1234/626064707
+山西文体生活,http://113.26.251.182:8009/hls/23/index.m3u8
 山西社会与法治,http://45.192.97.170:8880/play/165096.m3u8
 山西社会与法治,http://113.26.251.182:8009/hls/22/index.m3u8
 山西经济与科技,http://45.192.97.170:8880/play/165094.m3u8
@@ -2737,16 +2782,16 @@ NewTV武搏世界,http://175.24.134.198:1234/958475359
 广东体育,http://198.204.228.26/live/gdty.m3u8
 广东体育,http://38.75.136.137:98/gslb/dsdqpub/gdty.m3u8?auth=testpub
 广东体育,https://tv.ygo233.top/relay/gdtv-47.m3u8
-广东体育,http://120.237.39.10:9901/tsfile/live/1010_1.m3u8?key=txiptv&playlive=1&down=1
-广东体育,http://183.62.8.58:50085/tsfile/live/1003_1.m3u8?key=txiptv&playlive=1&authid=0$广东电信
 广东体育,https://ysp.lml1971.ccwu.cc/gd_guangdongtiyu/playlist.m3u8
 广东体育,http://120.238.84.45:9901/tsfile/live/1012_1.m3u8?key=txiptv&playlive=1&authid=0
+广东体育,http://120.237.39.10:9901/tsfile/live/1010_1.m3u8?key=txiptv&playlive=1&down=1
+广东体育,http://183.62.8.58:50085/tsfile/live/1003_1.m3u8?key=txiptv&playlive=1&authid=0$广东电信
 广东公共,http://120.238.84.45:9901/tsfile/live/1011_1.m3u8?key=txiptv&playlive=1&authid=0
 广东少儿,http://38.75.136.137:98/gslb/dsdqpub/gdtvs5.m3u8?auth=testpub
 广东少儿,https://tv.ygo233.top/relay/gdtv-54.m3u8
-广东少儿,http://120.237.39.10:9901/tsfile/live/1014_1.m3u8?key=txiptv&playlive=1&down=1
 广东少儿,https://ysp.lml1971.ccwu.cc/gd_guangdongshaoer/playlist.m3u8
 广东少儿,http://120.238.84.45:9901/tsfile/live/1017_1.m3u8?key=txiptv&playlive=1&authid=0
+广东少儿,http://120.237.39.10:9901/tsfile/live/1014_1.m3u8?key=txiptv&playlive=1&down=1
 广东影视,http://218.13.138.139:59901/tsfile/live/1006_1.m3u8?key=txiptv&playlive=1&authid=0
 广东影视,http://45.192.97.170:8880/play/1548.m3u8
 广东影视,https://tv.ygo233.top/relay/gdtv-53.m3u8
@@ -2762,10 +2807,10 @@ NewTV武搏世界,http://175.24.134.198:1234/958475359
 广东新闻,http://173.208.212.130:8181/1080p/gdxw.m3u8
 广东新闻,http://112.92.129.96:9898/hls/4/index.m3u8
 广东新闻,https://tv.ygo233.top/relay/gdtv-45.m3u8
-广东新闻,http://120.198.95.220:9901/tsfile/live/1008_1.m3u8?key=txiptv&playlive=1&down=1
-广东新闻,http://183.62.8.58:50085/tsfile/live/1001_1.m3u8?key=txiptv&playlive=1&authid=0$广东电信
 广东新闻,https://ysp.lml1971.ccwu.cc/gd_guangdongxinwen/playlist.m3u8
 广东新闻,http://120.238.84.45:9901/tsfile/live/1010_1.m3u8?key=txiptv&playlive=1&authid=0
+广东新闻,http://120.198.95.220:9901/tsfile/live/1008_1.m3u8?key=txiptv&playlive=1&down=1
+广东新闻,http://183.62.8.58:50085/tsfile/live/1001_1.m3u8?key=txiptv&playlive=1&authid=0$广东电信
 广东民生,http://45.192.97.170:8880/play/1551.m3u8
 广东民生,http://192.151.150.154/live/gdgg.m3u8
 广东民生,http://173.208.212.130:8181/1080p/gdgg.m3u8
@@ -2774,10 +2819,10 @@ NewTV武搏世界,http://175.24.134.198:1234/958475359
 广东民生,http://198.204.228.26/live/gdgg.m3u8
 广东民生,http://173.208.212.130:8181/720p/gdgg.m3u8
 广东民生,https://tv.ygo233.top/relay/gdtv-48.m3u8
-广东民生,http://120.237.39.10:9901/tsfile/live/1009_1.m3u8?key=txiptv&playlive=1&down=1
-广东民生,http://183.62.8.58:50085/tsfile/live/1002_1.m3u8?key=txiptv&playlive=1&authid=0$广东电信
 广东民生,https://ysp.lml1971.ccwu.cc/gd_guangdongminsheng/playlist.m3u8
 广东民生,http://183.11.239.36:808/hls/18/index.m3u8
+广东民生,http://120.237.39.10:9901/tsfile/live/1009_1.m3u8?key=txiptv&playlive=1&down=1
+广东民生,http://183.62.8.58:50085/tsfile/live/1002_1.m3u8?key=txiptv&playlive=1&authid=0$广东电信
 广东珠江,http://218.13.138.139:59901/tsfile/live/1000_1.m3u8?key=txiptv&playlive=1&authid=0
 广东珠江,http://45.192.97.170:8880/play/1547.m3u8
 广东珠江,http://112.92.129.96:9898/hls/2/index.m3u8
@@ -2788,9 +2833,9 @@ NewTV武搏世界,http://175.24.134.198:1234/958475359
 广东珠江,http://173.208.212.130:8181/720p/gdzj.m3u8
 广东珠江,https://tv.ygo233.top/relay/gdtv-44.m3u8
 广东珠江,http://120.237.39.10:9901/tsfile/live/1007_1.m3u8?key=txiptv&playlive=1&down=1
-广东珠江,http://183.62.8.58:50085/tsfile/live/1000_1.m3u8?key=txiptv&playlive=1&authid=0$广东电信
 广东珠江,https://ysp.lml1971.ccwu.cc/gd_guangdongzhujiang/playlist.m3u8
 广东珠江,http://120.238.84.45:9901/tsfile/live/1009_1.m3u8?key=txiptv&playlive=1&authid=0
+广东珠江,http://183.62.8.58:50085/tsfile/live/1000_1.m3u8?key=txiptv&playlive=1&authid=0$广东电信
 广东移动,https://tv.ygo233.top/relay/gdtv-74.m3u8
 广东移动,https://ysp.lml1971.ccwu.cc/gd_guangdongyidong/playlist.m3u8
 广东经济,http://120.238.84.45:9901/tsfile/live/1014_1.m3u8?key=txiptv&playlive=1&authid=0
@@ -2891,10 +2936,10 @@ NewTV武搏世界,http://175.24.134.198:1234/958475359
 梨园,http://220.169.100.41:10087/udp/239.76.252.179:9000$湖南电信21
 梨园,http://220.169.100.41:10087/udp/239.76.245.179:1234$湖南电信22
 梨园,http://39.77.161.195:4002/rtp/239.253.254.139:8000$山东联通11
+梨园,http://175.24.134.198:1234/961930369
 梨园,http://124.77.81.21:1905/hntv-154
 梨园,http://220.169.109.72:802/udp/239.76.252.179:9000$湖南电信11
 梨园,http://220.169.109.72:802/udp/239.76.245.179:1234$湖南电信12
-梨园,http://175.24.134.198:1234/961930369
 武义新闻综合,http://l.cztvcloud.com/channels/lantian/SXwuyi1/720p.m3u8
 武义新闻综合,http://l.cztvcloud.com/channels/lantian/SXwuyi1/720p.m3u8?zzhed
 武汉教育,rtsp://111.48.34.138:1554/170000004112/99180001000000060000000000000369
@@ -2914,29 +2959,29 @@ NewTV武搏世界,http://175.24.134.198:1234/958475359
 永昌电视台,https://play.kankanlive.com/live/1652755738635915.m3u8
 江夏新闻综合,http://59.175.226.142:280/gb28181/xwzh.m3u8?zhubd
 江津新闻,http://222.179.155.21:1935/ch1.m3u8?zzhongqd
+江苏体育休闲,https://ysp.lml1971.ccwu.cc/js_jsxx/playlist.m3u8
 江苏体育休闲,http://gxlive.snrtv.com/sx7-SD.m3u8
 江苏体育休闲,http://106.52.119.159:1234/626064707
-江苏体育休闲,https://ysp.lml1971.ccwu.cc/js_jsxx/playlist.m3u8
-江苏国际,http://106.52.119.159:1234/626064674
 江苏国际,https://ysp.lml1971.ccwu.cc/js_jsgj/playlist.m3u8
 江苏国际,http://175.24.134.198:1234/626064674
-江苏城市,http://106.52.119.159:1234/626064714
+江苏国际,http://106.52.119.159:1234/626064674
 江苏城市,https://ysp.lml1971.ccwu.cc/js_jscs/playlist.m3u8
+江苏城市,http://106.52.119.159:1234/626064714
 江苏城市频道,http://121.237.245.192:8888/rtp/239.49.8.107:8000
 江苏城市频道,http://175.24.134.198:1234/626064714
-江苏影视,http://106.52.119.159:1234/626064697
 江苏影视,https://ysp.lml1971.ccwu.cc/js_jsys/playlist.m3u8
+江苏影视,http://106.52.119.159:1234/626064697
 江苏影视频道,http://175.24.134.198:1234/626064697
-江苏教育,http://106.52.119.159:1234/628008321
 江苏教育,https://ysp.lml1971.ccwu.cc/js_jsjy/playlist.m3u8
 江苏教育,http://175.24.134.198:1234/628008321
+江苏教育,http://106.52.119.159:1234/628008321
 江苏新闻,http://121.237.245.5:8888/rtp/239.49.8.120:8000
 江苏新闻,http://121.237.245.211:8888/rtp/239.49.8.120:8000
-江苏新闻,http://106.52.119.159:1234/626064693
 江苏新闻,https://ysp.lml1971.ccwu.cc/js_jsxw/playlist.m3u8
-江苏综艺,http://106.52.119.159:1234/626065193
+江苏新闻,http://106.52.119.159:1234/626064693
 江苏综艺,https://ysp.lml1971.ccwu.cc/js_jszy/playlist.m3u8
 江苏综艺,http://175.24.134.198:1234/626065193
+江苏综艺,http://106.52.119.159:1234/626065193
 江西公共农业,http://38.75.136.137:98/gslb/dsdqbv/jxtv5.m3u8?auth=test20251009
 江西公共农业,http://198.204.228.26/live/jxtv5.m3u8
 江西公共农业,http://173.208.212.130:8181/720p/jxtv5.m3u8
@@ -2970,16 +3015,16 @@ NewTV武搏世界,http://175.24.134.198:1234/958475359
 河北经济生活,http://60.4.28.14:8077/rtp/239.253.92.171:6001
 河北经济生活,http://tv.pull.hebtv.com/jishi/jingjishenghuo.m3u8?t=1893427200&k=ad907331c90d847d7e7ae51764d8a09a
 河北都市,http://60.4.28.14:8077/rtp/239.253.92.172:6002
-河北都市,http://tv.pull.hebtv.com/jishi/dushipindao.m3u8?t=1893427200&k=49867ab5d80a7564abaf8ee18868992f
 河北都市,https://ysp.lml1971.ccwu.cc/hb_hebeidushi/playlist.m3u8
+河北都市,http://tv.pull.hebtv.com/jishi/dushipindao.m3u8?t=1893427200&k=49867ab5d80a7564abaf8ee18868992f
 河南乡村,http://123.14.89.92:3333/hntv-152
 河南公共,http://1.197.250.223:9901/tsfile/live/1007_1.m3u8?key=txiptv&playlive=1&authid=0
 河南公共,http://124.77.81.21:1905/hntv-151
 河南新闻,http://219.156.82.219:4022/rtp/225.1.4.56:1085
 河南新闻,http://124.77.81.21:1905/hntv-149
 河南民生,http://125.43.244.220:9901/tsfile/live/1002_1.m3u8?key=txiptv&playlive=1&authid=0
-河南民生,http://124.77.81.21:1905/hntv-146
 河南民生,https://iptv.catvod.com/douyin/594830048
+河南民生,http://124.77.81.21:1905/hntv-146
 河南法治,http://124.77.81.21:1905/hntv-147
 河南电视剧,http://124.77.81.21:1905/hntv-148
 河南都市,http://125.43.244.220:9901/tsfile/live/1001_1.m3u8?key=txiptv&playlive=1&authid=0
@@ -3243,6 +3288,7 @@ NewTV武搏世界,http://175.24.134.198:1234/958475359
 湖州公共民生,http://hzcm-live.media.hugd.com/1e6b554b9ab74513958c0e1ffe664d22/9acaa7634309494cb29a85eb12136607.m3u8?auth_key=2272900830-9a2389b8bf4e49d580d4ad807423d326-0-ea78a5c7a678c436263582d368f5009e&amp;fbl=
 湖州公共民生,http://hzcm-live.media.hugd.com/1e6b554b9ab74513958c0e1ffe664d22/9acaa7634309494cb29a85eb12136607.m3u8?auth_key=2272900830-9a2389b8bf4e49d580d4ad807423d326-0-ea78a5c7a678c436263582d368f5009e
 湖州文化娱乐,http://hzcm-live.media.hugd.com/613c47f0ab0d4eaa98b21378d0db6ded/0051d31c9dd543a7825eea4e49675b2a.m3u8?auth_key=2277598059-0a5ebfa1c0dc4671b42a60810fc37039-0-fa625b7d1feab612062453c12e3c8887
+溧水新闻综合,http://175.24.134.198:1234/639737327
 滦平新闻,http://jwplay.hebyun.com.cn/live/LPTV001/1500k/tzwj_video.m3u8
 滨海新闻综合,http://traffic.jbh.tjbh.com/live/bhtv10/playlist.m3u8
 滨海新闻综合,http://1.94.31.214/php/qilu.php?id=wfbhxw
@@ -3348,6 +3394,7 @@ NewTV武搏世界,http://175.24.134.198:1234/958475359
 襄阳经济生活,https://34911-live.hlsplay.aodianyun.com/tv_radio_34911/tv_channel_2675.m3u8?auth_key=3341354196-0-0-4f57d23b9b993662753a7fcc254d244d&extra_key=DvfpyLJ32Vv8klXZFfP-IuLn8RqvXLeY1cyJjgBe8SL4ayNpI7gvFlgroM_-85oAJpNCVJbKFDvFkEhrbok3c1x_3s0yqt_jYRqUczWbiRGefRfLwgZaPDbUv0FS0c4Li6h03g-xAkuRHmAGMLa2n144WBXri9f7s2VqOvjmPjU
 襄阳经济生活,http://123.14.89.92:3333/relay/gdy-2675-1500.m3u8
 襄阳综合,http://123.14.89.92:3333/relay/gdy-3061-1500.m3u8
+西宁新闻,https://liveout.xntv.tv/a65jur/96iln2.m3u8
 西安丝路,https://xatv-yt.xiancity.cn/live/5/index.m3u8
 西安丝路,http://xatv-yt.xiancity.cn/live/5/index.m3u8
 西安戏剧影视,https://xatv-yt.xiancity.cn/live/4/index.m3u8
@@ -3399,9 +3446,9 @@ NewTV武搏世界,http://175.24.134.198:1234/958475359
 都市剧场,http://107.150.60.122/live/dsjchd.m3u8
 都市剧场,http://shangkeyou.9966.org:4001/rtp/239.253.254.98:8000
 都市剧场,http://192.151.150.154/live/dsjchd.m3u8
+都市剧场,http://120.238.84.45:9901/tsfile/live/1002_1.m3u8?key=txiptv&playlive=1&authid=0
 都市剧场,http://220.169.109.72:802/udp/239.76.254.74:9000$湖南电信11
 都市剧场,http://1.192.242.60:8188/rtp/239.16.20.38:10380$河南电信11
-都市剧场,http://120.238.84.45:9901/tsfile/live/1002_1.m3u8?key=txiptv&playlive=1&authid=0
 重庆影视,http://home.scanflove.com:7788/rtp/235.254.198.180:7980$重庆cmc3+
 重庆文体娱乐,http://home.scanflove.com:7788/rtp/235.254.198.187:7980$重庆cmc3+
 重庆新农村,http://home.scanflove.com:7788/rtp/235.254.198.186:7980$重庆cmc3+
@@ -3432,12 +3479,12 @@ NewTV武搏世界,http://175.24.134.198:1234/958475359
 金鹰卡通,http://220.169.100.41:10087/udp/239.76.246.107:1234
 金鹰卡通,http://139.213.240.6:4203/rtp/239.0.2.251:5670
 金鹰卡通,https://ysp.lml1971.ccwu.cc/mg_jykt/playlist.m3u8
+金鹰卡通,http://120.238.84.45:9901/tsfile/live/1036_1.m3u8?key=txiptv&playlive=1&authid=0
+金鹰卡通,http://gslbserv.itv.cmvideo.cn:80/5201381050640253101/1.m3u8?channel-id=ystenlive&Contentid=5201381050640253101&livemode=1&stbId=toShengfen&mode=1
 金鹰卡通,http://220.169.109.72:802/udp/239.76.253.107:9000$湖南电信11
 金鹰卡通,http://60.4.28.14:8077/rtp/239.253.92.163:8055$河北联通11
 金鹰卡通,http://1.192.242.60:8188/rtp/239.16.20.104:11040$河南电信11
 金鹰卡通,http://220.169.109.72:802/udp/239.76.246.107:1234$湖南电信12
-金鹰卡通,http://120.238.84.45:9901/tsfile/live/1036_1.m3u8?key=txiptv&playlive=1&authid=0
-金鹰卡通,http://gslbserv.itv.cmvideo.cn:80/5201381050640253101/1.m3u8?channel-id=ystenlive&Contentid=5201381050640253101&livemode=1&stbId=toShengfen&mode=1
 铜梁综合,http://183.64.174.171:40123/ch1.m3u8?zzhongqd
 镇江新闻综合,http://cm-wshls.homecdn.com/live/2aa50.m3u8
 镇江新闻综合,http://175.24.134.198:1234/639731783
@@ -3494,15 +3541,15 @@ NewTV武搏世界,http://175.24.134.198:1234/958475359
 黑龙江影视,http://112.99.195.122:65000/tsfile/live/1025_1.m3u8?key=txiptv&playlive=1&authid=0
 黑龙江影视,https://idclive.hljtv.com:4430/live/hljys_hd.m3u8$官网内置解码线路
 黑龙江文体,http://45.192.97.170:8880/play/165059.m3u8
+黑龙江文体,https://idclive.hljtv.com:4430/live/hljwy_hd.m3u8
 黑龙江文体,http://112.99.195.122:65000/tsfile/live/1026_1.m3u8?key=txiptv&playlive=1&authid=0
 黑龙江文体,https://idclive.hljtv.com:4430/live/hljwy_hd.m3u8$官网内置解码线路
-黑龙江文体,https://idclive.hljtv.com:4430/live/hljwy_hd.m3u8
 黑龙江新闻法治,http://45.192.97.170:8880/play/165058.m3u8
 黑龙江新闻法治,http://112.99.195.122:65000/tsfile/live/1028_1.m3u8?key=txiptv&playlive=1&authid=0
 黑龙江都市,http://45.192.97.170:8880/play/165057.m3u8
+黑龙江都市,https://idclive.hljtv.com:4430/live/dushi_hd.m3u8
 黑龙江都市,http://112.99.195.122:65000/tsfile/live/1027_1.m3u8?key=txiptv&playlive=1&authid=0
 黑龙江都市,https://idclive.hljtv.com:4430/live/dushi_hd.m3u8$官网内置解码线路
-黑龙江都市,https://idclive.hljtv.com:4430/live/dushi_hd.m3u8
 龙井,http://stream8.jlntv.cn/ljtv/sd/live.m3u8?zjild
 龙泉新闻综合,http://l.cztvcloud.com/channels/lantian/SXlongquan1/720p.m3u8
 龙游新闻综合,http://l.cztvcloud.com/channels/lantian/SXlongyou1/720p.m3u8
@@ -3532,13 +3579,14 @@ TVB星河,http://120.198.95.220:9901/tsfile/live/1005_1.m3u8?key=txiptv&playlive
 凤凰中文,http://220.169.100.41:10087/udp/239.76.246.134:1234$湖南电信22
 凤凰中文,http://220.169.100.41:10087/udp/239.76.253.134:9000
 凤凰中文,http://118.248.156.76:8889/udp/239.76.253.134:9000
-凤凰中文,http://220.169.109.72:802/udp/239.76.253.134:9000$湖南电信11
-凤凰中文,http://220.169.109.72:802/udp/239.76.246.134:1234$湖南电信12
+凤凰中文,http://101.35.240.114:88/phenix.php?id=fhzw
 凤凰中文,http://120.238.84.45:9901/tsfile/live/1007_1.m3u8?key=txiptv&playlive=1&authid=0
 凤凰中文,http://120.237.39.10:9901/tsfile/live/1037_1.m3u8?key=txiptv&playlive=1&down=1
 凤凰中文,http://120.198.95.220:9901/tsfile/live/1037_1.m3u8?key=txiptv&playlive=1&down=1$广东移动
 凤凰中文,http://120.238.84.45:9901/tsfile/live/1007_1.m3u8?key=txiptv&playlive=1&authid=0$广东移动
 凤凰中文,http://120.198.95.220:9901/tsfile/live/1037_1.m3u8?key=txiptv&playlive=1&down=1
+凤凰中文,http://220.169.109.72:802/udp/239.76.253.134:9000$湖南电信11
+凤凰中文,http://220.169.109.72:802/udp/239.76.246.134:1234$湖南电信12
 凤凰影视,http://221.7.175.154:8445/tsfile/live/1022_1.m3u8?key=txiptv&playlive=1&authid=0
 凤凰电影,http://221.7.175.154:8445/tsfile/live/1022_1.m3u8?key=txiptv
 凤凰资讯,http://183.236.161.115:8960/live1171.m3u8
@@ -3548,11 +3596,13 @@ TVB星河,http://120.198.95.220:9901/tsfile/live/1005_1.m3u8?key=txiptv&playlive
 凤凰资讯,http://220.169.100.41:10087/udp/239.76.246.135:1234$湖南电信22
 凤凰资讯,http://220.169.100.41:10087/udp/239.76.253.135:9000
 凤凰资讯,http://e3.woc.iiiya.cn:18888/rtp/239.61.2.183:9086
-凤凰资讯,http://220.169.109.72:802/udp/239.76.253.135:9000$湖南电信11
-凤凰资讯,http://220.169.109.72:802/udp/239.76.246.135:1234$湖南电信12
+凤凰资讯,http://101.35.240.114:88/phenix.php?id=fhzx
 凤凰资讯,http://120.237.39.10:9901/tsfile/live/1036_1.m3u8?key=txiptv&playlive=1&down=1
 凤凰资讯,http://120.198.95.220:9901/tsfile/live/1036_1.m3u8?key=txiptv&playlive=1&down=1$广东移动
 凤凰资讯,http://120.234.44.98:18180/TV00000000000000000009@HHZT$天威hh
+凤凰资讯,http://220.169.109.72:802/udp/239.76.253.135:9000$湖南电信11
+凤凰资讯,http://220.169.109.72:802/udp/239.76.246.135:1234$湖南电信12
+凤凰香港,http://101.35.240.114:88/phenix.php?id=fhhk
 凤凰香港,http://120.234.44.98:18180/TV00000000000000000024@HHZT$天威hh
 千禧经典,http://ksyun-hdllive.miglass.mi.com/live/uemxzduw9uuc9y56jx6ggv5ua6uu3v8jwub7hyb6ktbmpdjz6qe4vpewb5b9.flv
 娱乐新闻台,http://ksyun-hdllive.miglass.mi.com/live/83gngy9fajuygjxcu6pmp3mqyt4pg8urk5bqp2vn6d2tx6x2rkawnet2g68h.flv
@@ -3630,11 +3680,11 @@ NewTV超级体育,http://gslbserv.itv.cmvideo.cn:80/1000000004000007755/1.m3u8?c
 湖南快乐垂钓,http://59.174.161.9:4022/rtp/239.69.1.142:10488
 湖南快乐垂钓,http://220.169.109.72:802/udp/239.76.246.5:1234
 湖南快乐垂钓,http://116.52.173.148:1234/961930263
+湖南快乐垂钓,http://175.24.134.198:1234/961930263
+湖南快乐垂钓,http://114.240.228.159:7788/961930263
 湖南快乐垂钓,http://220.169.109.72:802/udp/239.76.253.5:9000$湖南电信11
 湖南快乐垂钓,http://1.192.242.60:8188/rtp/239.16.20.67:10670$河南电信11
 湖南快乐垂钓,http://220.169.109.72:802/udp/239.76.246.5:1234$湖南电信12
-湖南快乐垂钓,http://175.24.134.198:1234/961930263
-湖南快乐垂钓,http://114.240.228.159:7788/961930263
 睛彩竞技,http://111.196.133.116:20000/rtp/239.3.1.125:8001
 睛彩竞技,http://123.118.61.80:8686/rtp/239.3.1.125:8001$北京联通11
 睛彩篮球,http://123.118.61.80:8686/rtp/239.3.1.126:8001$北京联通11
@@ -3841,10 +3891,10 @@ CHC-动作电影,http://118.251.63.166:8888/udp/239.76.245.243:1234
 CHC-动作电影,http://220.169.100.41:10087/udp/239.76.252.243:9000$湖南电信21
 CHC-动作电影,http://116.52.173.148:1234/644368714
 CHC-动作电影,http://101.35.240.114:88/live.php?id=CHC动作电影
-CHC-动作电影,http://220.169.109.72:802/udp/239.76.252.243:9000$湖南电信11
-CHC-动作电影,http://220.169.109.72:802/udp/239.76.245.243:1234$湖南电信12
 CHC-动作电影,http://175.24.134.198:1234/644368714
 CHC-动作电影,http://120.238.84.45:9901/tsfile/live/1094_1.m3u8?key=txiptv&playlive=1&authid=0
+CHC-动作电影,http://220.169.109.72:802/udp/239.76.252.243:9000$湖南电信11
+CHC-动作电影,http://220.169.109.72:802/udp/239.76.245.243:1234$湖南电信12
 CHC-家庭影院,rtsp://111.48.34.138:1554/170000004112/99180001000000050000000000000522
 CHC-家庭影院,http://39.77.161.195:4002/rtp/239.253.254.152:8000
 CHC-家庭影院,http://39.77.161.195:4002/rtp/239.253.254.152:8000$山东联通11
@@ -3857,11 +3907,11 @@ CHC-家庭影院,http://118.251.63.166:8888/udp/239.76.252.241:9000
 CHC-家庭影院,http://192.151.150.154/live/chcjt.m3u8
 CHC-家庭影院,http://116.52.173.148:1234/644368373
 CHC-家庭影院,http://101.35.240.114:88/live.php?id=CHC家庭影院
-CHC-家庭影院,http://220.169.109.72:802/udp/239.76.252.241:9000$湖南电信11
-CHC-家庭影院,http://220.169.109.72:802/udp/239.76.245.241:1234$湖南电信12
 CHC-家庭影院,https://my5353.com/chc2
 CHC-家庭影院,http://175.24.134.198:1234/644368373
 CHC-家庭影院,http://120.238.84.45:9901/tsfile/live/1093_1.m3u8?key=txiptv&playlive=1&authid=0
+CHC-家庭影院,http://220.169.109.72:802/udp/239.76.252.241:9000$湖南电信11
+CHC-家庭影院,http://220.169.109.72:802/udp/239.76.245.241:1234$湖南电信12
 CHC-影迷电影,rtsp://111.48.34.138:1554/170000004112/99180001000000050000000000000539
 CHC-影迷电影,http://113.195.172.192:1808/hls/14/index.m3u8
 CHC-影迷电影,http://39.77.161.195:4002/rtp/239.253.254.154:8000$山东联通11
@@ -3873,10 +3923,10 @@ CHC-影迷电影,http://220.169.100.41:10087/udp/239.76.245.242:1234$湖南电�
 CHC-影迷电影,http://330459.xyz:8188/rtp/225.1.1.214:5002
 CHC-影迷电影,http://116.52.173.148:1234/952383261
 CHC-影迷电影,http://101.35.240.114:88/live.php?id=CHC影迷电影
-CHC-影迷电影,http://220.169.109.72:802/udp/239.76.252.242:9000$湖南电信11
-CHC-影迷电影,http://220.169.109.72:802/udp/239.76.245.242:1234$湖南电信12
 CHC-影迷电影,https://my5353.com/chc3
 CHC-影迷电影,http://175.24.134.198:1234/952383261
+CHC-影迷电影,http://220.169.109.72:802/udp/239.76.252.242:9000$湖南电信11
+CHC-影迷电影,http://220.169.109.72:802/udp/239.76.245.242:1234$湖南电信12
 NewTV中国功夫,http://gslbserv.itv.cmvideo.cn:80/5897056882324761054/1.m3u8?channel-id=ystenlive&Contentid=5897056882324761054&livemode=1&stbId=toShengfen&mode=1
 NewTV军事评论,http://gslbserv.itv.cmvideo.cn:80/5822616274253344775/1.m3u8?channel-id=ystenlive&Contentid=5822616274253344775&livemode=1&stbId=toShengfen&mode=1
 NewTV农业致富,http://gslbserv.itv.cmvideo.cn:80/6193684637634073625/1.m3u8?channel-id=ystenlive&Contentid=6193684637634073625&livemode=1&stbId=toShengfen&mode=1
@@ -3974,6 +4024,7 @@ NewTV睛彩青少,http://173.208.212.130:8181/720p/jcqs.m3u8
 求索纪录,http://38.75.136.137:98/gslb/dsdqpub/qsjl.m3u8?auth=testpub
 求索纪录,http://192.151.150.154/live/qsjl.m3u8
 求索纪录,http://www.893224162.xyz:8188/rtp/239.94.1.142:5140
+熊猫频道01,http://175.24.134.198:1234/609158151
 熊猫频道1,http://175.24.134.198:1234/608933610
 熊猫频道10,http://175.24.134.198:1234/609169285
 熊猫频道2,http://175.24.134.198:1234/608933640
@@ -4002,13 +4053,14 @@ NewTV睛彩青少,http://173.208.212.130:8181/720p/jcqs.m3u8
 金鹰纪实,http://112.109.206.234:9999/rtp/239.255.40.57:8208
 金鹰纪实,http://60.4.28.14:8077/rtp/239.253.92.103:6054$河北联通11
 金鹰纪实,https://ysp.lml1971.ccwu.cc/mg_jyjs/playlist.m3u8
+金鹰纪实,http://120.238.84.45:9901/tsfile/live/1059_1.m3u8?key=txiptv&playlive=1&authid=0
 金鹰纪实,http://220.169.109.72:802/udp/239.76.253.110:9000$湖南电信11
 金鹰纪实,http://1.192.242.60:8188/rtp/239.16.20.153:11530$河南电信11
 金鹰纪实,http://220.169.109.72:802/udp/239.76.246.110:1234$湖南电信12
-金鹰纪实,http://120.238.84.45:9901/tsfile/live/1059_1.m3u8?key=txiptv&playlive=1&authid=0
 
 财经频道,#genre#
 第一财经,https://ysp.lml1971.ccwu.cc/sh_diyicaijing/playlist.m3u8
+第一财经,https://iptv.catvod.com/douyin/diyicaijing
 
 生活频道,#genre#
 NewTV睛彩广场舞,http://198.204.228.26/live/jcgcw.m3u8
