@@ -3,13 +3,11 @@
 """rank_lite.py —— 同频道多线路的统一排序键。
 
 ★ 为什么改：
-    工作流跑在海外服务器上，首包耗时（细测速）只代表海外网络；用它排序会把
-    「海外 20ms、国内打不开」的中转源排到第一条。现在默认关掉测速（见
-    settings.txt），排序只剩三个稳定维度：
+    工作流只让通过网络源严格筛选的结果进入产物。排序使用三个稳定维度：
 
         (1) 本地优先    settings.txt 里 LOCAL_FIRST=1 时，local_tv.txt 的源排最前
         (2) 清晰度      SORT_HEIGHT=1 时，实测帧高高的在前（没测到的按 0 处理）
-        (3) 首包耗时    SORT_SPEED=1 时才参与（默认关闭，等价于保持上游顺序）
+        (3) 首包耗时    SORT_SPEED=1 时参与；本地源始终先于网络源
 
     三个维度都关闭时，键完全相同 → 稳定排序 → 原样保留上游/本地文件里的顺序，
     不再因为一次海外测速把好源挤走。
@@ -20,6 +18,10 @@
 import os
 
 import settings  # noqa: F401  确保 settings.txt 已写进 os.environ
+from canonical import canonical_name
+from grouping_common import (
+    VALID_SCHEMES, looks_like_m3u, parse_m3u_groups, parse_txt_groups,
+)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOCAL_FILE = settings.get("LOCAL_TV", "local_tv.txt")
@@ -27,38 +29,29 @@ LOCAL_FIRST = settings.flag("LOCAL_FIRST", True)
 SORT_HEIGHT = settings.flag("SORT_HEIGHT", False)
 SORT_SPEED = settings.flag("SORT_SPEED", False)
 
-_local_urls = None
+_local_entries = None
 
 
-def _parse_local_urls(text: str) -> set:
-    urls = set()
-    if "#EXTM3U" in text or "#EXTINF" in text:
-        for raw in text.splitlines():
-            line = raw.strip()
-            if line and not line.startswith("#"):
-                urls.add(line)
-        return urls
-    for raw in text.splitlines():
-        line = raw.strip()
-        if not line or line.startswith("#") or line.endswith("#genre#") or "," not in line:
-            continue
-        urls.add(line.rsplit(",", 1)[1].strip())
-    return urls
-
-
-def local_urls() -> set:
-    """local_tv.txt 里的全部地址（只读一次，失败退化为空集合）。"""
-    global _local_urls
-    if _local_urls is not None:
-        return _local_urls
-    _local_urls = set()
+def local_entries() -> set:
+    """本地节目的 (规范频道名, URL)，只读一次，供本地优先去重与排序共用。"""
+    global _local_entries
+    if _local_entries is not None:
+        return _local_entries
     path = LOCAL_FILE if os.path.isabs(LOCAL_FILE) else os.path.join(ROOT, LOCAL_FILE)
     try:
         with open(path, "r", encoding="utf-8", errors="ignore") as f:
-            _local_urls = _parse_local_urls(f.read())
+            text = f.read()
+        parsed = parse_m3u_groups(text) if looks_like_m3u(text) else parse_txt_groups(text)
+        _local_entries = {(canonical_name(nm, g), u) for g, nm, u in parsed
+                          if nm and u.startswith(VALID_SCHEMES)}
     except OSError:
-        pass
-    return _local_urls
+        _local_entries = set()
+    return _local_entries
+
+
+def local_urls() -> set:
+    """local_tv.txt 里的全部地址。"""
+    return {url for _, url in local_entries()}
 
 
 def rank_key(url: str, speed_results=None, heights=None) -> tuple:

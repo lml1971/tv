@@ -11,9 +11,8 @@
     · 同一 host 限流 + 瞬时失败重试，避免并发挤兑与抖动误删。
 
 缓存使用独立版本，旧版“HTTP 有响应即活”的结果不会迁移。成功缓存默认
-6 小时，失败缓存默认 15 分钟；预算未覆盖的条目由上层保守保留，下一轮再测。
+6 小时，失败缓存默认 15 分钟；预算未覆盖的条目由上层按策略处理，strict 下剔除。
 """
-import concurrent.futures as futures
 import json
 import os
 import random
@@ -361,7 +360,7 @@ def validate_urls(items, use_cache=True, workers=None, budget=None, max_items=No
     if max_items >= 0 and len(pending) > max_items:
         random.shuffle(pending)
         print(f"[VALIDATE] 待探测 {len(pending)} 条 > 上限 {max_items}，"
-              f"本轮随机采样 {max_items} 条（未覆盖项保守保留）")
+              f"本轮随机采样 {max_items} 条（未覆盖项由上层按策略处理）")
         pending = pending[:max_items]
 
     t0 = time.time()

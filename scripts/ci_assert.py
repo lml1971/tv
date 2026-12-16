@@ -13,7 +13,7 @@
     1. 名称唯一形态（阻断）：非茂哥TV 组内不允许残留 canonical 别名写法。
     2. 标准分组与白名单（阻断）：普通组必须标准，且每条仍可被目录规则识别。
     3. URL 唯一（阻断）：tv.txt 全文件不允许重复地址。
-    4. 速度顺序（阻断）：同组同频道的线路顺序必须符合缓存测速结果。
+    4. 严格测速与顺序（阻断）：网络源必须有合格实测，本地源优先且不参与测速。
     5. 茂哥TV 不变量（阻断）：分组存在、非空、置顶第一、顺序与 mgou_tv.txt 一致。
     6. 双格式一致性（阻断）：tv.m3u 与 tv.txt 的组名 / 条目 / 顺序完全一致。
     7. 环境警告（非阻断）：上游全挂时仅有茂哥TV；CI_STRICT=1 可升级为阻断。
@@ -24,13 +24,14 @@ import sys
 
 from collections import OrderedDict
 
+import settings
 from canonical import canonical_name
 from grouping_common import is_genre_line, clean_group_name, MGOU_GROUP
 from output import CANONICAL_GROUPS, classify_channel
 from local_tv import group_names as local_group_names
 from speed_test_lite import cached_results
 from probe_resolution import cached_heights
-from rank_lite import rank_key
+from rank_lite import rank_key, local_urls
 
 DEFAULT = "tv.txt"
 STRICT = os.environ.get("CI_STRICT", "0").lower() in ("1", "true", "yes")
@@ -52,7 +53,9 @@ def _load_txt(path: str):
     groups = OrderedDict()
     entries = []
     cur = None
-    for raw in open(path, encoding="utf-8", errors="ignore"):
+    with open(path, encoding="utf-8", errors="ignore") as f:
+        lines = f.read().splitlines()
+    for raw in lines:
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
@@ -73,7 +76,9 @@ def _load_m3u(path: str):
     """解析 m3u 为 [(group, name, url)...]（与 write_m3u 的写出格式对应）。"""
     entries = []
     cur_group, pending = "", None
-    for raw in open(path, encoding="utf-8", errors="ignore"):
+    with open(path, encoding="utf-8", errors="ignore") as f:
+        lines = f.read().splitlines()
+    for raw in lines:
         line = raw.strip()
         if not line:
             continue
@@ -94,7 +99,9 @@ def _load_mgou_names():
     if not os.path.exists(MGOU_FILE):
         return []
     names, started = [], False
-    for raw in open(MGOU_FILE, encoding="utf-8", errors="ignore"):
+    with open(MGOU_FILE, encoding="utf-8", errors="ignore") as f:
+        lines = f.read().splitlines()
+    for raw in lines:
         line = raw.strip()
         if not line:
             continue
@@ -149,9 +156,30 @@ def main():
     if duplicate_urls:
         failures.append(f"[去重] 重复 URL {len(duplicate_urls)} 个，示例：{duplicate_urls[:5]}")
 
-    # 4. 同频道顺序（阻断级）：排序规则见 rank_lite，无缓存时维度全同，自然通过
+    # 4. 严格测速 + 同频道顺序（阻断级）：本地和茂哥TV 免测，其余必须真实成功
     speed_results = cached_results([(nm, url) for _, nm, url in entries])
     heights = cached_heights([url for _, _, url in entries])
+    try:
+        lag_max = float(settings.get("LAG_MAX_SEC", "0") or 0)
+    except (ValueError, TypeError):
+        lag_max = 0.0
+    if lag_max > 0:
+        local_url_set = local_urls()
+        not_passed = []
+        for g, nm, url in entries:
+            if g == MGOU_GROUP or url in local_url_set:
+                continue
+            result = speed_results.get(url)
+            try:
+                rt = float(result["response_time"]) if result else None
+            except (KeyError, TypeError, ValueError):
+                rt = None
+            if not result or not result.get("ok") or rt is None or rt > lag_max:
+                not_passed.append(f"{g}/{nm}")
+        if not_passed:
+            failures.append(f"[严格测速] 存在失败、过慢或无有效实测的网络源 {len(not_passed)} 条："
+                            f"{'、'.join(not_passed[:10])}")
+
     by_channel = OrderedDict()
     for g, nm, url in entries:
         if g != MGOU_GROUP:
@@ -213,8 +241,8 @@ def main():
     print("=" * 60)
     print(f"  分组数        : {len(groups)}")
     print(f"  总条目        : {total}")
-    print(f"  双格式        : tv.txt 与 tv.m3u 完全一致")
-    print(f"  名称规范      : 无别名残留（CCTV / CGTN / CETV / CHC 均为唯一形态）")
+    print("  双格式        : tv.txt 与 tv.m3u 完全一致")
+    print("  名称规范      : 无别名残留（CCTV / CGTN / CETV / CHC 均为唯一形态）")
     for w in _WARN_MSGS:
         print(f"  ! {w} (warn, 非阻断；CI_STRICT=1 可升级为阻断)")
     print("=" * 60)

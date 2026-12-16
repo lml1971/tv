@@ -5,14 +5,12 @@
 ★ 目标：给每个节目挑出「开局最快」的源，且任何情况下都不能拖垮工作流。
 
   1. 首包测速，而不是只看响应头。
-     旧版用 HEAD：不少直播服务器不支持 HEAD（返回 403/405/400），
-     于是「能播但慢」的源被误判成失败、沉底，排序形同虚设。
-     现改为 GET 并只读首块数据（默认 1 字节，SPEED_READ_BYTES 可调），
-     以「首包到达耗时」近似播放器开局的卡顿时间；GET 被拒再回退 HEAD。
+     使用 GET 并只读首块数据（默认 1 字节，SPEED_READ_BYTES 可调），
+     以「首包到达耗时」近似播放器开局的卡顿时间。空响应、读取异常或
+     非成功状态都判失败，不再用 HEAD 响应冒充可播。
 
-  2. 排序键交给 rank_lite.rank_key 统一合成：
-     工作流在海外，首包耗时不代表国内体验，因此默认按 settings.txt 的
-     SORT_SPEED=0 关闭「按速度排序」（本模块仍可单独调用做测量）。
+  2. 排序键交给 rank_lite.rank_key 统一合成：本地源固定在前，网络源只在
+     严格筛选通过后按 settings.txt 的 SORT_SPEED 决定是否按首包耗时排序。
 
   3. 双预算：SPEED_MAX_ITEMS（条数）+ SPEED_BUDGET_SEC（时间），
      增量落盘缓存，job 被取消也保留已完成部分。
@@ -35,7 +33,6 @@ import time
 import random
 import urllib.request
 import urllib.error
-import concurrent.futures as futures
 
 import settings  # noqa: F401  先应用 settings.txt，再读下面的 SPEED_* 常量
 from bounded_pool import run_bounded
@@ -48,6 +45,7 @@ BUDGET_SEC = float(os.environ.get("SPEED_BUDGET_SEC", "240"))
 SAVE_EVERY = int(os.environ.get("SPEED_SAVE_EVERY", "200"))
 TTL_SEC = float(os.environ.get("SPEED_CACHE_TTL", str(3 * 24 * 3600)))
 READ_BYTES = max(1, int(os.environ.get("SPEED_READ_BYTES", "1")))
+CACHE_VERSION = 2  # v1 只拿响应头也算成功，严格筛选不得复用旧结果
 
 _OK = {200, 206, 301, 302, 303, 307, 308}
 _USER_AGENT = "Mozilla/5.0 (compatible; IPTV-Aggregator/2.0)"
@@ -78,18 +76,31 @@ _CACHE = _load_disk()
 
 
 def _cache_valid(entry) -> bool:
-    """旧版缓存无 ts 字段，视为有效以平滑迁移。"""
-    if not isinstance(entry, dict) or "ok" not in entry:
+    """只接受本版、带有效时间戳且未过期的结果；旧缓存必须重新实测。"""
+    if not isinstance(entry, dict) or "ok" not in entry or entry.get("v") != CACHE_VERSION:
         return False
-    ts = float(entry.get("ts") or 0)
-    if ts == 0 or TTL_SEC <= 0:
+    try:
+        ts = float(entry["ts"])
+    except (KeyError, TypeError, ValueError):
+        return False
+    if ts <= 0:
+        return False
+    if entry.get("ok"):
+        try:
+            if float(entry["response_time"]) < 0:
+                return False
+        except (KeyError, TypeError, ValueError):
+            return False
+    if TTL_SEC <= 0:
         return True
-    return (time.time() - ts) <= TTL_SEC
+    age = time.time() - ts
+    return 0 <= age <= TTL_SEC
 
 
-def _probe_once(url: str, method: str):
-    """单次探测；连接类失败返回 None，HTTP 响应返回结果字典。"""
+def _probe_once(url: str, method: str = "GET"):
+    """单次探测；连接失败返回 None，HTTP/首包结果返回字典。"""
     t0 = time.perf_counter()
+    status = None
     try:
         req = urllib.request.Request(url, method=method, headers={
             "User-Agent": _USER_AGENT,
@@ -98,38 +109,35 @@ def _probe_once(url: str, method: str):
         with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
             status = resp.status
             if method == "GET":
-                try:
-                    resp.read(READ_BYTES)  # ★ 首包：拿到即断，避免整段下载
-                except Exception:
-                    pass
+                body = resp.read(READ_BYTES)  # 必须真正取得首包，空响应不算可用
+                if not body:
+                    return {"response_time": round(time.perf_counter() - t0, 3),
+                            "ok": False, "status": status, "reason": "empty",
+                            "ts": time.time(), "v": CACHE_VERSION}
     except urllib.error.HTTPError as e:
-        # 服务器有响应（403/405/404…）：记录状态，按 _OK 判定可达与否
         status = e.code
     except Exception:
-        return None
+        if status is None:
+            return None
+        return {"response_time": round(time.perf_counter() - t0, 3),
+                "ok": False, "status": status, "reason": "read",
+                "ts": time.time(), "v": CACHE_VERSION}
     rt = round(time.perf_counter() - t0, 3)
-    return {"response_time": rt, "ok": status in _OK, "status": status, "ts": time.time()}
+    return {"response_time": rt, "ok": status in _OK, "status": status,
+            "reason": "ok" if status in _OK else f"http_{status}",
+            "ts": time.time(), "v": CACHE_VERSION}
 
 
 def _probe(url: str) -> dict:
-    """首包测速：GET 读首块数据（近似播放器开局取流耗时），仅当服务器
-    明确拒绝 GET（405/501）时才回退 HEAD 再试一次。
-
-    · 读到首包 / 仅拿到响应头 → ok 取决于状态码，response_time=首包耗时
-    · 连接失败 / DNS 失败 / 超时 → ok=False，response_time=None
-    · 任何异常都在此吞掉，绝不向上抛，保证测速永远不拖垮工作流
-    """
+    """GET 首包测速；空包、读取异常、HTTP 错误及超时均为失败。"""
     try:
-        data = _probe_once(url, "GET")
-        if data is None:
-            return {"response_time": None, "ok": False, "status": None, "ts": time.time()}
-        if not data["ok"] and data.get("status") in (405, 501):
-            alt = _probe_once(url, "HEAD")
-            if alt is not None and alt["ok"]:
-                return alt
-        return data
+        data = _probe_once(url)
+        if data is not None:
+            return data
     except Exception:
-        return {"response_time": None, "ok": False, "status": None, "ts": time.time()}
+        pass
+    return {"response_time": None, "ok": False, "status": None,
+            "reason": "network", "ts": time.time(), "v": CACHE_VERSION}
 
 
 def _uniq_urls(items):
@@ -140,8 +148,8 @@ def _uniq_urls(items):
 def cached_results(items):
     """只读缓存，绝不发起网络请求；返回有效缓存项 {url: entry}。
 
-    供「不测速也要按上次结果排序」的场景（快速通道 / 最终规范化）使用，
-    零网络、零线程、不会阻塞，任何异常都退化为空结果。
+    供 DISABLE_SPEED 调试和最终规范化复算使用；零网络、零线程、不会阻塞。
+    严格筛选下没有有效缓存即视为未通过，任何异常都退化为空结果。
     """
     try:
         out = {}
@@ -196,8 +204,8 @@ def speed_test(items, workers=None, timeout=None, use_cache=True,
             nonlocal done
             done += 1
             if isinstance(data, Exception) or not isinstance(data, dict):
-                data = {"response_time": None, "ok": False,
-                        "status": None, "ts": time.time()}
+                data = {"response_time": None, "ok": False, "status": None,
+                        "reason": "exception", "ts": time.time(), "v": CACHE_VERSION}
             data.setdefault("ts", time.time())
             _CACHE[url] = data
             results[url] = data

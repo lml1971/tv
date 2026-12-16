@@ -39,8 +39,8 @@ permissions:
 env:
   PYTHONUNBUFFERED: "1"
   FORCE_KEEP: "true"
-  # ★ 细测速 / 清晰度排序 / 死链剔除策略统一在仓库根目录 settings.txt 里改，
-  #   这里不再重复设置 MIN_HEIGHT 等开关（settings.txt 优先，避免两处打架）。
+  # ★ 网络源内容校验 / 严格测速 / 排序策略统一在根目录 settings.txt；
+  #   本地节目只参与分组，任何阶段都不进入校验、抓流或测速队列。
   # ★ 无效源剔除参数（阶段 A 使用）
   VALIDATE_TIMEOUT: "5"       # 单条 URL 全部子请求共享的总超时（秒）
   VALIDATE_WORKERS: "32"      # 全局并发线程数
@@ -82,16 +82,16 @@ jobs:
 
       # ==========================================================
       #  阶段 A · 快速通道
-      #  不抓流、不联网测速，先产出合法列表；通过断言后才推送 tv.txt。
-      #  这是"保命"通道：无论阶段 B 是否超时/失败，都保留阶段 A 的可用列表。
+      #  不抓流，但网络源必须完成内容校验和严格测速；本地源免测。
+      #  这是"保命"通道：无论阶段 B 是否超时/失败，都只保留阶段 A 的已筛列表。
       # ==========================================================
 
-      - name: A1 聚合（不抓流 / 不联网测速）
+      - name: A1 聚合（内容校验 / 网络源严格测速）
         id: fast_aggregate
         env:
           EARLY_WRITE: "false"    # 快速阶段无高风险步骤，最终写出一次即可
           DISABLE_PROBE: "1"
-          DISABLE_SPEED: "1"
+          DISABLE_SPEED: "0"    # 快速通道也必须实测网络源，禁止发布未筛选节目
           VALIDATE_BUDGET_SEC: "240"  # HTTP 状态 + 媒体内容 / M3U8 分片校验总预算
           MAX_RETRY: "1"
           REQUEST_TIMEOUT: "15"
@@ -111,7 +111,7 @@ jobs:
           python scripts/normalize_tv.py
           [ -s tv.m3u ] || { echo "::error::tv.m3u 缺失"; exit 1; }
 
-      - name: A3 断言（分组 / URL 唯一 / 速度顺序 / 双格式）
+      - name: A3 断言（严格测速 / 本地优先 / 分组 / 双格式）
         id: fast_check
         run: python scripts/ci_assert.py tv.txt
 
@@ -123,10 +123,10 @@ jobs:
       # ==========================================================
       #  阶段 B · 增强通道（可选）
       #  复用阶段 A 的中间快照，不重复抓取；命中缓存的校验不重复请求。
-      #  继续覆盖 A 未测源，再做分辨率实测 + 测速；任何失败都保留 A 的产物。
+      #  复用有效缓存，再做分辨率实测与严格筛选；任何失败都保留 A 的已筛产物。
       # ==========================================================
 
-      - name: B1 严格校验 + 抓流实测（细测速 / 清晰度排序见 settings.txt）
+      - name: B1 严格校验 + 抓流实测 + 网络源测速筛选
         if: github.event.inputs.enable_enhance != 'false'
         continue-on-error: true
         timeout-minutes: 30      # ★ 超时兜底：测速/探测再慢也不会拖垮整个 job
@@ -142,7 +142,7 @@ jobs:
           FIRST_PROBE_MAX_ITEMS: "1200"  # 每频道默认首源出图校验上限（仅开关打开时用）
           FIRST_PROBE_BUDGET_SEC: "600"  # 首源出图校验预算（10分钟）
           PROBE_FAIL_CACHE_TTL: "21600"  # 抓流失败只缓存6小时，避免长期误删
-          # ★ 测速相关参数（SPEED_*）都在 settings.txt 里，默认 SORT_SPEED=0 不测速
+          # ★ SPEED_* 与 LAG_MAX_SEC 均在 settings.txt；本地源不会进入测速队列
         run: |
           [ -s .aggregate-input.txt ] || { echo "::warning::缺少增强输入，保留阶段 A 产物"; exit 1; }
           python scripts/aggregate.py --in .aggregate-input.txt --out tv.txt

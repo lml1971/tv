@@ -22,7 +22,6 @@ import json
 import time
 import random
 import subprocess
-import concurrent.futures as futures
 
 from bounded_pool import run_bounded
 
@@ -126,7 +125,8 @@ class ProbeCache:
         self._dirty = 0
         if path and os.path.exists(path):
             try:
-                self._mem = json.loads(open(path, encoding="utf-8").read())
+                with open(path, encoding="utf-8") as f:
+                    self._mem = json.load(f)
             except (json.JSONDecodeError, OSError):
                 self._mem = {}
         if not isinstance(self._mem, dict):

@@ -18,15 +18,17 @@ if [ ! -s tv.txt ]; then
   exit 1
 fi
 
-git config user.name  "github-actions[bot]"
-git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-git add -f tv.txt
-[ -f tv.m3u ] && git add -f tv.m3u
+git config user.name  "github-actions[bot]" || exit 1
+git config user.email "41898282+github-actions[bot]@users.noreply.github.com" || exit 1
+git add -f tv.txt || exit 1
+if [ -f tv.m3u ]; then
+  git add -f tv.m3u || exit 1
+fi
 if git diff --cached --quiet; then
   echo "::notice::无变化，跳过提交"
   exit 0
 fi
-git commit -m "${msg} [$(date -u +%Y-%m-%dT%H:%M:%SZ)]"
+git commit -m "${msg} [$(date -u +%Y-%m-%dT%H:%M:%SZ)]" || exit 1
 
 abort_rebase() {
   git rebase --abort >/dev/null 2>&1 || true
@@ -81,9 +83,12 @@ for i in 1 2 3 4 5; do
   if sync_and_push; then
     echo "推送成功"
     exit 0
+  else
+    rc=$?
   fi
-  rc=$?
-  [ "$rc" -eq 2 ] && exit 1
+  if [ "$rc" -eq 2 ]; then
+    exit 1
+  fi
   echo "推送失败，第 $i 次重试..."
   [ "$i" -lt 5 ] && sleep 3
 done

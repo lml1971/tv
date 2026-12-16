@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""aggregate.py —— 多源聚合、语义分组、URL 去重与测速择优。
+"""aggregate.py —— 多源聚合、语义分组、URL 去重与严格测速筛选。
 
 核心约束：
     ★ 分组统一由 output.classify_channel 判定；无法可靠分组的节目直接舍弃。
-    ★ 所有来源的同一标准组直接合并，不再给同名组加序号。
-    ★ 按完整 URL 全局去重；同频道不同 URL 保留，并按首包速度排序。
-    ★ 无效源剔除、分辨率探测和测速均有超时/预算，测速异常不阻断聚合。
+    ★ 本地节目只参与分组，不参与内容校验、抓流或测速；同 URL 始终保留本地条目。
+    ★ 网络节目必须通过内容校验和首包测速；失败、超时、过慢或未测的一律舍弃。
+    ★ 测速可用节目排在同频道本地节目之后，再按首包耗时排序。
     ★ 茂哥TV 只认 mgou_tv.txt，保持人工顺序并置顶。
     ★ --snapshot 保存已清洗但未归一的中间条目，供增强阶段复用，
       避免二次抓取，也保留分辨率标签供 ffprobe 实测。
@@ -63,8 +63,6 @@ DELETE_MODE = settings.get("DELETE_MODE", "definitive").strip().lower()
 _LOCAL_URLS = set()
 # 本地节目里「模板中没有规则」的分组：url -> 组名，产物中原样保留该分组
 _LOCAL_FORCED_GROUPS = {}
-# 本轮校验是否完全没有收到有效 HTTP 响应，供后续出图校验避免二次误删
-_NETWORK_ONLY_VALIDATION = False
 
 
 # ==================== [1] 抓取与解析（自动识别 txt / m3u）====================
@@ -234,7 +232,8 @@ def aggregate(sources):
 # ==================== [2] 黑名单与组名处理 ====================
 
 def _read_text(path: str) -> str:
-    data = open(path, "rb").read()
+    with open(path, "rb") as f:
+        data = f.read()
     try:
         return data.decode("utf-8")
     except UnicodeDecodeError:
@@ -373,8 +372,8 @@ def _label_height(nm: str) -> int:
 def _load_local_items():
     """读取本地节目文件，返回 ([(组名, 频道名, 地址)], {url: 强制分组})。
 
-    这些是用户在自己网络里实测过的源：会与上游节目一起聚合分组，排在每个
-    频道最前面（settings.txt 里 LOCAL_FIRST=1），且不参与死链剔除与清晰度门槛。
+    这些是用户在自己网络里实测过的源：只与上游节目一起聚合分组，排在每个
+    频道最前面，不参与内容校验、抓流、清晰度门槛或测速。相同 URL 保留本地条目。
     分组规则见 local_tv.py：标准分组照常重新归类，非标准分组原样保留。
     """
     try:
@@ -394,16 +393,13 @@ def _load_local_items():
 
 
 def validate_stage(items):
-    """剔除无效节目源（http/https 才能探测；rtp/rtsp/udp 保守保留）。
+    """本地源直接保留；网络 HTTP 源按 DELETE_MODE 校验。
 
-    ★ 工作流跑在海外服务器：深度校验判死不等于国内不能播。因此默认
-      DELETE_MODE=definitive 只删「彻底死链」（404/410、域名解析失败、
-      明确返回网页错误页），超时 / 403 / 502 等一律保留。
+    strict 模式下，校验失败和预算未覆盖的网络源都剔除，不再因整批网络故障
+    而放开保留。definitive 仍可用于只需要保守剔除彻底死链的本地调试。
     """
-    global _NETWORK_ONLY_VALIDATION
-    _NETWORK_ONLY_VALIDATION = False
     if os.environ.get("DISABLE_VALIDATE", "0") == "1":
-        print("[VALIDATE] 已关闭（DISABLE_VALIDATE=1），跳过剔除")
+        print("[VALIDATE] 已关闭（DISABLE_VALIDATE=1），跳过内容校验")
         return items, 0
     if DELETE_MODE == "off":
         print("[VALIDATE] 策略=off，一条都不删")
@@ -411,25 +407,19 @@ def validate_stage(items):
 
     http_items = [(g, nm, u) for g, nm, u in items if u.startswith(HTTP_SCHEMES)]
     other_items = [(g, nm, u) for g, nm, u in items if not u.startswith(HTTP_SCHEMES)]
-    results = validate_urls([(nm, u) for _, nm, u in http_items])
-    # 整批都是无 HTTP 状态的网络失败时，不能把「本机网络/代理整体不可用」
-    # 误判成所有源都死了；否则 strict 会把节目单清空。混合结果仍按严格策略处理。
-    if (DELETE_MODE == "strict" and results and
-            all(not info.get("alive") and info.get("status") is None and
-                info.get("reason") in {"network", "timeout", "exception"}
-                for info in results.values())):
-        print(f"[VALIDATE] {len(results)} 条均为网络层失败，未收到任何有效 HTTP 响应；"
-              "本次跳过剔除，保留原始源（请检查本机网络/代理）")
-        _NETWORK_ONLY_VALIDATION = True
-        return items, 0
+    network_http = [item for item in http_items if item[2] not in _LOCAL_URLS]
+    results = validate_urls([(nm, u) for _, nm, u in network_http])
     kept, dropped, kept_unknown = list(other_items), 0, 0
     for g, nm, u in http_items:
-        info = results.get(u)
         if u in _LOCAL_URLS:
-            kept.append((g, nm, u))          # 本地实测源永不剔除
+            kept.append((g, nm, u))
             continue
+        info = results.get(u)
         if info is None:
-            kept.append((g, nm, u))          # 预算未覆盖：保守保留
+            if DELETE_MODE == "strict":
+                dropped += 1
+            else:
+                kept.append((g, nm, u))
             continue
         should_drop = (not info.get("alive")) if DELETE_MODE == "strict" \
             else is_definitively_dead(info)
@@ -439,8 +429,9 @@ def validate_stage(items):
         if not info.get("alive"):
             kept_unknown += 1
         kept.append((g, nm, u))
-    print(f"[VALIDATE] 策略={DELETE_MODE}，剔除 {dropped} 条彻底死链"
-          f"（外网不可达但保留 {kept_unknown} 条，国外打不开国内可能能播）")
+    print(f"[VALIDATE] 策略={DELETE_MODE}，剔除 {dropped} 条无效网络源"
+          f"（本地免校验 {len(http_items) - len(network_http)} 条，"
+          f"保守保留未知结果 {kept_unknown} 条）")
     return kept, dropped
 
 
@@ -520,6 +511,8 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
     if os.environ.get("DISABLE_PROBE") != "1":
         seen_url, to_probe = set(), []
         for g, nm, url in other:
+            if url in _LOCAL_URLS:
+                continue                       # 本地源只分组，不抓流
             if _TAG_RE.search(nm) and url not in seen_url:
                 seen_url.add(url)
                 to_probe.append((nm, url))
@@ -565,9 +558,7 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
         print(f"[INFO] 清晰度门槛 <{MIN_HEIGHT}p 舍弃 {below} 条"
               f"（保守保留无标注 {kept_fb} 条）")
 
-    # ---- [阶段 4] 本机测速（速度排序或卡顿剔除任一开启时执行）----
-    # ★ 工作流在海外服务器，默认 SORT_SPEED=0、LAG_MAX_SEC=0，完全不测速。
-    #   桌面版由用户在自己网络里运行，可分别选择是否按速度排序、是否剔除卡顿。
+    # ---- [阶段 4] 网络源测速：本地 URL 在入队前排除 ----
     try:
         lag_max = float(settings.get("LAG_MAX_SEC", "0") or 0)
     except (ValueError, TypeError):
@@ -578,62 +569,63 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
     if need_speed:
         seen, all_urls = set(), []
         for g, nm, url in other:
-            if url not in seen:
-                seen.add(url)
-                all_urls.append((f"{g}|{nm}", url))
+            if url in _LOCAL_URLS or url in seen:
+                continue
+            seen.add(url)
+            all_urls.append((f"{g}|{nm}", url))
         try:
             if os.environ.get("DISABLE_SPEED") == "1":
                 speed_results = cached_speed_results(all_urls)
-                if speed_results:
-                    print(f"[SPEED] 已关闭网络测速，按缓存为 {len(speed_results)} 条源排序")
+                print(f"[SPEED] 已关闭网络测速，仅使用本版有效缓存 {len(speed_results)} 条")
             else:
                 speed_results = lite_speed_test(all_urls)
         except Exception as e:
-            print(f"[WARN] 测速异常，跳过择优: {e}", file=sys.stderr)
+            print(f"[WARN] 测速异常，本轮网络源按未通过处理: {e}", file=sys.stderr)
     else:
-        print("[SPEED] 速度排序与卡顿剔除均关闭：不测速")
+        print("[SPEED] 速度排序与严格筛选均关闭：不测速")
 
-    # ---- [阶段 4a] 卡顿剔除（LAG_MAX_SEC>0 且已测速时启用）----
-    # 本地网络下，首包耗时近似播放器开局卡顿：http 源中「测速失败 / 首包超过阈值 /
-    # 未被测到」的一律判定为预测卡顿并删除；rtp/rtsp/udp 组播源无法 http 测速，保守保留。
-    # 测速也采用同样的故障保护：全部连 HTTP 状态都没拿到时，卡顿剔除没有
-    # 可靠依据，不能把整批源删空；有成功或明确 HTTP 响应时仍按阈值处理。
-    all_speed_network = bool(speed_results) and all(
-        not r.get("ok") and r.get("status") is None for r in speed_results.values())
-    if lag_max > 0 and all_speed_network:
-        print(f"[LAG] {len(speed_results)} 条均为无状态网络失败，跳过卡顿剔除，保留原始源")
-    elif lag_max > 0 and speed_results:
+    # ---- [阶段 4a] 严格筛选（LAG_MAX_SEC>0）----
+    # 本地源无条件保留；其余源必须确实拿到首包且不超过阈值。测速整体异常、
+    # 预算未覆盖及无法 HTTP 测速的 rtp/rtsp/udp 网络源同样剔除，不再故障放行。
+    if lag_max > 0:
         before = len(other)
         kept = []
         drop_fail = drop_slow = drop_untested = 0
         for g, nm, url in other:
+            if url in _LOCAL_URLS:
+                kept.append((g, nm, url))
+                continue
             if not url.startswith(HTTP_SCHEMES):
-                kept.append((g, nm, url))          # 组播源保留
+                drop_untested += 1
                 continue
             r = speed_results.get(url)
             if r is None:
-                drop_untested += 1                 # 未测到=不可靠，删
+                drop_untested += 1
                 continue
-            if not r.get("ok"):
-                drop_fail += 1                     # 测速失败=卡顿/死链，删
+            try:
+                rt = float(r["response_time"]) if r.get("ok") else None
+            except (KeyError, TypeError, ValueError):
+                rt = None
+            if rt is None:
+                drop_fail += 1
                 continue
-            rt = r.get("response_time")
-            if rt is not None and rt > lag_max:
-                drop_slow += 1                     # 首包过慢=预测卡顿，删
+            if rt > lag_max:
+                drop_slow += 1
                 continue
             kept.append((g, nm, url))
         other = kept
-        print(f"[LAG] 卡顿剔除 {before - len(other)} 条"
-              f"（测速失败 {drop_fail}、首包>{lag_max}s {drop_slow}、未测 {drop_untested}），"
-              f"保留 {len(other)} 条")
+        print(f"[SPEED-STRICT] 剔除 {before - len(other)} 条网络源"
+              f"（失败 {drop_fail}、首包>{lag_max}s {drop_slow}、未测/不支持 {drop_untested}），"
+              f"保留 {len(other)} 条（含本地免测源）")
 
     # ---- [阶段 4b] 默认首源出图校验（仅当 settings.txt 里 FIRST_SOURCE_PROBE=1）----
-    # 海外 ffprobe 探测国内源容易误判，默认关闭；开启后仅剔除已实际探测失败的源。
+    # 只校验通过网络源严格筛选后的首源，本地源不抓流。
     if (settings.flag("FIRST_SOURCE_PROBE", False) and
-            os.environ.get("DISABLE_PROBE") != "1" and
-            not _NETWORK_ONLY_VALIDATION and not all_speed_network):
+            os.environ.get("DISABLE_PROBE") != "1"):
         by_channel = OrderedDict()
         for g, nm, url in other:
+            if url in _LOCAL_URLS:
+                continue
             key = (g, canonical_name(nm, g))
             urls = by_channel.setdefault(key, [])
             if url not in urls:
@@ -714,7 +706,7 @@ def main():
             _bootstrap(args.outfile, mgou_items)
         sources_items = aggregate(sources)
 
-    # ---- 本地节目：最先入场（去重时先占位），与上游节目一起聚合分组 ----
+    # ---- 本地节目：只参与分组；最先入场，同 URL 去重时保留本地条目 ----
     global _LOCAL_URLS, _LOCAL_FORCED_GROUPS
     local_items, local_forced = _load_local_items()
     _LOCAL_URLS = {u for _, _, u in local_items}

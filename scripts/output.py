@@ -20,7 +20,7 @@ import urllib.parse
 from collections import OrderedDict
 
 from canonical import canonical_name, is_known_alias
-from rank_lite import rank_key
+from rank_lite import rank_key, local_entries
 
 M3U_HEAD = "#EXTM3U"
 CENTRAL_GROUP = "央视频道"
@@ -231,10 +231,10 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
     """把扁平 [(组名, 频道名, 地址), ...] 组装成唯一、有序的标准分组。
 
     归类先于去重：无法归类的条目直接舍弃，不能占用 URL；之后按完整 URL
-    全局去重，茂哥TV 置顶区优先，其余保留首次出现的可归类条目。不同 URL
-    即使属于同一频道也全部保留，并按 rank_lite.rank_key 排序（本地节目优先
-    → 实测清晰度 → 首包耗时；后两者受 settings.txt 开关控制，全关时保持
-    上游原始顺序）。调用方负责提前 canonical 归一频道名。
+    全局去重，茂哥TV 置顶区优先，普通条目中同 URL 始终保留本地版本，其余
+    保留首次出现的可归类条目。不同 URL 即使属于同一频道也全部保留，并按
+    rank_lite.rank_key 排序（本地节目优先 → 实测清晰度 → 首包耗时）。
+    调用方负责提前 canonical 归一频道名。
 
     forced_groups: {url: 组名} —— 本地节目里「模板中没有规则」的分组，
     原样保留成独立分组（排在标准分组之后），不参与语义归类。
@@ -252,6 +252,17 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
             continue
         seen_urls.add(url)
         pinned.append((nm, url))
+
+    # 不依赖调用方的入场顺序：稳定地把本地条目放到同 URL 网络条目前，
+    # 无法归类的本地条目仍不会阻塞后续可归类的网络条目。
+    items = list(items)
+    local_entry_set = local_entries()
+    if local_entry_set:
+        local_items = [item for item in items
+                       if (canonical_name(item[1], item[0]), item[2]) in local_entry_set]
+        network_items = [item for item in items
+                         if (canonical_name(item[1], item[0]), item[2]) not in local_entry_set]
+        items = local_items + network_items
 
     buckets = OrderedDict()
     ungrouped_count = 0
