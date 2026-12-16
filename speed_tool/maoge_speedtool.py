@@ -20,7 +20,7 @@ import urllib.request
 import zipfile
 
 APP_NAME = "茂哥TV 直播源测速工具"
-APP_VERSION = "1.0.5"
+APP_VERSION = "1.0.6"
 SOURCE_SUFFIXES = {".txt", ".m3u", ".m3u8"}
 NON_SOURCE_FILES = {
     "settings.txt", "sources.txt", "channel_alias.txt", "channel_groups.txt",
