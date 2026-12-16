@@ -38,6 +38,7 @@ import urllib.error
 import concurrent.futures as futures
 
 import settings  # noqa: F401  先应用 settings.txt，再读下面的 SPEED_* 常量
+from bounded_pool import run_bounded
 
 TIMEOUT = float(os.environ.get("SPEED_TIMEOUT", "2"))
 CACHE_FILE = os.environ.get("SPEED_CACHE", "speed_cache.json")
@@ -190,33 +191,23 @@ def speed_test(items, workers=None, timeout=None, use_cache=True,
         print(f"[SPEED] 本轮首包探测 {len(pending)} 条：并发 {workers}，"
               f"单条上限 {TIMEOUT}s，总预算 {budget:.0f}s")
         deadline = t0 + budget
-        ex = futures.ThreadPoolExecutor(max_workers=workers)
-        try:
-            fut_map = {ex.submit(_probe, u): u for u in pending}
-            for fut in futures.as_completed(fut_map):
-                u = fut_map[fut]
-                done += 1
-                try:
-                    data = fut.result()
-                except Exception:
-                    data = {"response_time": None, "ok": False,
-                            "status": None, "ts": time.time()}
-                if not isinstance(data, dict):
-                    data = {"response_time": None, "ok": False,
-                            "status": None, "ts": time.time()}
-                data.setdefault("ts", time.time())
-                _CACHE[u] = data
-                results[u] = data
-                if done % SAVE_EVERY == 0 and use_cache:
-                    _save_disk(_CACHE)
-                if time.time() > deadline:
-                    print(f"[SPEED] 时间预算耗尽，剩余 {len(pending) - done} 条留待下次")
-                    for f in fut_map:
-                        f.cancel()
-                    break
-        finally:
-            # ★ 不阻塞等待：预算耗尽时立即返回，避免拖住工作流
-            ex.shutdown(wait=False, cancel_futures=True)
+
+        def handle_result(url, data):
+            nonlocal done
+            done += 1
+            if isinstance(data, Exception) or not isinstance(data, dict):
+                data = {"response_time": None, "ok": False,
+                        "status": None, "ts": time.time()}
+            data.setdefault("ts", time.time())
+            _CACHE[url] = data
+            results[url] = data
+            if done % SAVE_EVERY == 0 and use_cache:
+                _save_disk(_CACHE)
+            return time.time() <= deadline
+
+        done, stopped = run_bounded(pending, _probe, workers, handle_result)
+        if stopped and done < len(pending):
+            print(f"[SPEED] 时间预算耗尽，剩余 {len(pending) - done} 条留待下次")
 
     if use_cache:
         _save_disk(_CACHE)

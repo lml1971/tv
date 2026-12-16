@@ -105,14 +105,14 @@ def default_options():
         "lag_filter": True,
         "lag_max_sec": 2.0,
         "speed_timeout": 3.0,
-        "speed_workers": 32,
+        "speed_workers": 8,
         "speed_budget_sec": 1800,
         "speed_max_items": -1,
         "validate_timeout": 5.0,
-        "validate_workers": 32,
+        "validate_workers": 8,
         "validate_budget_sec": 300,
         "probe_timeout": 8.0,
-        "probe_workers": 8,
+        "probe_workers": 2,
         "probe_budget_sec": 900,
         "clear_cache": False,
         "open_output": True,
@@ -258,6 +258,14 @@ def run_pipeline(cfg):
     """在独立进程中执行，避免重复运行时受到模块缓存和工作目录影响。"""
     configure_output()
     validate_options(cfg)
+    # 老版本配置可能保存了 32/8 等高并发；有界队列控制任务数，这里再限制
+    # 实际并发，尤其避免多个 ffprobe 子进程同时占满内存。
+    safe_limits = {"speed_workers": 16, "validate_workers": 16, "probe_workers": 2}
+    for key, limit in safe_limits.items():
+        requested = int(cfg[key])
+        if requested > limit:
+            cfg[key] = limit
+            print(f"[资源] {key}={requested} 过高，本次自动降为 {limit}", flush=True)
     output = Path(cfg["output_dir"]).expanduser().resolve()
     output.mkdir(parents=True, exist_ok=True)
     os.chdir(output)
@@ -372,6 +380,11 @@ def self_test():
 def open_folder(path):
     path = Path(path)
     path.mkdir(parents=True, exist_ok=True)
+    open_file(path)
+
+
+def open_file(path):
+    path = Path(path)
     if os.name == "nt":
         os.startfile(str(path))
     elif sys.platform == "darwin":
@@ -390,6 +403,8 @@ class DesktopApp:
         self.root = root
         self.process = None
         self.events = queue.Queue()
+        self.log_file = None
+        self.log_handle = None
         self.source_files = []
         self.listed_input = None
         self.stopping = False
@@ -566,6 +581,7 @@ class DesktopApp:
         self.stop_button.pack(side="left", padx=8)
         ttk.Button(controls, text="打开输出目录",
                    command=lambda: open_folder(self.vars["output_dir"].get())).pack(side="left")
+        ttk.Button(controls, text="打开日志", command=self.open_log).pack(side="left", padx=8)
         ttk.Label(controls, textvariable=self.status).pack(side="left", padx=12)
         self.progress = ttk.Progressbar(outer, mode="indeterminate")
         self.progress.pack(fill="x", pady=(8, 4))
@@ -687,9 +703,22 @@ class DesktopApp:
         output = Path(cfg["output_dir"])
         config_file = output / "run_config.json"
         config_file.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+        if self.log_handle:
+            try:
+                self.log_handle.close()
+            except OSError:
+                pass
+        self.log_file = output / "run.log"
+        try:
+            self.log_handle = open(self.log_file, "w", encoding="utf-8", buffering=1)
+        except OSError as exc:
+            messagebox.showerror("无法写日志", f"{self.log_file}\n{exc}")
+            self.log_handle = None
+            return
         self.log_text.configure(state="normal")
         self.log_text.delete("1.0", "end")
         self.log_text.configure(state="disabled")
+        self.append_log(f"[启动] 工作进程即将开始，日志实时保存到 {self.log_file}")
         self.result_summary.set("")
         self.stopping = False
         command = [sys.executable]
@@ -738,6 +767,12 @@ class DesktopApp:
         self.root.after(100, self.poll_events)
 
     def append_log(self, line):
+        if self.log_handle:
+            try:
+                self.log_handle.write(line + "\n")
+                self.log_handle.flush()
+            except (OSError, ValueError):
+                pass
         self.log_text.configure(state="normal")
         self.log_text.insert("end", line + "\n")
         if int(self.log_text.index("end-1c").split(".")[0]) > 6000:
@@ -745,16 +780,29 @@ class DesktopApp:
         self.log_text.see("end")
         self.log_text.configure(state="disabled")
 
+    def open_log(self):
+        from tkinter import messagebox
+        path = self.log_file or Path(self.vars["output_dir"].get()) / "run.log"
+        if not path.exists():
+            messagebox.showinfo("日志尚未生成", f"开始测速后会实时写入：\n{path}")
+            return
+        try:
+            open_file(path)
+        except OSError as exc:
+            messagebox.showerror("无法打开日志", f"{path}\n{exc}")
+
     def finish(self, code):
         from tkinter import messagebox
+        self.append_log(f"[进程] 工作进程退出码：{code}")
         self.process = None
         self.progress.stop()
         self.start_button.configure(state="normal")
         self.stop_button.configure(state="disabled")
         if self.stopping:
-            self.status.set("已停止，未完成的缓存会保留")
+            self.status.set("已停止，日志和缓存已保留")
             return
         output = Path(self.vars["output_dir"].get())
+        log_path = self.log_file or output / "run.log"
         result = stat_result(output / "TV.txt") if code == 0 else None
         if code == 0 and result and result["total"]:
             self.status.set("处理完成")
@@ -765,8 +813,16 @@ class DesktopApp:
                 except OSError:
                     pass
         else:
-            self.status.set("运行失败，请查看日志")
-            messagebox.showerror("处理失败", f"处理进程退出码：{code}\n请查看下方日志；也可尝试清空缓存后重试。")
+            self.status.set(f"运行失败（退出码 {code}），日志已保存")
+            try:
+                lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
+                tail = "\n".join(lines[-8:]) or "（工作进程没有输出日志）"
+            except OSError:
+                tail = "（日志文件读取失败）"
+            hint = "可能存在内存不足，已自动限制并发并使用有界任务队列。" if code == -1 else "请根据最后日志定位原因。"
+            messagebox.showerror(
+                "处理失败",
+                f"处理进程退出码：{code}\n{hint}\n\n日志文件：{log_path}\n\n最后日志：\n{tail}")
 
     def stop(self):
         if not self.process:
@@ -791,6 +847,12 @@ class DesktopApp:
         if self.process:
             self.stop()
             time.sleep(0.2)
+        if self.log_handle:
+            try:
+                self.log_handle.close()
+            except OSError:
+                pass
+            self.log_handle = None
         self.root.destroy()
 
 
@@ -805,6 +867,9 @@ def main():
         try:
             cfg = json.loads(Path(args.worker).read_text(encoding="utf-8"))
             run_pipeline(cfg)
+        except MemoryError:
+            print("[错误] 内存不足。请降低高级设置中的并发数，或分批处理源文件。", file=sys.stderr, flush=True)
+            return 2
         except Exception as exc:
             print(f"[错误] {exc}", file=sys.stderr, flush=True)
             return 1

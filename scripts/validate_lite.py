@@ -25,6 +25,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from bounded_pool import run_bounded
+
 TIMEOUT = float(os.environ.get("VALIDATE_TIMEOUT", "5"))
 WORKERS = int(os.environ.get("VALIDATE_WORKERS", "32"))
 # 同一 host 的并发上限：一个 IP 上常挂几十条源，线程池会同时打满把
@@ -368,28 +370,22 @@ def validate_urls(items, use_cache=True, workers=None, budget=None, max_items=No
         print(f"[VALIDATE] 本轮内容探测 {len(pending)} 条：并发 {workers}，"
               f"单条总上限 {TIMEOUT}s，批次预算 {budget:.0f}s")
         deadline = time.monotonic() + budget
-        ex = futures.ThreadPoolExecutor(max_workers=workers)
-        try:
-            fut_map = {ex.submit(_probe, url): url for url in pending}
-            for fut in futures.as_completed(fut_map):
-                url = fut_map[fut]
-                done += 1
-                try:
-                    data = fut.result()
-                except Exception:
-                    data = {"alive": False, "status": None, "reason": "exception",
-                            "ts": time.time(), "v": CACHE_VERSION}
-                _CACHE[url] = data
-                results[url] = data
-                if done % SAVE_EVERY == 0 and use_cache:
-                    _save_disk(_CACHE)
-                if time.monotonic() > deadline:
-                    print(f"[VALIDATE] 时间预算耗尽，剩余 {len(pending) - done} 条留待下次")
-                    for f in fut_map:
-                        f.cancel()
-                    break
-        finally:
-            ex.shutdown(wait=False, cancel_futures=True)
+
+        def handle_result(url, data):
+            nonlocal done
+            done += 1
+            if isinstance(data, Exception):
+                data = {"alive": False, "status": None, "reason": "exception",
+                        "ts": time.time(), "v": CACHE_VERSION}
+            _CACHE[url] = data
+            results[url] = data
+            if done % SAVE_EVERY == 0 and use_cache:
+                _save_disk(_CACHE)
+            return time.monotonic() <= deadline
+
+        done, stopped = run_bounded(pending, _probe, workers, handle_result)
+        if stopped and done < len(pending):
+            print(f"[VALIDATE] 时间预算耗尽，剩余 {len(pending) - done} 条留待下次")
 
     if use_cache:
         _save_disk(_CACHE)
