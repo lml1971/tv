@@ -1,0 +1,33 @@
+# 茂哥TV 测速工具运行配置，由图形界面自动生成
+# 死链策略：strict=本机打不开即删除；definitive=只删彻底死链；off=不删除
+DELETE_MODE=strict
+# 低于该帧高的源删除；0=不限制。无标注且未实测的源保守保留
+MIN_HEIGHT=1080
+# 按本机首包耗时排序
+SORT_SPEED=1
+# 按实测帧高排序
+SORT_HEIGHT=1
+# 每频道首源进行 FFprobe 出图校验，失败的源剔除并由备用源顺位
+FIRST_SOURCE_PROBE=1
+# 首包超过该秒数或测速失败的 HTTP 源剔除；0=关闭卡顿剔除
+LAG_MAX_SEC=2.0
+# 桌面工具把所有输入目录文件视作待测源，不额外套用 local_tv.txt 特权
+LOCAL_TV=__none__.txt
+LOCAL_FIRST=0
+# 测速参数
+SPEED_TIMEOUT=3.0
+SPEED_WORKERS=32
+SPEED_MAX_ITEMS=-1
+SPEED_BUDGET_SEC=1800
+SPEED_CACHE_TTL=86400
+# 内容校验参数
+VALIDATE_TIMEOUT=5.0
+VALIDATE_WORKERS=32
+VALIDATE_BUDGET_SEC=300
+VALIDATE_MAX_ITEMS=-1
+# FFprobe 参数
+PROBE_TIMEOUT=8.0
+PROBE_WORKERS=8
+PROBE_MAX_ITEMS=-1
+PROBE_BUDGET_SEC=900
+FIRST_PROBE_MAX_ITEMS=-1
