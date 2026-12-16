@@ -24,6 +24,8 @@ import random
 import subprocess
 import concurrent.futures as futures
 
+from bounded_pool import run_bounded
+
 PROBE_TIMEOUT = float(os.environ.get("PROBE_TIMEOUT", "8"))
 PROBE_WORKERS = int(os.environ.get("PROBE_WORKERS", "8"))
 PROBE_MAX_ITEMS = int(os.environ.get("PROBE_MAX_ITEMS", "300"))
@@ -230,33 +232,33 @@ def probe_batch(items, workers: int = None, cache: ProbeCache = None,
     t0 = time.time()
     deadline = t0 + budget
     done = ok = 0
-    ex = futures.ThreadPoolExecutor(max_workers=workers)
-    try:
-        fut_map = {ex.submit(probe_one, u, deadline): u for u in pending}
-        for fut in futures.as_completed(fut_map):
-            u = fut_map[fut]
-            done += 1
-            try:
-                info = fut.result()
-            except Exception:
-                info = None
-            if info is not None:
-                cache.put(u, info)
-                ok += 1
-                print(f"[PROBE] ({done}/{len(pending)}) {info['width']}x{info['height']}"
-                      f"({info['label']}) {u[:60]}")
-            else:
-                if time.time() >= deadline:
-                    # 预算耗尽：不写失败标记，留给下次真正测一遍
-                    print(f"[PROBE] 时间预算耗尽，剩余 {len(pending) - done} 条留待下次")
-                    break
-                cache.put(u, None)
-                print(f"[PROBE] ({done}/{len(pending)}) FAIL {u[:60]}")
-            if done % max(1, workers) == 0:
-                cache.save()
-    finally:
-        cache.save(force=True)
-        ex.shutdown(wait=False, cancel_futures=True)
+
+    def handle_result(url, result):
+        nonlocal done, ok
+        done += 1
+        info = None if isinstance(result, Exception) else result
+        if info is not None:
+            cache.put(url, info)
+            ok += 1
+            print(f"[PROBE] ({done}/{len(pending)}) {info['width']}x{info['height']}"
+                  f"({info['label']}) {url[:60]}")
+        else:
+            if time.time() >= deadline:
+                # 预算耗尽：不写失败标记，留给下次真正测一遍
+                return False
+            cache.put(url, None)
+            print(f"[PROBE] ({done}/{len(pending)}) FAIL {url[:60]}")
+        if done % max(1, workers) == 0:
+            cache.save()
+        return time.time() <= deadline
+
+    # probe_one 使用 wall-clock deadline；队列本身只保留 workers*2 个任务，
+    # 避免大型频道列表同时创建数万 Future 和 subprocess 参数对象。
+    done, stopped = run_bounded(pending, lambda u: probe_one(u, deadline), workers,
+                                handle_result)
+    cache.save(force=True)
+    if stopped and done < len(pending):
+        print(f"[PROBE] 时间预算耗尽，剩余 {len(pending) - done} 条留待下次")
 
     print(f"[PROBE] 完成 {done}/{len(pending)} 条，成功 {ok}，"
           f"耗时 {time.time() - t0:.0f}s（缓存累计 {len(cache._mem)} 条）")

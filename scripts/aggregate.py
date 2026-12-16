@@ -62,6 +62,8 @@ DELETE_MODE = settings.get("DELETE_MODE", "definitive").strip().lower()
 _LOCAL_URLS = set()
 # 本地节目里「模板中没有规则」的分组：url -> 组名，产物中原样保留该分组
 _LOCAL_FORCED_GROUPS = {}
+# 本轮校验是否完全没有收到有效 HTTP 响应，供后续出图校验避免二次误删
+_NETWORK_ONLY_VALIDATION = False
 
 
 # ==================== [1] 抓取与解析（自动识别 txt / m3u）====================
@@ -311,6 +313,8 @@ def validate_stage(items):
       DELETE_MODE=definitive 只删「彻底死链」（404/410、域名解析失败、
       明确返回网页错误页），超时 / 403 / 502 等一律保留。
     """
+    global _NETWORK_ONLY_VALIDATION
+    _NETWORK_ONLY_VALIDATION = False
     if os.environ.get("DISABLE_VALIDATE", "0") == "1":
         print("[VALIDATE] 已关闭（DISABLE_VALIDATE=1），跳过剔除")
         return items, 0
@@ -321,6 +325,16 @@ def validate_stage(items):
     http_items = [(g, nm, u) for g, nm, u in items if u.startswith(HTTP_SCHEMES)]
     other_items = [(g, nm, u) for g, nm, u in items if not u.startswith(HTTP_SCHEMES)]
     results = validate_urls([(nm, u) for _, nm, u in http_items])
+    # 整批都是无 HTTP 状态的网络失败时，不能把「本机网络/代理整体不可用」
+    # 误判成所有源都死了；否则 strict 会把节目单清空。混合结果仍按严格策略处理。
+    if (DELETE_MODE == "strict" and results and
+            all(not info.get("alive") and info.get("status") is None and
+                info.get("reason") in {"network", "timeout", "exception"}
+                for info in results.values())):
+        print(f"[VALIDATE] {len(results)} 条均为网络层失败，未收到任何有效 HTTP 响应；"
+              "本次跳过剔除，保留原始源（请检查本机网络/代理）")
+        _NETWORK_ONLY_VALIDATION = True
+        return items, 0
     kept, dropped, kept_unknown = list(other_items), 0, 0
     for g, nm, u in http_items:
         info = results.get(u)
@@ -495,7 +509,13 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
     # ---- [阶段 4a] 卡顿剔除（LAG_MAX_SEC>0 且已测速时启用）----
     # 本地网络下，首包耗时近似播放器开局卡顿：http 源中「测速失败 / 首包超过阈值 /
     # 未被测到」的一律判定为预测卡顿并删除；rtp/rtsp/udp 组播源无法 http 测速，保守保留。
-    if lag_max > 0 and speed_results:
+    # 测速也采用同样的故障保护：全部连 HTTP 状态都没拿到时，卡顿剔除没有
+    # 可靠依据，不能把整批源删空；有成功或明确 HTTP 响应时仍按阈值处理。
+    all_speed_network = bool(speed_results) and all(
+        not r.get("ok") and r.get("status") is None for r in speed_results.values())
+    if lag_max > 0 and all_speed_network:
+        print(f"[LAG] {len(speed_results)} 条均为无状态网络失败，跳过卡顿剔除，保留原始源")
+    elif lag_max > 0 and speed_results:
         before = len(other)
         kept = []
         drop_fail = drop_slow = drop_untested = 0
@@ -523,7 +543,8 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
     # ---- [阶段 4b] 默认首源出图校验（仅当 settings.txt 里 FIRST_SOURCE_PROBE=1）----
     # 海外 ffprobe 探测国内源容易误判，默认关闭；开启后仅剔除已实际探测失败的源。
     if (settings.flag("FIRST_SOURCE_PROBE", False) and
-            os.environ.get("DISABLE_PROBE") != "1"):
+            os.environ.get("DISABLE_PROBE") != "1" and
+            not _NETWORK_ONLY_VALIDATION and not all_speed_network):
         by_channel = OrderedDict()
         for g, nm, url in other:
             key = (g, canonical_name(nm, g))
