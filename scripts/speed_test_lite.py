@@ -205,7 +205,8 @@ def speed_test(items, workers=None, timeout=None, use_cache=True,
                 _save_disk(_CACHE)
             return time.time() <= deadline
 
-        done, stopped = run_bounded(pending, _probe, workers, handle_result)
+        done, stopped = run_bounded(pending, _probe, workers, handle_result,
+                                    label="speed")
         if stopped and done < len(pending):
             print(f"[SPEED] 时间预算耗尽，剩余 {len(pending) - done} 条留待下次")
 

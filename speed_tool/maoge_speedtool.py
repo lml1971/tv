@@ -28,6 +28,24 @@ NON_SOURCE_FILES = {
 }
 CACHE_FILES = ("probe_cache.json", "speed_cache.json", "validate_cache.json")
 FFMPEG_ZIP_URL = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
+# 工作进程按阶段上报 `[PROGRESS] 阶段 已完成 总数`，界面把它折算成整体进度：
+# 阶段 -> (起始%, 结束%, 显示名称)
+PROGRESS_PHASES = {
+    "prepare": (0, 5, "准备源文件"),
+    "validate": (5, 30, "死链探测"),
+    "probe": (30, 55, "清晰度实测"),
+    "speed": (55, 90, "本机测速"),
+    "firstprobe": (90, 98, "首源出图校验"),
+}
+
+
+def format_duration(seconds) -> str:
+    seconds = max(0, int(seconds))
+    hours, rem = divmod(seconds, 3600)
+    minutes, secs = divmod(rem, 60)
+    if hours:
+        return f"{hours}:{minutes:02d}:{secs:02d}"
+    return f"{minutes:02d}:{secs:02d}"
 
 
 def configure_output():
@@ -257,6 +275,7 @@ def validate_options(cfg):
 def run_pipeline(cfg):
     """在独立进程中执行，避免重复运行时受到模块缓存和工作目录影响。"""
     configure_output()
+    print("[PROGRESS] prepare 0 1", flush=True)
     validate_options(cfg)
     # 老版本配置可能保存了 32/8 等高并发；有界队列控制任务数，这里再限制
     # 实际并发，尤其避免多个 ffprobe 子进程同时占满内存。
@@ -326,6 +345,7 @@ def run_pipeline(cfg):
     import aggregate
     import normalize_tv
 
+    print("[PROGRESS] prepare 1 1", flush=True)
     sys.argv = ["aggregate.py", "--out", "TV.txt"]
     try:
         aggregate.main()
@@ -410,6 +430,13 @@ class DesktopApp:
         self.listed_input = None
         self.stopping = False
         self.kept_old = False
+        self.started_at = None
+        self.finished_at = None
+        self.phase = ""
+        self.phase_started = None
+        self.phase_done = 0
+        self.phase_total = 0
+        self.last_percent = 0.0
         self.config_path = user_data_dir() / "gui_config.json"
         self.vars = {}
         defaults = default_options()
@@ -588,8 +615,17 @@ class DesktopApp:
                    command=lambda: open_folder(self.vars["output_dir"].get())).pack(side="left")
         ttk.Button(controls, text="打开日志", command=self.open_log).pack(side="left", padx=8)
         ttk.Label(controls, textvariable=self.status).pack(side="left", padx=12)
-        self.progress = ttk.Progressbar(outer, mode="indeterminate")
-        self.progress.pack(fill="x", pady=(8, 4))
+        progress_row = ttk.Frame(outer)
+        progress_row.pack(fill="x", pady=(8, 2))
+        self.progress = ttk.Progressbar(progress_row, mode="determinate", maximum=100,
+                                        value=0)
+        self.progress.pack(side="left", fill="x", expand=True)
+        self.progress_text = tk.StringVar(value="0%")
+        ttk.Label(progress_row, textvariable=self.progress_text, width=5,
+                  anchor="e", style="Sub.TLabel").pack(side="left", padx=(8, 0))
+        self.time_text = tk.StringVar(value="")
+        ttk.Label(progress_row, textvariable=self.time_text,
+                  style="Sub.TLabel").pack(side="left", padx=(12, 0))
         ttk.Label(outer, textvariable=self.result_summary, foreground="#087f3b").pack(anchor="w")
 
         log_frame = ttk.LabelFrame(outer, text="运行日志", padding=6)
@@ -749,8 +785,17 @@ class DesktopApp:
         threading.Thread(target=self.read_output, args=(self.process,), daemon=True).start()
         self.start_button.configure(state="disabled")
         self.stop_button.configure(state="normal")
-        self.progress.start(12)
-        self.status.set("正在本机测速，请耐心等待…")
+        self.started_at = time.monotonic()
+        self.finished_at = None
+        self.phase = ""
+        self.phase_started = time.monotonic()
+        self.phase_done = 0
+        self.phase_total = 0
+        self.last_percent = 0.0
+        self.progress.configure(value=0)
+        self.progress_text.set("0%")
+        self.time_text.set("已用 00:00 · 剩余时间估算中…")
+        self.status.set("正在准备源文件…")
 
     def read_output(self, process):
         try:
@@ -770,9 +815,59 @@ class DesktopApp:
                     self.finish(value)
         except queue.Empty:
             pass
+        self.update_clock()
         self.root.after(100, self.poll_events)
 
+    def on_progress(self, phase, done, total):
+        low, high, title = PROGRESS_PHASES.get(
+            phase, (self.last_percent, 100, phase))
+        if phase != self.phase:
+            self.phase = phase
+            self.phase_started = time.monotonic()
+        self.phase_done = done
+        self.phase_total = total
+        fraction = done / total if total > 0 else 1.0
+        percent = low + (high - low) * min(1.0, max(0.0, fraction))
+        self.last_percent = max(self.last_percent, percent)
+        self.progress.configure(value=self.last_percent)
+        self.progress_text.set(f"{self.last_percent:.0f}%")
+        if total > 1:
+            self.status.set(f"正在{title} {done}/{total}")
+        else:
+            self.status.set(f"正在{title}…")
+
+    def update_clock(self):
+        if self.started_at is None:
+            return
+        now = self.finished_at or time.monotonic()
+        elapsed = now - self.started_at
+        if self.finished_at is not None:
+            self.time_text.set(f"总用时 {format_duration(elapsed)}")
+            return
+        estimates = []
+        # 当前阶段按实测速率估算，比整体百分比更贴合测速这类长阶段。
+        if self.phase_total > 1 and self.phase_done >= 3:
+            phase_elapsed = now - self.phase_started
+            if phase_elapsed >= 1:
+                estimates.append(phase_elapsed / self.phase_done *
+                                 (self.phase_total - self.phase_done))
+        if self.last_percent >= 2:
+            estimates.append(elapsed * (100 - self.last_percent) / self.last_percent)
+        if estimates:
+            self.time_text.set(f"已用 {format_duration(elapsed)} · "
+                               f"剩余约 {format_duration(max(estimates))}")
+        else:
+            self.time_text.set(f"已用 {format_duration(elapsed)} · 剩余时间估算中…")
+
     def append_log(self, line):
+        if line.startswith("[PROGRESS] "):
+            parts = line.split()
+            if len(parts) >= 4:
+                try:
+                    self.on_progress(parts[1], int(parts[2]), int(parts[3]))
+                except ValueError:
+                    pass
+            return
         if "保留旧 tv.txt" in line:
             self.kept_old = True
         if self.log_handle:
@@ -803,9 +898,14 @@ class DesktopApp:
         from tkinter import messagebox
         self.append_log(f"[进程] 工作进程退出码：{code}")
         self.process = None
-        self.progress.stop()
+        self.finished_at = time.monotonic()
         self.start_button.configure(state="normal")
         self.stop_button.configure(state="disabled")
+        if code == 0 and not self.stopping:
+            self.last_percent = 100.0
+            self.progress.configure(value=100)
+            self.progress_text.set("100%")
+        self.update_clock()
         if self.stopping:
             self.status.set("已停止，日志和缓存已保留")
             return

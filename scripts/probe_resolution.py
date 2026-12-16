@@ -198,7 +198,8 @@ def cached_heights(urls=None) -> dict:
 
 
 def probe_batch(items, workers: int = None, cache: ProbeCache = None,
-                budget: float = None, max_items: int = None) -> dict:
+                budget: float = None, max_items: int = None,
+                label: str = "probe") -> dict:
     """探测带标注的源；已缓存（含已判定失败）的直接跳过。
 
     返回 {url: info|None}，失败的 url 对应 None，下游 relabel_name 会原样保留名称。
@@ -255,7 +256,7 @@ def probe_batch(items, workers: int = None, cache: ProbeCache = None,
     # probe_one 使用 wall-clock deadline；队列本身只保留 workers*2 个任务，
     # 避免大型频道列表同时创建数万 Future 和 subprocess 参数对象。
     done, stopped = run_bounded(pending, lambda u: probe_one(u, deadline), workers,
-                                handle_result)
+                                handle_result, label=label)
     cache.save(force=True)
     if stopped and done < len(pending):
         print(f"[PROBE] 时间预算耗尽，剩余 {len(pending) - done} 条留待下次")

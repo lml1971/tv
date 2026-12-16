@@ -383,7 +383,8 @@ def validate_urls(items, use_cache=True, workers=None, budget=None, max_items=No
                 _save_disk(_CACHE)
             return time.monotonic() <= deadline
 
-        done, stopped = run_bounded(pending, _probe, workers, handle_result)
+        done, stopped = run_bounded(pending, _probe, workers, handle_result,
+                                    label="validate")
         if stopped and done < len(pending):
             print(f"[VALIDATE] 时间预算耗尽，剩余 {len(pending) - done} 条留待下次")
 

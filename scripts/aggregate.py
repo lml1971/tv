@@ -649,7 +649,7 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
             first_cache = ProbeCache()
             probe_batch(first_items, workers=PROBE_WORKERS, cache=first_cache,
                         budget=FIRST_PROBE_BUDGET_SEC,
-                        max_items=FIRST_PROBE_MAX_ITEMS)
+                        max_items=FIRST_PROBE_MAX_ITEMS, label="firstprobe")
             failed_first = {u for _, u in first_items
                             if first_cache.has(u) and first_cache.get(u) is None}
             if failed_first:
