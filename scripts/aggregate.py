@@ -48,6 +48,7 @@ OUTPUT = "tv.txt"
 RAW_OUTPUT = "tv_raw.txt"
 
 REQUEST_TIMEOUT = float(os.environ.get("REQUEST_TIMEOUT", "20"))
+MIRROR_TIMEOUT = float(os.environ.get("MIRROR_TIMEOUT", "15"))
 MAX_RETRY = int(os.environ.get("MAX_RETRY", "2"))
 PROBE_WORKERS = int(os.environ.get("PROBE_WORKERS", "8"))
 FIRST_PROBE_MAX_ITEMS = int(os.environ.get("FIRST_PROBE_MAX_ITEMS", "1200"))
@@ -68,23 +69,109 @@ _NETWORK_ONLY_VALIDATION = False
 
 # ==================== [1] 抓取与解析（自动识别 txt / m3u）====================
 
+# ★ 抓取加速策略：GitHub raw 在国内常被拒连（WinError 10061 / 超时），
+#   直连失败后依次尝试公共镜像；若系统代理配置了但代理没开，也自动改直连。
+#   SOURCE_ACCEL=0 可关闭镜像加速。
+SOURCE_ACCEL = os.environ.get("SOURCE_ACCEL", "1").strip().lower() not in (
+    "0", "false", "no", "off")
+GITHUB_HOSTS = {"raw.githubusercontent.com", "github.com", "gist.githubusercontent.com"}
+GITHUB_MIRRORS = (
+    "https://gh-proxy.com/",
+    "https://ghfast.top/",
+    "https://ghproxy.net/",
+)
+
+
+def _opener(direct: bool):
+    """direct=True 时忽略系统代理，用于代理客户端未启动时的直连兜底。"""
+    handlers = [urllib.request.ProxyHandler({})] if direct else []
+    return urllib.request.build_opener(*handlers)
+
+
+def _has_proxy() -> bool:
+    try:
+        return bool(urllib.request.getproxies())
+    except Exception:
+        return False
+
+
+def _jsdelivr(url: str):
+    """raw.githubusercontent.com/<owner>/<repo>/[refs/heads/]<branch>/<path> → jsDelivr。"""
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.netloc.lower() != "raw.githubusercontent.com":
+        return None
+    parts = [p for p in parsed.path.split("/") if p]
+    if len(parts) < 4:
+        return None
+    owner, repo, rest = parts[0], parts[1], parts[2:]
+    if len(rest) >= 3 and rest[0] == "refs" and rest[1] == "heads":
+        branch, path = rest[2], rest[3:]
+    else:
+        branch, path = rest[0], rest[1:]
+    if not path:
+        return None
+    return f"https://cdn.jsdelivr.net/gh/{owner}/{repo}@{branch}/{'/'.join(path)}"
+
+
+def mirror_urls(url: str):
+    """GitHub 链接的镜像候选；普通链接返回空列表。"""
+    if not SOURCE_ACCEL:
+        return []
+    host = urllib.parse.urlsplit(url).netloc.lower()
+    if host not in GITHUB_HOSTS:
+        return []
+    mirrors = [prefix + url for prefix in GITHUB_MIRRORS]
+    jsdelivr = _jsdelivr(url)
+    if jsdelivr:
+        mirrors.append(jsdelivr)
+    return mirrors
+
+
+def _fetch_once(target: str, timeout: float, direct: bool) -> str:
+    encoded = urllib.parse.quote(target, safe=":/?#[]@!$&'()*+,;=%")
+    req = urllib.request.Request(encoded, headers={"User-Agent": USER_AGENT})
+    with _opener(direct).open(req, timeout=timeout) as resp:
+        text = resp.read().decode("utf-8", errors="ignore")
+    if not text.strip():
+        raise ValueError("响应为空")
+    return text
+
+
 def fetch_url(url: str) -> str:
-    encoded_url = urllib.parse.quote(url, safe=":/?#[]@!$&'()*+,;=%")
-    req = urllib.request.Request(encoded_url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT) as resp:
-        return resp.read().decode("utf-8", errors="ignore")
+    errors = []
+    mirrors = mirror_urls(url)
+    # 有镜像时直连只试一次，避免在已被墙的 GitHub 上反复等超时。
+    attempts = 1 if mirrors else MAX_RETRY + 1
+    for attempt in range(attempts):
+        try:
+            return _fetch_once(url, REQUEST_TIMEOUT, False)
+        except Exception as e:
+            errors.append(e)
+            if attempt + 1 < attempts:
+                time.sleep(0.5)
+    # 系统代理配了但代理客户端没开时，所有请求都会被拒连，改直连再试一次。
+    if _has_proxy():
+        try:
+            text = _fetch_once(url, REQUEST_TIMEOUT, True)
+            print(f"[ACCEL] 系统代理不可用，已改为直连: {url}")
+            return text
+        except Exception as e:
+            errors.append(e)
+    for mirror in mirrors:
+        try:
+            text = _fetch_once(mirror, MIRROR_TIMEOUT, False)
+        except Exception:
+            continue
+        print(f"[ACCEL] 直连失败，已改走镜像: {mirror}")
+        return text
+    last = errors[-1] if errors else "未知错误"
+    extra = f"（已尝试 {len(mirrors)} 个加速镜像）" if mirrors else ""
+    raise RuntimeError(f"下载失败 {url}: {last}{extra}")
 
 
 def read_local_or_remote(src: str) -> str:
     if src.startswith(("http://", "https://")):
-        last_err = None
-        for _ in range(MAX_RETRY + 1):
-            try:
-                return fetch_url(src)
-            except Exception as e:
-                last_err = e
-                time.sleep(1)
-        raise RuntimeError(f"下载失败 {src}: {last_err}")
+        return fetch_url(src)
     with open(src, "rb") as f:
         return f.read().decode("utf-8", errors="ignore")
 

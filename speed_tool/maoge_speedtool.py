@@ -20,7 +20,7 @@ import urllib.request
 import zipfile
 
 APP_NAME = "茂哥TV 直播源测速工具"
-APP_VERSION = "1.0.4"
+APP_VERSION = "1.0.5"
 SOURCE_SUFFIXES = {".txt", ".m3u", ".m3u8"}
 NON_SOURCE_FILES = {
     "settings.txt", "sources.txt", "channel_alias.txt", "channel_groups.txt",
@@ -315,7 +315,8 @@ def run_pipeline(cfg):
         "DISABLE_SPEED": "0",
         "DISABLE_VALIDATE": "0",
         "EARLY_WRITE": "true",
-        "FORCE_KEEP": "false",
+        # 所有上游源都抓不到时保留上次产物，避免整次运行失败退出。
+        "FORCE_KEEP": "true",
         "PYTHONUNBUFFERED": "1",
     }
     os.environ.update(env)
@@ -408,10 +409,13 @@ class DesktopApp:
         self.source_files = []
         self.listed_input = None
         self.stopping = False
+        self.kept_old = False
         self.config_path = user_data_dir() / "gui_config.json"
         self.vars = {}
         defaults = default_options()
         saved = self.load_saved()
+        # 在线源地址不跨次记忆：每次重新生成/启动工具都是空表，避免旧网址残留。
+        saved.pop("online_urls", None)
         defaults.update({k: v for k, v in saved.items() if k in defaults})
 
         for key in ("sort_speed", "sort_height", "first_source_probe", "lag_filter",
@@ -437,7 +441,6 @@ class DesktopApp:
                                      if v == defaults["delete_mode"]))
         self.height_display.set(next(k for k, v in self.height_map.items()
                                      if v == defaults["min_height"]))
-        self.saved_online = defaults["online_urls"]
         self.build_ui()
         self.refresh_sources(select_all=True)
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
@@ -453,7 +456,6 @@ class DesktopApp:
         data = {key: var.get() for key, var in self.vars.items()}
         data["delete_mode"] = self.delete_map[self.delete_display.get()]
         data["min_height"] = self.height_map[self.height_display.get()]
-        data["online_urls"] = self.online_text.get("1.0", "end").strip()
         try:
             self.config_path.write_text(json.dumps(data, ensure_ascii=False, indent=2),
                                         encoding="utf-8")
@@ -507,10 +509,13 @@ class DesktopApp:
         ttk.Button(row, text="全选", command=self.select_all).pack(side="left", padx=4)
         ttk.Button(row, text="清空选择", command=lambda: self.source_list.selection_clear(0, "end")).pack(side="left")
         ttk.Label(sources, text="在线源地址（可选，每行一个）").pack(anchor="w", pady=(8, 2))
-        self.online_text = tk.Text(sources, height=5, wrap="none", font=("Consolas", 9))
-        self.online_text.pack(fill="x")
-        if self.saved_online:
-            self.online_text.insert("1.0", self.saved_online)
+        online_bar = ttk.Frame(sources)
+        online_bar.pack(fill="x")
+        self.online_text = tk.Text(online_bar, height=5, wrap="none", font=("Consolas", 9))
+        self.online_text.pack(side="left", fill="x", expand=True)
+        ttk.Button(online_bar, text="清空",
+                   command=lambda: self.online_text.delete("1.0", "end")).pack(
+                       side="right", padx=(4, 0))
 
         notebook = ttk.Notebook(options)
         notebook.pack(fill="both", expand=True)
@@ -721,6 +726,7 @@ class DesktopApp:
         self.append_log(f"[启动] 工作进程即将开始，日志实时保存到 {self.log_file}")
         self.result_summary.set("")
         self.stopping = False
+        self.kept_old = False
         command = [sys.executable]
         if not getattr(sys, "frozen", False):
             command.append(str(Path(__file__).resolve()))
@@ -767,6 +773,8 @@ class DesktopApp:
         self.root.after(100, self.poll_events)
 
     def append_log(self, line):
+        if "保留旧 tv.txt" in line:
+            self.kept_old = True
         if self.log_handle:
             try:
                 self.log_handle.write(line + "\n")
@@ -807,6 +815,10 @@ class DesktopApp:
         if code == 0 and result and result["total"]:
             self.status.set("处理完成")
             self.result_summary.set(f"已产出 {result['groups']} 个分组、{result['total']} 条源：TV.txt + TV.m3u")
+            if self.kept_old:
+                self.status.set("上游源全部抓取失败，已保留上次产物")
+                self.result_summary.set(f"未更新：上游源全部抓取失败，沿用上次 {result['groups']} 个分组、"
+                                        f"{result['total']} 条源（详见日志）")
             if self.vars["open_output"].get():
                 try:
                     open_folder(output)
@@ -819,7 +831,13 @@ class DesktopApp:
                 tail = "\n".join(lines[-8:]) or "（工作进程没有输出日志）"
             except OSError:
                 tail = "（日志文件读取失败）"
-            hint = "可能存在内存不足，已自动限制并发并使用有界任务队列。" if code == -1 else "请根据最后日志定位原因。"
+            if code == -1:
+                hint = "可能存在内存不足，已自动限制并发并使用有界任务队列。"
+            elif "无可用上游源" in tail or "0/" in tail:
+                hint = ("在线源全部下载失败（程序已自动重试并尝试 GitHub 镜像加速）。\n"
+                        "请检查本机网络或系统代理是否可用，或改用本地源文件。")
+            else:
+                hint = "请根据最后日志定位原因。"
             messagebox.showerror(
                 "处理失败",
                 f"处理进程退出码：{code}\n{hint}\n\n日志文件：{log_path}\n\n最后日志：\n{tail}")
