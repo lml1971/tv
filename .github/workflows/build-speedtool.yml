@@ -66,3 +66,28 @@ jobs:
             dist/MaogeTV-SpeedTool.exe
             release_assets/MaogeTV-SpeedTool1.zip
           generate_release_notes: true
+
+      - name: Keep only the latest release
+        if: startsWith(github.ref, 'refs/tags/speedtool-v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $current = "${{ github.ref_name }}"
+          $tags = gh release list --limit 100 --json tagName --jq '.[].tagName'
+          foreach ($tag in $tags) {
+            if ($tag -like 'speedtool-v*' -and $tag -ne $current) {
+              Write-Host "删除旧发布：$tag"
+              gh release delete $tag --yes --cleanup-tag
+            }
+          }
+          # 清掉没有对应 Release 的残留旧标签
+          $remote = git ls-remote --tags origin 'refs/tags/speedtool-v*'
+          foreach ($line in $remote) {
+            if (-not $line) { continue }
+            $tag = ($line -split 'refs/tags/')[1] -replace '\^\{\}$', ''
+            if ($tag -like 'speedtool-v*' -and $tag -ne $current) {
+              Write-Host "删除旧标签：$tag"
+              git push origin --delete $tag
+            }
+          }
