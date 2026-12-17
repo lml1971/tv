@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import queue
+import re
 import shutil
 import subprocess
 import sys
@@ -17,10 +18,11 @@ import tempfile
 import threading
 import time
 import urllib.request
+import webbrowser
 import zipfile
 
 APP_NAME = "茂哥TV 直播源测速工具"
-APP_VERSION = "1.0.6"
+APP_VERSION = "1.0.7"
 SOURCE_SUFFIXES = {".txt", ".m3u", ".m3u8"}
 NON_SOURCE_FILES = {
     "settings.txt", "sources.txt", "channel_alias.txt", "channel_groups.txt",
@@ -28,6 +30,17 @@ NON_SOURCE_FILES = {
 }
 CACHE_FILES = ("probe_cache.json", "speed_cache.json", "validate_cache.json")
 FFMPEG_ZIP_URL = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
+# 在线更新：发布仓库、资产名与加速镜像（镜像前缀直接拼在 GitHub 地址前）。
+UPDATE_REPO = "lml1971/tv"
+UPDATE_ASSET = "MaogeTV-SpeedTool.exe"
+RELEASE_TAG_PREFIX = "speedtool-v"
+MIRROR_PREFIXES = (
+    "https://gh-proxy.com/",
+    "https://ghfast.top/",
+    "https://ghproxy.net/",
+)
+PROMO_URL = "https://github.com/lml1971/TVlive/releases"
+USER_AGENT = f"MaogeTV-SpeedTool/{APP_VERSION}"
 # 工作进程按阶段上报 `[PROGRESS] 阶段 已完成 总数`，界面把它折算成整体进度：
 # 阶段 -> (起始%, 结束%, 显示名称)
 PROGRESS_PHASES = {
@@ -46,6 +59,151 @@ def format_duration(seconds) -> str:
     if hours:
         return f"{hours}:{minutes:02d}:{secs:02d}"
     return f"{minutes:02d}:{secs:02d}"
+
+
+def version_tuple(text):
+    """把 v1.0.10 / speedtool-v1.0.10 解析成可比较的数字元组。"""
+    numbers = re.findall(r"\d+", str(text))
+    return tuple(int(n) for n in numbers) or (0,)
+
+
+def _http_get(url, timeout=8, limit=2 * 1024 * 1024):
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read(limit)
+
+
+def _release_from_api():
+    """GitHub API：可拿到版本、发布说明和资产地址。"""
+    data = json.loads(_http_get(
+        f"https://api.github.com/repos/{UPDATE_REPO}/releases?per_page=30",
+        timeout=8).decode("utf-8", "replace"))
+    best = None
+    for release in data if isinstance(data, list) else []:
+        tag = release.get("tag_name") or ""
+        if not tag.startswith(RELEASE_TAG_PREFIX):
+            continue
+        asset = next((a for a in release.get("assets") or []
+                      if a.get("name") == UPDATE_ASSET), None)
+        if not asset or not asset.get("browser_download_url"):
+            continue
+        info = {
+            "tag": tag,
+            "display": "v" + tag[len(RELEASE_TAG_PREFIX):],
+            "version": version_tuple(tag),
+            "url": asset["browser_download_url"],
+            "notes": release.get("body") or "",
+        }
+        if best is None or info["version"] > best["version"]:
+            best = info
+    if best:
+        return best
+    raise RuntimeError("未找到可用的测速工具发布包")
+
+
+def _release_from_cdn():
+    """API 不可达时，用国内可访问的 CDN/镜像读取源码里的 APP_VERSION。"""
+    errors = []
+    candidates = (
+        f"https://cdn.jsdelivr.net/gh/{UPDATE_REPO}@main/speed_tool/maoge_speedtool.py",
+        f"https://gh-proxy.com/https://raw.githubusercontent.com/{UPDATE_REPO}"
+        "/main/speed_tool/maoge_speedtool.py",
+        f"https://ghfast.top/https://raw.githubusercontent.com/{UPDATE_REPO}"
+        "/main/speed_tool/maoge_speedtool.py",
+    )
+    for url in candidates:
+        try:
+            text = _http_get(url, timeout=8).decode("utf-8", "replace")
+            match = re.search(r'APP_VERSION\s*=\s*"([\d.]+)"', text)
+            if not match:
+                raise RuntimeError("未找到版本号")
+            version = match.group(1)
+            tag = RELEASE_TAG_PREFIX + version
+            return {
+                "tag": tag,
+                "display": "v" + version,
+                "version": version_tuple(version),
+                "url": f"https://github.com/{UPDATE_REPO}/releases/download/"
+                       f"{tag}/{UPDATE_ASSET}",
+                "notes": "",
+            }
+        except Exception as exc:
+            errors.append(str(exc))
+    raise RuntimeError(errors[-1] if errors else "更新服务器不可用")
+
+
+def latest_release_info():
+    """返回最新版本信息；API 失败时自动走 CDN 加速通道。"""
+    errors = []
+    for fetch in (_release_from_api, _release_from_cdn):
+        try:
+            return fetch()
+        except Exception as exc:
+            errors.append(str(exc))
+    raise RuntimeError("；".join(errors[-2:]))
+
+
+def download_with_accel(url, dest, on_progress=None, cancel=None):
+    """依次尝试加速镜像与 GitHub 直连，按块回调 (已下载, 总大小, 速度 B/s)。"""
+    dest = Path(dest)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    temp = dest.with_name(dest.name + ".part")
+    candidates = [prefix + url for prefix in MIRROR_PREFIXES] + [url]
+    errors = []
+    for candidate in candidates:
+        if cancel is not None and cancel.is_set():
+            raise RuntimeError("已取消下载")
+        try:
+            request = urllib.request.Request(candidate, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(request, timeout=20) as response:
+                try:
+                    total = int(response.headers.get("Content-Length") or 0)
+                except (TypeError, ValueError):
+                    total = 0
+                written = 0
+                started = last = time.monotonic()
+                with open(temp, "wb") as handle:
+                    while True:
+                        if cancel is not None and cancel.is_set():
+                            raise RuntimeError("已取消下载")
+                        chunk = response.read(64 * 1024)
+                        if not chunk:
+                            break
+                        handle.write(chunk)
+                        written += len(chunk)
+                        now = time.monotonic()
+                        if on_progress and now - last >= 0.25:
+                            on_progress(written, total, written / max(0.001, now - started))
+                            last = now
+                if on_progress:
+                    on_progress(written, total,
+                                written / max(0.001, time.monotonic() - started))
+            with open(temp, "rb") as handle:
+                magic = handle.read(2)
+            if magic != b"MZ" or written < 512 * 1024:
+                raise RuntimeError("下载内容不是有效的程序文件")
+            os.replace(temp, dest)
+            return candidate
+        except Exception as exc:
+            errors.append(str(exc))
+            try:
+                temp.unlink()
+            except OSError:
+                pass
+    raise RuntimeError("下载失败：" + "；".join(errors[-2:]))
+
+
+def accelerated_url(url):
+    """探测可用加速镜像，返回镜像地址；全部不可用时回退直连。"""
+    for prefix in MIRROR_PREFIXES:
+        try:
+            request = urllib.request.Request(prefix + url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(request, timeout=4) as response:
+                response.read(1)
+            return prefix + url
+        except Exception:
+            continue
+    return url
 
 
 def configure_output():
@@ -437,6 +595,12 @@ class DesktopApp:
         self.phase_done = 0
         self.phase_total = 0
         self.last_percent = 0.0
+        self.update_checking = False
+        self.update_window = None
+        self.update_info = None
+        self.update_path = None
+        self.downloading = False
+        self.cancel_download = threading.Event()
         self.config_path = user_data_dir() / "gui_config.json"
         self.vars = {}
         defaults = default_options()
@@ -499,6 +663,7 @@ class DesktopApp:
         if "vista" in style.theme_names():
             style.theme_use("vista")
         style.configure("Title.TLabel", font=("Microsoft YaHei UI", 18, "bold"))
+        style.configure("DialogTitle.TLabel", font=("Microsoft YaHei UI", 13, "bold"))
         style.configure("Sub.TLabel", foreground="#596579")
         style.configure("Start.TButton", font=("Microsoft YaHei UI", 11, "bold"), padding=12)
 
@@ -614,6 +779,8 @@ class DesktopApp:
         ttk.Button(controls, text="打开输出目录",
                    command=lambda: open_folder(self.vars["output_dir"].get())).pack(side="left")
         ttk.Button(controls, text="打开日志", command=self.open_log).pack(side="left", padx=8)
+        self.update_button = ttk.Button(controls, text="检测更新", command=self.check_updates)
+        self.update_button.pack(side="left")
         ttk.Label(controls, textvariable=self.status).pack(side="left", padx=12)
         progress_row = ttk.Frame(outer)
         progress_row.pack(fill="x", pady=(8, 2))
@@ -627,6 +794,7 @@ class DesktopApp:
         ttk.Label(progress_row, textvariable=self.time_text,
                   style="Sub.TLabel").pack(side="left", padx=(12, 0))
         ttk.Label(outer, textvariable=self.result_summary, foreground="#087f3b").pack(anchor="w")
+        self.build_promo_line(outer).pack(anchor="w", pady=(2, 0))
 
         log_frame = ttk.LabelFrame(outer, text="运行日志", padding=6)
         log_frame.pack(fill="both", expand=True, pady=(6, 0))
@@ -640,6 +808,219 @@ class DesktopApp:
         self.ttk.Label(parent, text=label, width=12).grid(row=row, column=0, sticky="w", pady=4)
         self.ttk.Entry(parent, textvariable=variable).grid(row=row, column=1, sticky="ew", padx=4)
         self.ttk.Button(parent, text="浏览…", command=command).grid(row=row, column=2)
+
+    def build_promo_line(self, parent):
+        """观影提示：点击“茂哥影视”走加速镜像打开发布页。"""
+        frame = self.ttk.Frame(parent)
+        self.ttk.Label(frame, text="观影使用", style="Sub.TLabel").pack(side="left")
+        link = self.tk.Label(frame, text="茂哥影视", fg="#1a73e8", cursor="hand2",
+                             font=("Microsoft YaHei UI", 9, "underline"))
+        link.pack(side="left")
+        link.bind("<Button-1>", lambda _event: self.open_promo())
+        self.ttk.Label(frame, text=f"（点击茂哥影视，利用加速策略跳转 {PROMO_URL}）",
+                       style="Sub.TLabel").pack(side="left")
+        return frame
+
+    def open_promo(self):
+        self.status.set("正在通过加速通道打开茂哥影视…")
+        threading.Thread(target=self._open_promo_worker, daemon=True).start()
+
+    def _open_promo_worker(self):
+        try:
+            webbrowser.open(accelerated_url(PROMO_URL))
+        except Exception:
+            webbrowser.open(PROMO_URL)
+
+    def check_updates(self):
+        if self.update_checking:
+            return
+        if self.update_window is not None:
+            try:
+                self.update_window.lift()
+                return
+            except self.tk.TclError:
+                self.update_window = None
+        self.update_checking = True
+        self.update_button.configure(state="disabled")
+        self.status.set("正在检查更新…")
+        threading.Thread(target=self._check_update_worker, daemon=True).start()
+
+    def _check_update_worker(self):
+        try:
+            self.events.put(("update_check", latest_release_info()))
+        except Exception as exc:
+            self.events.put(("update_error", str(exc)))
+
+    def on_update_result(self, info):
+        from tkinter import messagebox
+        self.update_checking = False
+        self.update_button.configure(state="normal")
+        if info and version_tuple(info["tag"]) > version_tuple(APP_VERSION):
+            self.status.set(f"发现新版本 {info['display']}，可在线更新")
+            self.show_update_window(info)
+        else:
+            self.status.set(f"已是最新版本 v{APP_VERSION}")
+            messagebox.showinfo("检查更新",
+                                f"当前已是最新版本 v{APP_VERSION}。\n\n"
+                                "观影请使用茂哥影视。")
+
+    def on_update_error(self, message):
+        from tkinter import messagebox
+        self.update_checking = False
+        self.update_button.configure(state="normal")
+        self.status.set("检查更新失败，请检查本机网络")
+        messagebox.showwarning("检查更新失败",
+                               f"无法获取最新版本信息：\n{message}\n\n"
+                               "请检查网络或代理后重试。")
+
+    def show_update_window(self, info):
+        tk = self.tk
+        ttk = self.ttk
+        if self.update_window is not None:
+            try:
+                self.update_window.destroy()
+            except tk.TclError:
+                pass
+        self.update_info = info
+        self.update_path = None
+        self.downloading = False
+        self.cancel_download.clear()
+
+        window = tk.Toplevel(self.root)
+        self.update_window = window
+        window.title("发现新版本")
+        window.transient(self.root)
+        window.resizable(False, False)
+        frame = ttk.Frame(window, padding=16)
+        frame.pack(fill="both", expand=True)
+
+        ttk.Label(frame, text=f"发现新版本 {info['display']}",
+                  style="DialogTitle.TLabel").pack(anchor="w")
+        ttk.Label(frame, text=f"当前版本 v{APP_VERSION}  →  最新版本 {info['display']}",
+                  style="Sub.TLabel").pack(anchor="w", pady=(4, 8))
+        notes = (info.get("notes") or "").strip()
+        if notes:
+            ttk.Label(frame, text=notes[:400], wraplength=460,
+                      justify="left").pack(anchor="w", pady=(0, 8))
+        self.build_promo_line(frame).pack(anchor="w", pady=(0, 10))
+
+        self.update_progress = ttk.Progressbar(frame, mode="determinate",
+                                               maximum=100, value=0)
+        self.update_progress.pack(fill="x", pady=(4, 4))
+        self.update_speed = tk.StringVar(value="等待开始下载…")
+        ttk.Label(frame, textvariable=self.update_speed,
+                  style="Sub.TLabel").pack(anchor="w")
+
+        buttons = ttk.Frame(frame)
+        buttons.pack(fill="x", pady=(12, 0))
+        self.update_action = ttk.Button(buttons, text="开始下载",
+                                        command=self.start_update_download)
+        self.update_action.pack(side="left")
+        ttk.Button(buttons, text="关闭", command=self.close_update_window).pack(
+            side="left", padx=8)
+        window.protocol("WM_DELETE_WINDOW", self.close_update_window)
+        window.update_idletasks()
+        x = self.root.winfo_rootx() + max(
+            0, (self.root.winfo_width() - window.winfo_width()) // 2)
+        y = self.root.winfo_rooty() + max(
+            0, (self.root.winfo_height() - window.winfo_height()) // 3)
+        window.geometry(f"+{x}+{y}")
+
+    def close_update_window(self):
+        if self.downloading:
+            self.cancel_download.set()
+        self.downloading = False
+        if self.update_window is not None:
+            try:
+                self.update_window.destroy()
+            except self.tk.TclError:
+                pass
+        self.update_window = None
+
+    def start_update_download(self):
+        if self.downloading or not self.update_info or self.update_window is None:
+            return
+        self.downloading = True
+        self.cancel_download.clear()
+        self.update_path = None
+        self.update_action.configure(state="disabled", text="正在下载…")
+        self.update_progress.configure(value=0)
+        self.update_speed.set("正在连接加速下载通道…")
+        dest = user_data_dir() / "updates" / \
+            f"MaogeTV-SpeedTool-{self.update_info['tag']}.exe"
+        threading.Thread(target=self._download_update_worker,
+                         args=(self.update_info["url"], dest), daemon=True).start()
+
+    def _download_update_worker(self, url, dest):
+        def report(done, total, speed):
+            self.events.put(("update_progress", (done, total, speed)))
+
+        try:
+            download_with_accel(url, dest, on_progress=report,
+                                cancel=self.cancel_download)
+            self.events.put(("update_done", (str(dest), "")))
+        except Exception as exc:
+            self.events.put(("update_done", ("", str(exc))))
+
+    def on_download_progress(self, done, total, speed):
+        if self.update_window is None:
+            return
+        mb = 1024 * 1024
+        if total > 0:
+            percent = done * 100.0 / total
+            self.update_progress.configure(value=percent)
+            self.update_speed.set(f"{percent:.1f}% · {done / mb:.1f}/{total / mb:.1f} MB · "
+                                  f"{speed / mb:.1f} MB/s")
+        else:
+            self.update_speed.set(f"已下载 {done / mb:.1f} MB · {speed / mb:.1f} MB/s")
+
+    def on_download_done(self, path, error):
+        self.downloading = False
+        if self.update_window is None:
+            return
+        self.update_action.configure(state="normal")
+        if error:
+            if error == "已取消下载":
+                self.update_speed.set("已取消下载")
+            else:
+                self.update_speed.set(f"下载失败：{error}")
+            self.update_action.configure(text="重试下载",
+                                         command=self.start_update_download)
+            return
+        self.update_path = path
+        self.update_action.configure(text="重启并安装", command=self.install_update)
+        self.update_speed.set("下载完成，点击“重启并安装”完成更新")
+
+    def install_update(self):
+        from tkinter import messagebox
+        if not self.update_path or not Path(self.update_path).is_file():
+            messagebox.showerror("安装失败", "更新文件不存在，请重新下载。")
+            return
+        if self.process:
+            messagebox.showinfo("请先停止测速", "测速仍在进行，请停止后再安装更新。")
+            return
+        if not getattr(sys, "frozen", False) or os.name != "nt":
+            open_file(Path(self.update_path).parent)
+            messagebox.showinfo("更新已下载",
+                                f"新版本已保存到：\n{self.update_path}\n\n"
+                                "当前为开发/非 Windows 环境，请手动替换运行。")
+            return
+        exe = Path(sys.executable)
+        script = (
+            "@echo off\r\n"
+            "ping -n 4 127.0.0.1 >nul\r\n"
+            f'move /y "{self.update_path}" "{exe}"\r\n'
+            f'start "" "{exe}"\r\n'
+            'del "%~f0"\r\n'
+        )
+        bat = Path(tempfile.gettempdir()) / "maoge_speedtool_update.bat"
+        try:
+            bat.write_text(script, encoding="gbk", errors="replace")
+        except OSError:
+            bat.write_text(script, encoding="utf-8")
+        subprocess.Popen(["cmd", "/c", str(bat)],
+                         creationflags=0x08000000, close_fds=True)
+        self.on_close()
 
     def browse_input(self):
         from tkinter import filedialog
@@ -813,6 +1194,14 @@ class DesktopApp:
                     self.append_log(value)
                 elif kind == "done":
                     self.finish(value)
+                elif kind == "update_check":
+                    self.on_update_result(value)
+                elif kind == "update_error":
+                    self.on_update_error(value)
+                elif kind == "update_progress":
+                    self.on_download_progress(*value)
+                elif kind == "update_done":
+                    self.on_download_done(*value)
         except queue.Empty:
             pass
         self.update_clock()
