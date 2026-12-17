@@ -13,6 +13,18 @@
       "name": "🇨🇳茂哥🇨🇳老刘"
     },
     {
+      "url": "http://肥猫.net/",
+      "name": "🇨🇳茂哥🇨🇳肥猫"
+    },
+    {
+      "url": "http://www.饭太硬.cc/tv",
+      "name": "🇨🇳茂哥🇨🇳饭太硬"
+    },
+    {
+      "url": "https://xn--ihqu10cn4c.xn--v4q818bf34b.cc/",
+      "name": "🇨🇳茂哥🇨🇳摸鱼儿"
+    },
+    {
       "url": "https://700sjro44343.vicp.fun/eggp/qzku/tv.json",
       "name": "🇨🇳茂哥🇨🇳茄子"
     },
