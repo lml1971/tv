@@ -193,19 +193,6 @@ def download_with_accel(url, dest, on_progress=None, cancel=None):
     raise RuntimeError("下载失败：" + "；".join(errors[-2:]))
 
 
-def accelerated_url(url):
-    """探测可用加速镜像，返回镜像地址；全部不可用时回退直连。"""
-    for prefix in MIRROR_PREFIXES:
-        try:
-            request = urllib.request.Request(prefix + url, headers={"User-Agent": USER_AGENT})
-            with urllib.request.urlopen(request, timeout=4) as response:
-                response.read(1)
-            return prefix + url
-        except Exception:
-            continue
-    return url
-
-
 def configure_output():
     """Windows 的窗口/控制台子系统可能使用 cp1252，统一日志为 UTF-8。"""
     for stream in (sys.stdout, sys.stderr):
@@ -810,26 +797,20 @@ class DesktopApp:
         self.ttk.Button(parent, text="浏览…", command=command).grid(row=row, column=2)
 
     def build_promo_line(self, parent):
-        """观影提示：点击“茂哥影视”走加速镜像打开发布页。"""
+        """观影提示：点击“茂哥影视”直接打开发布页（直连）。"""
         frame = self.ttk.Frame(parent)
         self.ttk.Label(frame, text="观影使用", style="Sub.TLabel").pack(side="left")
         link = self.tk.Label(frame, text="茂哥影视", fg="#1a73e8", cursor="hand2",
                              font=("Microsoft YaHei UI", 9, "underline"))
         link.pack(side="left")
         link.bind("<Button-1>", lambda _event: self.open_promo())
-        self.ttk.Label(frame, text=f"（点击茂哥影视，利用加速策略跳转 {PROMO_URL}）",
-                       style="Sub.TLabel").pack(side="left")
         return frame
 
     def open_promo(self):
-        self.status.set("正在通过加速通道打开茂哥影视…")
-        threading.Thread(target=self._open_promo_worker, daemon=True).start()
-
-    def _open_promo_worker(self):
-        try:
-            webbrowser.open(accelerated_url(PROMO_URL))
-        except Exception:
-            webbrowser.open(PROMO_URL)
+        # gh-proxy 等镜像不支持代理仓库网页，只会跳到自己的首页；
+        # 该入口直接使用 GitHub 原始地址，由浏览器自身网络直连。
+        threading.Thread(target=webbrowser.open, args=(PROMO_URL,),
+                         daemon=True).start()
 
     def check_updates(self):
         if self.update_checking:
