@@ -55,20 +55,35 @@ jobs:
           & .\dist\MaogeGuessConsole.exe --self-test
           if ($LASTEXITCODE -ne 0) { throw "EXE self-test failed with exit code $LASTEXITCODE" }
 
+      - name: Prepare release files
+        working-directory: live-source-scanner
+        shell: pwsh
+        run: |
+          # GitHub Releases 附件名不支持中文，会变成 default.exe。
+          # 因此直下文件用 ASCII 名，ZIP 内保留“茂哥盲猜.exe”。
+          Copy-Item 'dist\茂哥盲猜.exe' 'dist\MaogeGuess.exe' -Force
+          Compress-Archive -Path 'dist\茂哥盲猜.exe' -DestinationPath 'dist\MaogeGuess-windows-x64.zip' -Force
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
         with:
           name: MaogeGuess-windows-x64
-          path: live-source-scanner/dist/茂哥盲猜.exe
+          path: |
+            live-source-scanner/dist/MaogeGuess.exe
+            live-source-scanner/dist/MaogeGuess-windows-x64.zip
           if-no-files-found: error
 
       - name: Publish release on version tag
         if: startsWith(github.ref, 'refs/tags/maoge-guess-v')
         uses: softprops/action-gh-release@v3
         with:
-          name: 茂哥盲猜 ${{ github.ref_name }}
+          name: 茂哥盲猜 · 直播源盲猜扫描器
           body: |
             Windows x64 图形界面单文件版，无需安装 Python。
+
+            下载说明：
+            - `MaogeGuess-windows-x64.zip`：解压后得到 **茂哥盲猜.exe**（推荐）
+            - `MaogeGuess.exe`：同一个程序，直接下载即可运行
 
             功能：
             - 单条或批量导入节目源（直接粘贴，或导入 txt / m3u 文件）
@@ -80,8 +95,12 @@ jobs:
             - 可选导出 CSV 报表，方便排查
 
             用法：双击打开，粘贴一条或多条能播的链接，点「开始扫描」，完成后点「导出 TXT + M3U」。
+
+            注：GitHub Releases 附件名不支持中文，因此直下文件名为 MaogeGuess.exe；
+            ZIP 内的程序名已保留为 **茂哥盲猜.exe**，两者内容完全一致。
           files: |
-            live-source-scanner/dist/茂哥盲猜.exe
+            live-source-scanner/dist/MaogeGuess.exe
+            live-source-scanner/dist/MaogeGuess-windows-x64.zip
           generate_release_notes: true
 
       - name: Keep only the latest release
