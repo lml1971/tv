@@ -1,0 +1,109 @@
+name: 打包茂哥盲猜 EXE
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "maoge-guess-v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-maoge-guess
+  cancel-in-progress: false
+
+env:
+  PYTHONUTF8: "1"
+
+jobs:
+  build-windows:
+    name: Windows 图形版 EXE + 冒烟测试
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: Build GUI EXE
+        working-directory: live-source-scanner
+        run: pyinstaller --noconfirm --clean live_source_scanner.spec
+
+      - name: Build console self-test binary
+        working-directory: live-source-scanner
+        shell: pwsh
+        run: |
+          $source = Get-Content -Raw live_source_scanner.spec
+          $source = $source.Replace("name='茂哥盲猜'", "name='MaogeGuessConsole'")
+          $source = $source.Replace('console=False', 'console=True')
+          Set-Content -Encoding utf8 live_source_scanner_console.spec $source
+          pyinstaller --noconfirm --clean live_source_scanner_console.spec
+
+      - name: Verify bundled resources and export pipeline
+        working-directory: live-source-scanner
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          & .\dist\MaogeGuessConsole.exe --self-test
+          if ($LASTEXITCODE -ne 0) { throw "EXE self-test failed with exit code $LASTEXITCODE" }
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: MaogeGuess-windows-x64
+          path: live-source-scanner/dist/茂哥盲猜.exe
+          if-no-files-found: error
+
+      - name: Publish release on version tag
+        if: startsWith(github.ref, 'refs/tags/maoge-guess-v')
+        uses: softprops/action-gh-release@v3
+        with:
+          name: 茂哥盲猜 ${{ github.ref_name }}
+          body: |
+            Windows x64 图形界面单文件版，无需安装 Python。
+
+            功能：
+            - 单条或批量导入节目源（直接粘贴，或导入 txt / m3u 文件）
+            - 自动识别多台服务器，盲猜同一套 CDN 下的其他频道
+            - 真实验活：检查 m3u8 清单和分片，不拿空清单充数
+            - 一键导出 TVBox 可用的 txt 与 m3u（同名两份）
+            - 实时进度条、速度、可用数量统计，支持随时停止
+            - 结果表格可按频道 / 分组 / 服务器查看，双击复制地址
+            - 可选导出 CSV 报表，方便排查
+
+            用法：双击打开，粘贴一条或多条能播的链接，点「开始扫描」，完成后点「导出 TXT + M3U」。
+          files: |
+            live-source-scanner/dist/茂哥盲猜.exe
+          generate_release_notes: true
+
+      - name: Keep only the latest release
+        if: startsWith(github.ref, 'refs/tags/maoge-guess-v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $current = "${{ github.ref_name }}"
+          $tags = gh release list --limit 100 --json tagName --jq '.[].tagName'
+          foreach ($tag in $tags) {
+            if ($tag -like 'maoge-guess-v*' -and $tag -ne $current) {
+              Write-Host "删除旧发布：$tag"
+              gh release delete $tag --yes --cleanup-tag
+            }
+          }
+          $remote = git ls-remote --tags origin 'refs/tags/maoge-guess-v*'
+          foreach ($line in $remote) {
+            if (-not $line) { continue }
+            $tag = ($line -split 'refs/tags/')[1] -replace '\^\{\}$', ''
+            if ($tag -like 'maoge-guess-v*' -and $tag -ne $current) {
+              Write-Host "删除旧标签：$tag"
+              git push origin --delete $tag
+            }
+          }

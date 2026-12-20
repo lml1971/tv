@@ -1,2 +1,8 @@
 # 会话上传的诊断文件（日志、截图、临时配置），不入库
 .uploads/
+
+# Python / PyInstaller 本地产物
+__pycache__/
+*.py[cod]
+live-source-scanner/build/
+live-source-scanner/dist/

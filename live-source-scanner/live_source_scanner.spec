@@ -1,12 +1,12 @@
 # -*- mode: python ; coding: utf-8 -*-
-# PyInstaller 打包配置：生成单文件、无控制台的 LiveSourceScanner.exe
+# PyInstaller 打包配置：生成单文件、无控制台的 茂哥盲猜.exe
 
 a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=[],
     datas=[],
-    hiddenimports=[],
+    hiddenimports=['scanner.gui', 'scanner.seeds'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -25,7 +25,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='LiveSourceScanner',
+    name='茂哥盲猜',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
