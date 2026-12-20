@@ -1370,8 +1370,6 @@ https://0472.org/hls/cgtn.m3u8
 #EXTINF:-1 tvg-id="CGTN英语" tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/CGTN.png" tvg-name="CGTN" group-title="央视频道",CGTN
 https://english-livebkali.cgtn.com/live/encgtn_0.m3u8
 #EXTINF:-1 tvg-id="CGTN英语" tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/CGTN.png" tvg-name="CGTN" group-title="央视频道",CGTN
-https://amg00405-rakutentv-cgtn-rakuten-i9tar.amagi.tv/master.m3u8
-#EXTINF:-1 tvg-id="CGTN英语" tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/CGTN.png" tvg-name="CGTN" group-title="央视频道",CGTN
 http://14.145.187.183:4022/rtp/239.77.0.199:5146
 #EXTINF:-1 tvg-id="CGTN英语" tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/CGTN.png" tvg-name="CGTN" group-title="央视频道",CGTN
 http://14.145.187.183:4022/rtp/239.77.0.45:5146
@@ -2920,8 +2918,6 @@ http://live.zzyxxw.com:85/live/xwzh.m3u8
 #EXTINF:-1 tvg-name="云霄综合" group-title="地方频道",云霄综合
 http://live.zzyxxw.com:85/live/xwzh.m3u8?fujian
 #EXTINF:-1 tvg-name="云霄综合" group-title="地方频道",云霄综合
-http://live.zzyxxw.com:85/live/xwzh.m3u8?fujian,
-#EXTINF:-1 tvg-name="云霄综合" group-title="地方频道",云霄综合
 https://live.zzyxxw.com:2443/live/xwzh.m3u8
 #EXTINF:-1 tvg-name="五星体育频道" group-title="地方频道",五星体育频道
 http://180.165.12.42:50001/tsfile/live/0001_41.m3u8?key=txiptv&playlive=1&authid=0
@@ -3969,8 +3965,6 @@ http://jwplay.hebyun.com.cn/live/LPTV001/1500k/tzwj_video.m3u8
 http://1.94.31.214/php/qilu.php?id=wfbhxw
 #EXTINF:-1 tvg-name="潍坊新闻综合" group-title="地方频道",潍坊新闻综合
 http://1.94.31.214/php/qilu.php?id=wfxwzh
-#EXTINF:-1 tvg-name="玛纳斯综合" group-title="地方频道",玛纳斯综合
-http://218.84.127.245:1026/hls/main1/playlist.m3u8?zxinjd,
 #EXTINF:-1 tvg-name="玛纳斯综合" group-title="地方频道",玛纳斯综合
 http://218.84.127.245:1026/hls/main1/playlist.m3u8?zxinjd
 #EXTINF:-1 tvg-id="环球旅游" tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E7%8E%AF%E7%90%83%E6%97%85%E6%B8%B8.png" tvg-name="环球旅游" group-title="地方频道",环球旅游

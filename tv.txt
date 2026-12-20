@@ -686,7 +686,6 @@ CGTN,http://112.109.206.234:9999/rtp/239.255.40.5:8208
 CGTN,http://106.59.3.189:55555/udp/239.200.201.182:4220
 CGTN,https://0472.org/hls/cgtn.m3u8
 CGTN,https://english-livebkali.cgtn.com/live/encgtn_0.m3u8
-CGTN,https://amg00405-rakutentv-cgtn-rakuten-i9tar.amagi.tv/master.m3u8
 CGTN,http://14.145.187.183:4022/rtp/239.77.0.199:5146
 CGTN,http://14.145.187.183:4022/rtp/239.77.0.45:5146
 CGTN,http://14.145.187.183:4022/rtp/239.77.1.27:5146
@@ -1465,7 +1464,6 @@ NewTV武搏世界,http://220.169.100.41:10087/udp/239.76.245.181:1234
 云和新闻综合,http://l.cztvcloud.com/channels/lantian/SXyunhe1/720p.m3u8
 云霄综合,http://live.zzyxxw.com:85/live/xwzh.m3u8
 云霄综合,http://live.zzyxxw.com:85/live/xwzh.m3u8?fujian
-云霄综合,http://live.zzyxxw.com:85/live/xwzh.m3u8?fujian,
 云霄综合,https://live.zzyxxw.com:2443/live/xwzh.m3u8
 五星体育频道,http://180.165.12.42:50001/tsfile/live/0001_41.m3u8?key=txiptv&playlive=1&authid=0
 亳州农村,http://124.112.188.208:4022/rtp/238.1.78.129:6904
@@ -1990,7 +1988,6 @@ NewTV武搏世界,http://220.169.100.41:10087/udp/239.76.245.181:1234
 滦平新闻,http://jwplay.hebyun.com.cn/live/LPTV001/1500k/tzwj_video.m3u8
 滨海新闻综合,http://1.94.31.214/php/qilu.php?id=wfbhxw
 潍坊新闻综合,http://1.94.31.214/php/qilu.php?id=wfxwzh
-玛纳斯综合,http://218.84.127.245:1026/hls/main1/playlist.m3u8?zxinjd,
 玛纳斯综合,http://218.84.127.245:1026/hls/main1/playlist.m3u8?zxinjd
 环球旅游,http://192.151.150.154/live/hqly.m3u8
 环球旅游,http://173.208.212.130:8181/1080p/hqly.m3u8
