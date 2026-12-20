@@ -25,6 +25,13 @@ class Template(object):
     def url_of(self, key):
         return self.pattern.replace("{name}", key)
 
+    @property
+    def server(self):
+        """同一台服务器（协议 + 主机 + 目录）视为一组，便于合并候选。"""
+        parts = urlsplit(self.pattern)
+        folder = parts.path.rsplit("/", 1)[0] if "/" in parts.path else ""
+        return "%s://%s%s" % (parts.scheme, parts.netloc, folder)
+
     def __repr__(self):
         return "Template(pattern=%r, seed=%r, pre=%r, core=%r, suf=%r)" % (
             self.pattern,
