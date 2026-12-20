@@ -58,7 +58,7 @@
 
 ## 🧰 茂哥盲猜（直播源扫描器）
 
-Windows 图形版单文件工具，到 [Releases](https://github.com/lml1971/tv/releases) 找「茂哥盲猜」，直接下载英文名 `MaogeGuess.exe` 双击运行（不再提供 ZIP）。
+独立仓库：[lml1971/MaogeGuess](https://github.com/lml1971/MaogeGuess)，到该仓库的 [Releases](https://github.com/lml1971/MaogeGuess/releases) 下载英文名 `MaogeGuess.exe` 双击运行（单文件、无 ZIP）。
 
 - 单条或批量导入节目源，支持 txt、m3u 和 `url$备注` 写法
 - 先跟随 302 找到真实源址，再推断同服务器模板
@@ -72,7 +72,7 @@ Windows 图形版单文件工具，到 [Releases](https://github.com/lml1971/tv/
 
 ## 🚀 茂哥TV 测速工具
 
-同一 Releases 里的另一个 Windows 图形版单文件工具，下载 `MaogeTV-SpeedTool.exe` 双击运行，无需安装 Python。
+本仓库 Releases 里的 Windows 图形版单文件工具，下载 `MaogeTV-SpeedTool.exe` 双击运行，无需安装 Python。
 
 - 选好测试源目录、输出目录后一键测速，可按首包速度 / 实测清晰度排序
 - 死链处理三档策略（严格 / 保守 / 不删），组播 `rtp/udp` 源始终保留
@@ -94,9 +94,8 @@ Windows 图形版单文件工具，到 [Releases](https://github.com/lml1971/tv/
 │   ├── settings.py           # 读取根目录 settings.txt
 │   ├── canonical.py          # 频道命名归一（CCTV/CGTN/CETV/CHC）
 │   └── output.py 等          # 其余模块见脚本内注释
-├── live-source-scanner/      # 茂哥盲猜源码（打包 MaogeGuess.exe）
 ├── speed_tool/               # 茂哥TV 测速工具源码（打包 MaogeTV-SpeedTool.exe）
-├── .github/workflows/        # 定时聚合 + 两个工具的打包发布
+├── .github/workflows/        # 定时聚合 + 测速工具打包（盲猜已迁至 lml1971/MaogeGuess）
 ├── settings.txt              # ★ 网络源严格测速 / 清晰度 / 校验策略（每行有注释）
 ├── local_tv.txt              # ★ 本地节目（只分组、免联网探测、优先保留）
 ├── sources.txt               # ★ 上游直播源列表（一行一个 URL）
