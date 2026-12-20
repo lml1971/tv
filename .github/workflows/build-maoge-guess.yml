@@ -63,7 +63,7 @@ jobs:
           # 因此直下文件用 ASCII 名，ZIP 内保留“茂哥盲猜.exe”。
           Copy-Item 'dist\茂哥盲猜.exe' 'dist\MaogeGuess.exe' -Force
           # 用 Python 打 ZIP，确保中文文件名写入 UTF-8 标志，解压不乱码。
-          python -c "import zipfile; z=zipfile.ZipFile('dist/MaogeGuess-windows-x64.zip','w',zipfile.ZIP_DEFLATED); z.write('dist/\u8302\u54e5\u76f2\u731c.exe','\u8302\u54e5\u76f2\u731c.exe'); z.close()"
+          python package_zip.py
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
