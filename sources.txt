@@ -4,16 +4,12 @@
 # · txt / m3u 按内容自动识别，无需标注格式
 # · 修改地址：本文件（仓库根目录），改完推送仓库即自动生效（push 触发工作流重跑）
 # ============================================================
-https://ysp.lml1971.ccwu.cc/txt
-# https://txt.lml1971.ccwu.cc
-# http://8.138.7.223/live.txt
+https://txt.lml1971.ccwu.cc
+http://8.138.7.223/live.txt
 https://raw.githubusercontent.com/vbskycn/iptv/refs/heads/master/tv/iptv4.txt
 https://raw.githubusercontent.com/kakaxi-1/IPTV/refs/heads/main/ipv4.txt
 https://raw.githubusercontent.com/bang359/dsj/main/dsjcs1.txt
 https://raw.githubusercontent.com/kakaxi-1/IPTV/refs/heads/main/iptv.txt
-# https://raw.githubusercontent.com/JE668/m3u-checker-max/refs/heads/main/output/live.m3u
-# https://raw.githubusercontent.com/kakaxi-1/zubo/refs/heads/main/itvlist.txt
+https://raw.githubusercontent.com/JE668/m3u-checker-max/refs/heads/main/output/live.m3u
+https://raw.githubusercontent.com/kakaxi-1/zubo/refs/heads/main/itvlist.txt
 # https://raw.githubusercontent.com/q1017673817/iptvz/refs/heads/main/zubo_all.txt
-# https://raw.githubusercontent.com/mursor1985/LIVE/refs/heads/main/huyayqk.m3u
-# https://raw.githubusercontent.com/mursor1985/LIVE/refs/heads/main/yylunbo.m3u
-# https://raw.githubusercontent.com/mursor1985/LIVE/refs/heads/main/douyuyqk.m3u
