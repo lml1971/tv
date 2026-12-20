@@ -240,6 +240,66 @@ def all_cores():
     return cores
 
 
+_OCR_NOISE = {
+    "CCTV", "HD", "FHD", "UHD", "4K", "8K", "高清", "超清", "蓝光",
+    "直播", "频道", "电视", "电视台", "广告", "电视剧", "电影", "新闻",
+    "综艺", "体育", "财经", "纪录", "纪录片", "少儿", "音乐", "综合",
+    "正在播出", "节目预告", "敬请收看",
+}
+
+
+def recognize_ocr(lines):
+    """把 OCR 出来的几行文字归一成频道名，返回 (显示名, 分组) 或 None。"""
+    parts = []
+    all_parts = []
+    for line in lines or []:
+        text = re.sub(r"[\s|｜·•]+", "", str(line or ""))
+        text = text.strip("_-—:：,，.。")
+        if not text:
+            continue
+        all_parts.append(text)
+        if text.upper() not in _OCR_NOISE:
+            parts.append(text)
+    if not all_parts:
+        return None
+
+    compact = "".join(all_parts)
+    upper = compact.upper()
+    best = None
+    for core in all_cores():
+        display = display_name(core)
+        if display.startswith("频道 "):
+            continue
+        tokens = {
+            core.replace("-", "").replace("_", "").upper(),
+            display.replace(" ", "").upper(),
+        }
+        for token in tokens:
+            if len(token) >= 4 and token in upper:
+                if best is None or len(token) > best[0]:
+                    best = (len(token), core)
+    if best is not None:
+        core = best[1]
+        return display_name(core), group_of(core)
+
+    # 台标只 OCR 出「CCTV」和「综合」时，按 CCTV 频道的中文后缀补全
+    if "CCTV" in upper:
+        for core in all_cores():
+            display = display_name(core)
+            if " " not in display:
+                continue
+            suffix = display.split(" ", 1)[1]
+            if len(suffix) >= 2 and suffix in compact:
+                return display, group_of(core)
+
+    if not parts:
+        return None
+    raw = " ".join(parts)
+    if 2 <= len(raw) <= 18 and re.search(r"[\u4e00-\u9fffA-Za-z]", raw):
+        return raw, "其他"
+    return None
+
+
 def natural_key(text):
     """让 CCTV-2 排在 CCTV-10 前面。"""
     parts = re.split(r"(\d+)", text or "")

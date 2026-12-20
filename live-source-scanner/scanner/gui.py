@@ -8,15 +8,19 @@ import sys
 import threading
 import time
 import traceback
+import webbrowser
 from datetime import datetime
 from urllib.parse import urlsplit
 
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-from . import __version__, export, pipeline, seeds
+from . import __version__, export, ocr, pipeline, seeds
 
 APP_NAME = "茂哥盲猜"
+WELCOME_TEXT = "欢迎使用茂哥影视"
+WELCOME_URL = ("https://wj.lmlcyp.ccwu.cc/"
+               "?p=%E8%8C%82%E5%93%A5%E5%BD%B1%E8%A7%86%2F")
 
 
 def _enable_dpi():
@@ -48,6 +52,28 @@ def _fmt_duration(seconds):
     if seconds < 60:
         return "%d秒" % seconds
     return "%d分%02d秒" % (seconds // 60, seconds % 60)
+
+
+def _resource_path(*parts):
+    base = getattr(sys, "_MEIPASS",
+                   os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    return os.path.join(base, *parts)
+
+
+def _set_window_icon(root):
+    try:
+        ico = _resource_path("assets", "maoge.ico")
+        if os.path.isfile(ico):
+            root.iconbitmap(default=ico)
+    except Exception:  # noqa: BLE001 - 非 Windows 或缺少图标时忽略
+        pass
+    try:
+        png = _resource_path("assets", "maoge.png")
+        if os.path.isfile(png):
+            root._maoge_icon = tk.PhotoImage(file=png)
+            root.iconphoto(True, root._maoge_icon)
+    except Exception:  # noqa: BLE001
+        pass
 
 
 class App(object):

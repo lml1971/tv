@@ -100,6 +100,8 @@ class ScanReport(object):
         self.errors = errors or []
         self.stopped = stopped
         self.redirects = redirects or []
+        self.ocr_count = 0
+        self.ocr_error = ""
 
     @property
     def alive(self):
@@ -300,10 +302,7 @@ def scan(opts, on_progress=None, stop_event=None):
 
     channels = _dedupe_per_server(channels)
     channels = _dedupe_final_urls(channels)
-    channels.sort(key=lambda c: (0 if c.alive else 1,
-                                 GROUP_ORDER.get(c.group, 9),
-                                 names.natural_key(c.name),
-                                 c.server))
+    sort_channels(channels)
     for stat in server_map.values():
         stat.alive = sum(1 for c in channels if c.alive and c.server_key == stat.key)
 
@@ -321,6 +320,13 @@ def _dedupe_pairs(pairs):
             seen.add((original, final))
             out.append((original, final))
     return out
+
+
+def sort_channels(channels):
+    channels.sort(key=lambda c: (0 if c.alive else 1,
+                                 GROUP_ORDER.get(c.group, 9),
+                                 names.natural_key(c.name),
+                                 c.server))
 
 
 def _short(url, limit=70):
