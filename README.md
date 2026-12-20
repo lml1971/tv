@@ -56,6 +56,17 @@
 
 ---
 
+## 🧰 茂哥盲猜（直播源扫描器）
+
+Windows 图形版单文件工具，到 [Releases](https://github.com/lml1971/tv/releases) 找「茂哥盲猜」，下载 `MaogeGuess-windows-x64.zip`，解压后运行 `茂哥盲猜.exe`。
+
+- 单条或批量导入节目源，支持 txt、m3u 和 `url$备注` 写法
+- 先跟随 302 找到真实源址，再推断同服务器模板
+- 支持频道名、数字 ID、`/hls/1/index.m3u8` 等常见写法
+- 多服务器并行盲猜，真实验活后一键导出 txt + m3u
+
+---
+
 ## 📁 文件结构
 
 ```

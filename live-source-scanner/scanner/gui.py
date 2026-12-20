@@ -43,6 +43,13 @@ def _fmt_size(num):
     return "%d B" % num
 
 
+def _fmt_duration(seconds):
+    seconds = int(max(0, seconds))
+    if seconds < 60:
+        return "%d秒" % seconds
+    return "%d分%02d秒" % (seconds // 60, seconds % 60)
+
+
 class App(object):
     def __init__(self, root):
         self.root = root
@@ -71,7 +78,7 @@ class App(object):
 
         source = ttk.LabelFrame(
             outer,
-            text=" 节目源（单条或批量，每行一个链接；也可直接粘贴 / 导入整份 txt、m3u） ",
+            text=" 节目源（单条或批量；支持 txt / m3u / url$备注，自动跟随重定向） ",
             padding=10,
         )
         source.pack(fill="x")
@@ -106,7 +113,7 @@ class App(object):
         self.var_timeout = tk.IntVar(value=8)
         self.var_retries = tk.IntVar(value=1)
         self.var_deep = tk.BooleanVar(value=True)
-        self.var_extended = tk.BooleanVar(value=True)
+        self.var_extended = tk.BooleanVar(value=False)
 
         ttk.Label(opts, text="并发").pack(side="left")
         ttk.Spinbox(opts, from_=1, to=128, width=4, textvariable=self.var_workers).pack(side="left", padx=(2, 14))
@@ -166,7 +173,6 @@ class App(object):
         bottom = ttk.Frame(outer)
         bottom.pack(fill="x", pady=(8, 0))
         self.var_status = tk.StringVar(value="就绪：填入一条或多条节目源，点「开始扫描」")
-        ttk.Label(bottom, textvariable=self.var_status).pack(side="left")
 
         self.btn_open = ttk.Button(bottom, text="打开目录", command=self.open_out_dir, state="disabled")
         self.btn_open.pack(side="right", padx=3)
@@ -182,6 +188,8 @@ class App(object):
         self.btn_stop.pack(side="right", padx=3)
         self.btn_start = ttk.Button(bottom, text="开始扫描", command=self.start_scan)
         self.btn_start.pack(side="right", padx=3)
+        ttk.Label(bottom, textvariable=self.var_status, anchor="w").pack(
+            side="left", fill="x", expand=True, padx=(0, 8))
 
     # ---------- 节目源 ----------
     def _text_content(self):
@@ -286,7 +294,7 @@ class App(object):
         self.progress["value"] = 0
         self.var_percent.set("0%")
         self.var_table_info.set("扫描中...")
-        self.var_status.set("正在推断模板并生成候选...")
+        self.var_status.set("正在解析真实源址并生成候选...")
         self.scan_started = time.time()
         self.btn_start.configure(state="disabled")
         self.btn_stop.configure(state="normal")
@@ -331,12 +339,19 @@ class App(object):
                 kind, payload = self.queue.get_nowait()
                 if kind == "progress":
                     done, total, phase = payload
+                    if not total:
+                        self.var_status.set("%s..." % phase)
+                        continue
                     pct = 100.0 * done / total if total else 0
                     self.progress["value"] = pct
                     self.var_percent.set("%.0f%%" % pct)
                     elapsed = max(0.001, time.time() - self.scan_started)
-                    self.var_status.set("%s  %d/%d  ·  用时 %.0fs  ·  %.0f 条/秒"
-                                        % (phase, done, total, elapsed, done / elapsed))
+                    rate = done / elapsed
+                    remain = (total - done) / rate if rate > 0 else 0
+                    self.var_status.set(
+                        "%s  %d/%d · 用时 %s · %.0f 条/秒 · 剩余约 %s"
+                        % (phase, done, total, _fmt_duration(elapsed), rate,
+                           _fmt_duration(remain)))
                 elif kind == "done":
                     self._on_done(payload)
                 elif kind == "error":
@@ -354,17 +369,23 @@ class App(object):
         self.refresh_table()
         stat = "，".join("%s %d" % (g, c) for g, c in sorted(report.counts().items()))
         prefix = "已停止" if report.stopped else "完成"
-        self.var_status.set("%s：%d 台服务器 · 候选 %d 条 · 可用 %d 条（%s）· 用时 %.1fs"
+        extras = []
+        if report.redirects:
+            extras.append("种子重定向 %d 条" % len(report.redirects))
+        if report.redirected_count:
+            extras.append("真实地址 %d 条" % report.redirected_count)
+        if report.errors:
+            extras.append("跳过 %d 条" % len(report.errors))
+        tail = ("；" + "，".join(extras)) if extras else ""
+        self.var_status.set("%s：%d 台服务器 · 候选 %d 条 · 可用 %d 条（%s）· 用时 %.1fs%s"
                             % (prefix, len(report.servers), report.probed,
-                               len(report.alive), stat or "无", report.elapsed))
+                               len(report.alive), stat or "无", report.elapsed, tail))
         state = "normal" if report.channels else "disabled"
         for btn in (self.btn_copy, self.btn_detail):
             btn.configure(state=state)
         alive_state = "normal" if report.alive else "disabled"
         for btn in (self.btn_export, self.btn_csv):
             btn.configure(state=alive_state)
-        if report.errors:
-            self.var_status.set(self.var_status.get() + "（%d 条链接已跳过）" % len(report.errors))
         if not report.alive:
             messagebox.showinfo(
                 "提示",
@@ -485,6 +506,18 @@ class App(object):
         lines = ["服务器统计："]
         for stat in self.report.servers:
             lines.append("  %s：候选 %d，可用 %d" % (stat.label, stat.candidates, stat.alive))
+        if self.report.redirects:
+            lines.append("")
+            lines.append("种子重定向（已按真实地址推断）：")
+            for original, final in self.report.redirects[:10]:
+                lines.append("  %s" % original)
+                lines.append("  → %s" % final)
+            if len(self.report.redirects) > 10:
+                lines.append("  ... 共 %d 条" % len(self.report.redirects))
+        if self.report.redirected_count:
+            lines.append("")
+            lines.append("导出时已使用 %d 条重定向后的真实地址（CSV 可查看原地址）。"
+                         % self.report.redirected_count)
         if self.report.errors:
             lines.append("")
             lines.append("已跳过的链接：")

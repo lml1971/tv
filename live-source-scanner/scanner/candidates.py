@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""用字典 + 前后缀组合，穷举同一套 CDN 下可能存在的频道。"""
+"""用字典 + 数字区间 + 前后缀组合，穷举同一套 CDN 下可能存在的频道。"""
 
 import re
 
@@ -7,7 +7,12 @@ from . import names
 
 DIGIT_NEIGHBOR_RANGE = 12
 MAX_CANDIDATES = 3000
-QUALITY_SUFFIXES = ["", "-HQ", "-HD", "-FHD", "-SD", "-4K"]
+MAX_NUMERIC_CANDIDATES = 600
+QUALITY_SUFFIXES = [
+    "", "-HQ", "-HD", "-FHD", "-SD", "-UHD", "-4K", "-8K",
+    "-1080P", "-720P", "_HQ", "_HD",
+]
+PREFIX_CANDIDATES = ["G_", "TV_", "IPTV_", "LIVE_", "HLS_", ""]
 
 
 def _core_variants(core, lower_style=False):
@@ -35,6 +40,10 @@ def _core_variants(core, lower_style=False):
 
 def build_candidates(tpl, extended=False, cores=None):
     """返回 [(key, url, core)]，已按出现顺序去重。"""
+    if tpl.kind == "number":
+        keys = _numeric_keys(tpl, extended)
+        return [(key, tpl.url_of(key), tpl.numeric_core(key)) for key in keys]
+
     cores = cores or names.all_cores()
     lower_style = any(c.islower() for c in tpl.core)
 
@@ -43,7 +52,7 @@ def build_candidates(tpl, extended=False, cores=None):
         prefixes.append(tpl.prefix.lower())
     if extended and not tpl.prefix:
         # 种子本身没带包装时，补上同类 CDN 常见前缀
-        for pre in ("G_", "TV_", ""):
+        for pre in PREFIX_CANDIDATES:
             if pre not in prefixes:
                 prefixes.append(pre)
 
@@ -92,6 +101,48 @@ def build_candidates(tpl, extended=False, cores=None):
 
     keys = keys[:MAX_CANDIDATES]
     return [(k, tpl.url_of(k), _core_for(k, tpl, cores)) for k in keys]
+
+
+def _numeric_keys(tpl, extended):
+    """按数字 ID 猜测：1..200、1005±200、98347±80。"""
+    try:
+        base = int(tpl.core)
+    except (TypeError, ValueError):
+        return [tpl.seed_key]
+    width = len(tpl.core)
+
+    if width <= 2:
+        low = 1
+        high = max(200, base + 150)
+    elif base < 10000:
+        pad = 400 if extended else 200
+        low = max(0, base - pad)
+        high = base + pad + 100
+    else:
+        pad = 150 if extended else 80
+        low = max(0, base - pad)
+        high = base + pad + 40
+
+    keys = []
+    seen = set()
+
+    def add(number):
+        text = str(number).zfill(width)
+        key = tpl.prefix + text + tpl.suffix
+        if key not in seen:
+            seen.add(key)
+            keys.append(key)
+        return len(keys) >= MAX_NUMERIC_CANDIDATES
+
+    add(base)
+    for number in range(base + 1, high + 1):
+        if add(number):
+            break
+    if len(keys) < MAX_NUMERIC_CANDIDATES:
+        for number in range(base - 1, low - 1, -1):
+            if add(number):
+                break
+    return keys
 
 
 def _core_for(key, tpl, cores):

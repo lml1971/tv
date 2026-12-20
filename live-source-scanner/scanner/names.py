@@ -205,6 +205,11 @@ def normalize_core(core):
 
 def display_name(core):
     """把频道标识翻译成中文名，未收录时原样返回。"""
+    if core and core.isdigit():
+        try:
+            return "频道 %d" % int(core)
+        except ValueError:
+            return "频道 %s" % core
     core = normalize_core(core)
     if core in CCTV:
         return CCTV[core]
@@ -233,3 +238,10 @@ def all_cores():
             if k not in cores:
                 cores.append(k)
     return cores
+
+
+def natural_key(text):
+    """让 CCTV-2 排在 CCTV-10 前面。"""
+    parts = re.split(r"(\d+)", text or "")
+    return tuple((0, int(part)) if part.isdigit() else (1, part.lower())
+                 for part in parts if part)

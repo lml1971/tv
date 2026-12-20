@@ -4,16 +4,19 @@
 import re
 from urllib.parse import urlsplit
 
-_URL_RE = re.compile(r"(?:https?|rtsp|rtmp)://[^\s,\"'<>]+", re.IGNORECASE)
+_URL_RE = re.compile(r"(?:https?|rtsp|rtmp)://[^\s,\"'<>$，]+", re.IGNORECASE)
 _BARE_RE = re.compile(
-    r"[A-Za-z0-9][A-Za-z0-9.\-]*(?::\d+)?/[^\s,\"'<>]+"
-    r"\.(?:m3u8|m3u|txt)(?:\?[^\s,\"'<>]*)?",
+    r"[A-Za-z0-9][A-Za-z0-9.\-]*(?::\d+)?/[^\s,\"'<>$，]+"
+    r"\.(?:m3u8|m3u|txt)(?:\?[^\s,\"'<>$，]*)?",
     re.IGNORECASE,
 )
 
 
 def clean_url(url):
-    return (url or "").strip().strip('"').strip("'").rstrip(",;，；。)")
+    text = (url or "").strip().strip('"').strip("'")
+    # TVBox 常用 url$线路备注 的写法，备注不属于地址
+    text = text.split("$", 1)[0]
+    return text.rstrip(",;，；。)")
 
 
 def extract_urls(text):

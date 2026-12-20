@@ -71,7 +71,7 @@ def run_cli(argv):
             _say("\r[%s] %d/%d  %5.1f%%" % (phase, done, total, pct))
 
     _say("茂哥盲猜 v%s" % __version__)
-    _say("已载入 %d 条节目源，正在推断模板..." % len(urls))
+    _say("已载入 %d 条节目源，正在解析真实源址并推断模板..." % len(urls))
     try:
         report = pipeline.scan(opts, on_progress=on_progress)
     except ValueError as exc:
@@ -79,6 +79,11 @@ def run_cli(argv):
         return 2
     _say("")
 
+    if report.redirects:
+        _say("种子重定向：%d 条（已按真实地址推断）" % len(report.redirects))
+        for original, final in report.redirects[:5]:
+            _say("  %s" % original)
+            _say("  → %s" % final)
     _say("服务器：%d 台" % len(report.servers))
     for stat in report.servers:
         _say("  %s  候选 %d  可用 %d" % (stat.label, stat.candidates, stat.alive))
@@ -86,6 +91,8 @@ def run_cli(argv):
         _say("  跳过：%s" % err)
     _say("候选 %d 条，可用 %d 条，耗时 %.1fs"
          % (report.probed, len(report.alive), report.elapsed))
+    if report.redirected_count:
+        _say("其中 %d 条已替换为重定向后的真实地址" % report.redirected_count)
     for group, count in sorted(report.counts().items()):
         _say("  %s：%d" % (group, count))
 
@@ -134,6 +141,44 @@ def run_self_test():
     items = candidates.build_candidates(tpl)
     assert len(items) >= 10, len(items)
     assert any("G_CCTV-2-HQ" in key for key, _url, _core in items), items[:3]
+
+    # 数字 ID：1005_1 -> 1006_1，查询串保留
+    num_tpl = template.infer(
+        "http://h:9901/tsfile/live/1005_1.m3u8?key=x", names.all_cores())
+    assert num_tpl.kind == "number", num_tpl
+    assert num_tpl.core == "1005" and num_tpl.suffix == "_1", num_tpl
+    num_items = candidates.build_candidates(num_tpl)
+    assert any(key == "1006_1" and "key=x" in url
+               for key, url, _core in num_items), num_items[:5]
+
+    # 通用文件名：频道号在上一级目录
+    path_tpl = template.infer("http://h:8085/hls/1/index.m3u8", names.all_cores())
+    assert path_tpl.kind == "number" and path_tpl.core == "1", path_tpl
+    assert path_tpl.url_of("2") == "http://h:8085/hls/2/index.m3u8"
+
+    # 时间戳 + 序号
+    ts_tpl = template.infer(
+        "http://h/so/tool/live/20261201111516_00001.m3u8", names.all_cores())
+    assert ts_tpl.kind == "number" and ts_tpl.core == "00001", ts_tpl
+    assert ts_tpl.prefix == "20261201111516_", ts_tpl
+    assert any(key == "20261201111516_00002"
+               for key, _url, _core in candidates.build_candidates(ts_tpl))
+
+    # 目录和文件名同名的模板
+    dir_tpl = template.infer(
+        "https://x.com/gitv_live/G_CCTV-1-HQ/G_CCTV-1-HQ.m3u8", names.all_cores())
+    assert dir_tpl.url_of("G_CCTV-2-HQ") == \
+        "https://x.com/gitv_live/G_CCTV-2-HQ/G_CCTV-2-HQ.m3u8"
+
+    # 组播源应明确拒绝
+    try:
+        template.infer("http://1.2.3.4:4002/rtp/239.1.1.1:8000", names.all_cores())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("组播源不应被当成 HLS 模板")
+
+    assert seeds.clean_url("http://a.com/b.m3u8$山东联通12") == "http://a.com/b.m3u8"
 
     channel = pipeline.Channel(
         key="G_CCTV-1-HQ", name="CCTV-1 综合", group="央视",
