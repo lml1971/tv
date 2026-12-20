@@ -2,9 +2,9 @@
 """茂哥盲猜 —— 直播源盲猜扫描器入口。
 
 用法：
-    茂哥盲猜.exe                                # 双击/无参 -> 图形界面
-    茂哥盲猜.exe "https://.../G_CCTV-1-HQ.m3u8"
-    茂哥盲猜.exe -f 节目源.txt -o 输出目录
+    MaogeGuess.exe                              # 双击/无参 -> 图形界面
+    MaogeGuess.exe "https://.../G_CCTV-1-HQ.m3u8"
+    MaogeGuess.exe -f 节目源.txt -o 输出目录
 """
 
 import argparse

@@ -22,7 +22,10 @@ import webbrowser
 import zipfile
 
 APP_NAME = "茂哥TV 直播源测速工具"
-APP_VERSION = "1.0.8"
+APP_VERSION = "1.0.9"
+WELCOME_TEXT = "欢迎使用茂哥影视"
+WELCOME_URL = ("https://wj.lmlcyp.ccwu.cc/"
+               "?p=%E8%8C%82%E5%93%A5%E5%BD%B1%E8%A7%86%2F")
 SOURCE_SUFFIXES = {".txt", ".m3u", ".m3u8"}
 NON_SOURCE_FILES = {
     "settings.txt", "sources.txt", "channel_alias.txt", "channel_groups.txt",
@@ -39,7 +42,7 @@ MIRROR_PREFIXES = (
     "https://ghfast.top/",
     "https://ghproxy.net/",
 )
-PROMO_URL = "https://github.com/lml1971/TVlive/releases"
+PROMO_URL = WELCOME_URL
 USER_AGENT = f"MaogeTV-SpeedTool/{APP_VERSION}"
 # 工作进程按阶段上报 `[PROGRESS] 阶段 已完成 总数`，界面把它折算成整体进度：
 # 阶段 -> (起始%, 结束%, 显示名称)
@@ -208,6 +211,48 @@ def resource_root() -> Path:
     if getattr(sys, "frozen", False):
         return Path(sys._MEIPASS)
     return Path(__file__).resolve().parent.parent
+
+
+def asset_path(name: str) -> Path:
+    """图标等界面资源：打包后在 _MEIPASS/assets，源码运行时在 speed_tool/assets。"""
+    if getattr(sys, "frozen", False):
+        return Path(sys._MEIPASS) / "assets" / name
+    return Path(__file__).resolve().parent / "assets" / name
+
+
+def set_window_icon(root):
+    try:
+        ico = asset_path("maoge.ico")
+        if ico.is_file():
+            root.iconbitmap(default=str(ico))
+    except Exception:  # noqa: BLE001 - 非 Windows 或缺少图标时忽略
+        pass
+    try:
+        import tkinter as tk
+        png = asset_path("maoge.png")
+        if png.is_file():
+            root._maoge_icon = tk.PhotoImage(file=str(png))
+            root.iconphoto(True, root._maoge_icon)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def fit_window(root, width, height, min_width, min_height):
+    """按屏幕可用区域自适应初始尺寸，并允许用户手动缩放窗口。"""
+    try:
+        screen_w = root.winfo_screenwidth()
+        screen_h = root.winfo_screenheight()
+    except Exception:  # noqa: BLE001
+        screen_w, screen_h = width, height
+    width = max(1, min(width, int(screen_w * 0.92)))
+    height = max(1, min(height, int(screen_h * 0.88)))
+    width = max(width, min(min_width, int(screen_w * 0.92)))
+    height = max(height, min(min_height, int(screen_h * 0.88)))
+    x = max(0, (screen_w - width) // 2)
+    y = max(0, (screen_h - height) // 3)
+    root.geometry(f"{width}x{height}+{x}+{y}")
+    root.minsize(min(width, min_width), min(height, min_height))
+    root.resizable(True, True)
 
 
 def user_data_dir() -> Path:
@@ -643,9 +688,9 @@ class DesktopApp:
     def build_ui(self):
         tk = self.tk
         ttk = self.ttk
-        self.root.title(f"{APP_NAME}  v{APP_VERSION}")
-        self.root.geometry("1080x860")
-        self.root.minsize(900, 720)
+        self.root.title(f"{APP_NAME}  v{APP_VERSION} —— {WELCOME_TEXT}")
+        fit_window(self.root, 1080, 860, 900, 720)
+        set_window_icon(self.root)
         style = ttk.Style()
         if "vista" in style.theme_names():
             style.theme_use("vista")
@@ -656,18 +701,31 @@ class DesktopApp:
 
         outer = ttk.Frame(self.root, padding=16)
         outer.pack(fill="both", expand=True)
-        ttk.Label(outer, text=APP_NAME, style="Title.TLabel").pack(anchor="w")
+        outer.columnconfigure(0, weight=1)
+        outer.rowconfigure(3, weight=3)
+        outer.rowconfigure(7, weight=2)
+        header = ttk.Frame(outer)
+        header.grid(row=0, column=0, sticky="ew")
+        ttk.Label(header, text=APP_NAME, style="Title.TLabel").pack(side="left")
+        welcome = tk.Label(header, text=WELCOME_TEXT, cursor="hand2",
+                           bg="#e8453c", fg="#ffffff",
+                           font=("Microsoft YaHei UI", 12, "bold"),
+                           padx=10, pady=2)
+        welcome.pack(side="left", padx=(12, 0))
+        welcome.bind("<Button-1>", lambda _event: self.open_promo())
+        welcome.bind("<Enter>", lambda _event: welcome.configure(bg="#c9362f"))
+        welcome.bind("<Leave>", lambda _event: welcome.configure(bg="#e8453c"))
         ttk.Label(outer, text="所有测速均在本机网络执行；选择源文件、设置规则，然后开始。",
-                  style="Sub.TLabel").pack(anchor="w", pady=(2, 12))
+                  style="Sub.TLabel").grid(row=1, column=0, sticky="w", pady=(2, 12))
 
         paths = ttk.LabelFrame(outer, text="目录", padding=10)
-        paths.pack(fill="x")
+        paths.grid(row=2, column=0, sticky="ew")
         paths.columnconfigure(1, weight=1)
         self.path_row(paths, 0, "测试源目录", self.vars["input_dir"], self.browse_input)
         self.path_row(paths, 1, "输出目录", self.vars["output_dir"], self.browse_output)
 
         middle = ttk.Panedwindow(outer, orient="horizontal")
-        middle.pack(fill="both", expand=True, pady=12)
+        middle.grid(row=3, column=0, sticky="nsew", pady=12)
         sources = ttk.LabelFrame(middle, text="源文件（可多选）", padding=8)
         options = ttk.LabelFrame(middle, text="处理选项", padding=8)
         middle.add(sources, weight=3)
@@ -676,7 +734,8 @@ class DesktopApp:
         list_frame = ttk.Frame(sources)
         list_frame.pack(fill="both", expand=True)
         self.source_list = tk.Listbox(list_frame, selectmode="extended", exportselection=False,
-                                      font=("Microsoft YaHei UI", 9), activestyle="dotbox")
+                                      font=("Microsoft YaHei UI", 9), activestyle="dotbox",
+                                      height=8)
         scroll = ttk.Scrollbar(list_frame, orient="vertical", command=self.source_list.yview)
         self.source_list.configure(yscrollcommand=scroll.set)
         self.source_list.pack(side="left", fill="both", expand=True)
@@ -690,7 +749,7 @@ class DesktopApp:
         ttk.Label(sources, text="在线源地址（可选，每行一个）").pack(anchor="w", pady=(8, 2))
         online_bar = ttk.Frame(sources)
         online_bar.pack(fill="x")
-        self.online_text = tk.Text(online_bar, height=5, wrap="none", font=("Consolas", 9))
+        self.online_text = tk.Text(online_bar, height=4, wrap="none", font=("Consolas", 9))
         self.online_text.pack(side="left", fill="x", expand=True)
         ttk.Button(online_bar, text="清空",
                    command=lambda: self.online_text.delete("1.0", "end")).pack(
@@ -757,7 +816,7 @@ class DesktopApp:
                                                               columnspan=2, sticky="w")
 
         controls = ttk.Frame(outer)
-        controls.pack(fill="x")
+        controls.grid(row=4, column=0, sticky="ew")
         self.start_button = ttk.Button(controls, text="开始测速", style="Start.TButton",
                                        command=self.start)
         self.start_button.pack(side="left")
@@ -770,7 +829,7 @@ class DesktopApp:
         self.update_button.pack(side="left")
         ttk.Label(controls, textvariable=self.status).pack(side="left", padx=12)
         progress_row = ttk.Frame(outer)
-        progress_row.pack(fill="x", pady=(8, 2))
+        progress_row.grid(row=5, column=0, sticky="ew", pady=(8, 2))
         self.progress = ttk.Progressbar(progress_row, mode="determinate", maximum=100,
                                         value=0)
         self.progress.pack(side="left", fill="x", expand=True)
@@ -780,11 +839,11 @@ class DesktopApp:
         self.time_text = tk.StringVar(value="")
         ttk.Label(progress_row, textvariable=self.time_text,
                   style="Sub.TLabel").pack(side="left", padx=(12, 0))
-        ttk.Label(outer, textvariable=self.result_summary, foreground="#087f3b").pack(anchor="w")
-        self.build_promo_line(outer).pack(anchor="w", pady=(2, 0))
+        ttk.Label(outer, textvariable=self.result_summary, foreground="#087f3b").grid(
+            row=6, column=0, sticky="w")
 
         log_frame = ttk.LabelFrame(outer, text="运行日志", padding=6)
-        log_frame.pack(fill="both", expand=True, pady=(6, 0))
+        log_frame.grid(row=7, column=0, sticky="nsew", pady=(6, 0))
         from tkinter.scrolledtext import ScrolledText
         self.log_text = ScrolledText(log_frame, height=12, wrap="word", state="disabled",
                                      font=("Consolas", 9), background="#101722",

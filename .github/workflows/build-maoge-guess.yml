@@ -20,7 +20,7 @@ jobs:
   build-windows:
     name: Windows 图形版 EXE + 冒烟测试
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -30,8 +30,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install PyInstaller
-        run: python -m pip install --upgrade pip pyinstaller
+      - name: Install build and OCR dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyinstaller rapidocr_onnxruntime imageio-ffmpeg pillow pyyaml
 
       - name: Build GUI EXE
         working-directory: live-source-scanner
@@ -42,7 +44,7 @@ jobs:
         shell: pwsh
         run: |
           $source = Get-Content -Raw live_source_scanner.spec
-          $source = $source.Replace("name='茂哥盲猜'", "name='MaogeGuessConsole'")
+          $source = $source.Replace("name='MaogeGuess'", "name='MaogeGuessConsole'")
           $source = $source.Replace('console=False', 'console=True')
           Set-Content -Encoding utf8 live_source_scanner_console.spec $source
           pyinstaller --noconfirm --clean live_source_scanner_console.spec
@@ -55,36 +57,22 @@ jobs:
           & .\dist\MaogeGuessConsole.exe --self-test
           if ($LASTEXITCODE -ne 0) { throw "EXE self-test failed with exit code $LASTEXITCODE" }
 
-      - name: Prepare release files
-        working-directory: live-source-scanner
-        shell: pwsh
-        run: |
-          # GitHub Releases 附件名不支持中文，会变成 default.exe。
-          # 因此直下文件用 ASCII 名，ZIP 内保留“茂哥盲猜.exe”。
-          Copy-Item 'dist\茂哥盲猜.exe' 'dist\MaogeGuess.exe' -Force
-          # 用 Python 打 ZIP，确保中文文件名写入 UTF-8 标志，解压不乱码。
-          python package_zip.py
-
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
         with:
           name: MaogeGuess-windows-x64
-          path: |
-            live-source-scanner/dist/MaogeGuess.exe
-            live-source-scanner/dist/MaogeGuess-windows-x64.zip
+          path: live-source-scanner/dist/MaogeGuess.exe
           if-no-files-found: error
 
       - name: Publish release on version tag
         if: startsWith(github.ref, 'refs/tags/maoge-guess-v')
         uses: softprops/action-gh-release@v3
         with:
-          name: 茂哥盲猜 · 直播源盲猜扫描器
+          name: 茂哥盲猜 · 直播源盲猜扫描器 ${{ github.ref_name }}
           body: |
-            Windows x64 图形界面单文件版，无需安装 Python。
+            Windows x64 图形界面单文件版，无需安装 Python；只发布英文名 `MaogeGuess.exe`，不再提供 ZIP。
 
-            下载说明：
-            - `MaogeGuess-windows-x64.zip`：解压后得到 **茂哥盲猜.exe**（推荐）
-            - `MaogeGuess.exe`：同一个程序，直接下载即可运行
+            用法：双击打开，粘贴一条或多条能播的链接，点「开始扫描」，完成后点「导出 TXT + M3U」。
 
             功能：
             - 单条或批量导入节目源（粘贴、txt / m3u、url$备注 写法）
@@ -92,18 +80,14 @@ jobs:
             - 支持频道名、1005_1 数字 ID、/hls/1/index.m3u8 等常见写法
             - 自动识别多台服务器，并行盲猜同一套 CDN 下的其他频道
             - 真实验活：检查 m3u8 清单和分片，不拿空清单充数
+            - **OCR 台标识别**：把显示为「频道 N」的未知频道，抓帧识字后改回真实频道名
             - 一键导出 TVBox 可用的 txt 与 m3u（同名两份）
             - 实时进度条、速度、可用数量统计，支持随时停止
             - 结果表格可按频道 / 分组 / 服务器查看，双击复制地址
             - 可选导出 CSV 报表（含探测地址 / 真实地址 / 重定向标记）
-
-            用法：双击打开，粘贴一条或多条能播的链接，点「开始扫描」，完成后点「导出 TXT + M3U」。
-
-            注：GitHub Releases 附件名不支持中文，因此直下文件名为 MaogeGuess.exe；
-            ZIP 内的程序名已保留为 **茂哥盲猜.exe**，两者内容完全一致。
+            - 窗口按屏幕自适应，可随手拖动缩放；标题旁的「欢迎使用茂哥影视」可点击直达
           files: |
             live-source-scanner/dist/MaogeGuess.exe
-            live-source-scanner/dist/MaogeGuess-windows-x64.zip
           generate_release_notes: true
 
       - name: Keep only the latest release

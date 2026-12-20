@@ -6,3 +6,5 @@ __pycache__/
 *.py[cod]
 live-source-scanner/build/
 live-source-scanner/dist/
+build/
+dist/

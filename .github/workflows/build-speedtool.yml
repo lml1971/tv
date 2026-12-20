@@ -61,10 +61,9 @@ jobs:
             Windows x64 单文件版，无需安装 Python。
             选择测试源目录、输出目录和处理选项后点击“开始测速”。
             首次实测清晰度时如未安装 FFprobe，程序会询问是否下载。
-            MaogeTV-SpeedTool1.zip 为随附的原始浏览器版工具包。
+            窗口按屏幕自适应，可随手拖动缩放；标题旁的「欢迎使用茂哥影视」可点击直达。
           files: |
             dist/MaogeTV-SpeedTool.exe
-            release_assets/MaogeTV-SpeedTool1.zip
           generate_release_notes: true
 
       - name: Keep only the latest release

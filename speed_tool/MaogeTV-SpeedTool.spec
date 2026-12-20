@@ -4,6 +4,7 @@ from pathlib import Path
 
 ROOT = Path(SPECPATH).resolve().parent
 SCRIPT = ROOT / "speed_tool" / "maoge_speedtool.py"
+ASSETS = ROOT / "speed_tool" / "assets"
 DATA_FILES = [
     (str(ROOT / "scripts"), "scripts"),
     (str(ROOT / "channel_alias.txt"), "."),
@@ -11,6 +12,8 @@ DATA_FILES = [
     (str(ROOT / "group_blacklist.txt"), "."),
     (str(ROOT / "name_blacklist.txt"), "."),
     (str(ROOT / "logo_index.txt"), "."),
+    (str(ASSETS / "maoge.ico"), "assets"),
+    (str(ASSETS / "maoge.png"), "assets"),
 ]
 
 a = Analysis(
@@ -44,4 +47,5 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
+    icon=str(ASSETS / "maoge.ico"),
 )

@@ -15,12 +15,12 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo [1/3] 安装 PyInstaller ...
+echo [1/3] 安装打包与 OCR 依赖 ...
 python -m pip install --upgrade pip >nul
-python -m pip install --upgrade pyinstaller
+python -m pip install --upgrade -r requirements.txt
 if errorlevel 1 (
-    echo [错误] PyInstaller 安装失败，请检查网络或改用国内镜像：
-    echo        python -m pip install -i https://pypi.tuna.tsinghua.edu.cn/simple pyinstaller
+    echo [错误] 依赖安装失败，请检查网络或改用国内镜像：
+    echo        python -m pip install -i https://pypi.tuna.tsinghua.edu.cn/simple -r requirements.txt
     pause
     exit /b 1
 )
@@ -41,6 +41,6 @@ if errorlevel 1 (
 
 echo.
 echo ============================================
-echo   完成：dist\茂哥盲猜.exe
+echo   完成：dist\MaogeGuess.exe
 echo ============================================
 pause

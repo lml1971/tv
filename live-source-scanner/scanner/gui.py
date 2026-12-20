@@ -76,6 +76,24 @@ def _set_window_icon(root):
         pass
 
 
+def _fit_window(root, width, height, min_width, min_height):
+    """按屏幕可用区域自适应初始尺寸，并允许用户手动缩放窗口。"""
+    try:
+        screen_w = root.winfo_screenwidth()
+        screen_h = root.winfo_screenheight()
+    except tk.TclError:
+        screen_w, screen_h = width, height
+    width = max(1, min(width, int(screen_w * 0.92)))
+    height = max(1, min(height, int(screen_h * 0.88)))
+    width = max(width, min(min_width, int(screen_w * 0.92)))
+    height = max(height, min(min_height, int(screen_h * 0.88)))
+    x = max(0, (screen_w - width) // 2)
+    y = max(0, (screen_h - height) // 3)
+    root.geometry("%dx%d+%d+%d" % (width, height, x, y))
+    root.minsize(min(width, min_width), min(height, min_height))
+    root.resizable(True, True)
+
+
 class App(object):
     def __init__(self, root):
         self.root = root
@@ -95,19 +113,37 @@ class App(object):
     # ---------- 界面 ----------
     def _build_ui(self):
         root = self.root
-        root.title("%s · 直播源盲猜扫描器 v%s" % (APP_NAME, __version__))
-        root.geometry("1180x760")
-        root.minsize(980, 620)
+        root.title("%s · 直播源盲猜扫描器 v%s —— %s"
+                   % (APP_NAME, __version__, WELCOME_TEXT))
+        _fit_window(root, 1180, 760, 980, 620)
+        _set_window_icon(root)
 
         outer = ttk.Frame(root, padding=12)
         outer.pack(fill="both", expand=True)
+        outer.columnconfigure(0, weight=1)
+        outer.rowconfigure(4, weight=1)
+
+        header = ttk.Frame(outer)
+        header.grid(row=0, column=0, sticky="ew", pady=(0, 8))
+        ttk.Label(header, text="%s · 直播源盲猜扫描器" % APP_NAME,
+                  font=("Microsoft YaHei UI", 15, "bold")).pack(side="left")
+        welcome = tk.Label(header, text=WELCOME_TEXT, cursor="hand2",
+                           bg="#e8453c", fg="#ffffff",
+                           font=("Microsoft YaHei UI", 12, "bold"),
+                           padx=10, pady=2)
+        welcome.pack(side="left", padx=(12, 0))
+        welcome.bind("<Button-1>", lambda _e: self.open_welcome())
+        welcome.bind("<Enter>", lambda _e: welcome.configure(bg="#c9362f"))
+        welcome.bind("<Leave>", lambda _e: welcome.configure(bg="#e8453c"))
+        ttk.Label(header, text="v%s" % __version__,
+                  foreground="#6b7280").pack(side="right")
 
         source = ttk.LabelFrame(
             outer,
             text=" 节目源（单条或批量；支持 txt / m3u / url$备注，自动跟随重定向） ",
             padding=10,
         )
-        source.pack(fill="x")
+        source.grid(row=1, column=0, sticky="ew")
 
         body = ttk.Frame(source)
         body.pack(fill="both", expand=True)
@@ -134,7 +170,7 @@ class App(object):
         self.text.bind("<<Modified>>", self._on_text_modified)
 
         opts = ttk.Frame(outer)
-        opts.pack(fill="x", pady=8)
+        opts.grid(row=2, column=0, sticky="ew", pady=8)
         self.var_workers = tk.IntVar(value=24)
         self.var_timeout = tk.IntVar(value=8)
         self.var_retries = tk.IntVar(value=1)
@@ -150,8 +186,19 @@ class App(object):
         ttk.Checkbutton(opts, text="下载分片校验（更准）", variable=self.var_deep).pack(side="left", padx=(0, 14))
         ttk.Checkbutton(opts, text="扩展写法（候选更多）", variable=self.var_extended).pack(side="left")
 
+        opts2 = ttk.Frame(outer)
+        opts2.grid(row=3, column=0, sticky="ew", pady=(0, 8))
+        self.var_ocr = tk.BooleanVar(value=True)
+        self.var_ocr_limit = tk.IntVar(value=20)
+        ttk.Checkbutton(opts2, text="OCR 识别未知频道名的台标", variable=self.var_ocr).pack(side="left")
+        ttk.Label(opts2, text="最多识别").pack(side="left", padx=(14, 2))
+        ttk.Spinbox(opts2, from_=1, to=200, width=5,
+                    textvariable=self.var_ocr_limit).pack(side="left")
+        ttk.Label(opts2, text="条（只处理显示为「频道 N」的条目，较慢）",
+                  foreground="#6b7280").pack(side="left", padx=(6, 0))
+
         table_frame = ttk.LabelFrame(outer, text=" 扫描结果 ", padding=(10, 6))
-        table_frame.pack(fill="both", expand=True)
+        table_frame.grid(row=4, column=0, sticky="nsew")
 
         toolbar = ttk.Frame(table_frame)
         toolbar.pack(fill="x", pady=(0, 6))
@@ -189,7 +236,7 @@ class App(object):
         self.tree.bind("<Double-1>", self._copy_selected)
 
         progress_box = ttk.Frame(outer)
-        progress_box.pack(fill="x", pady=(10, 0))
+        progress_box.grid(row=5, column=0, sticky="ew", pady=(10, 0))
         self.progress = ttk.Progressbar(progress_box, mode="determinate", maximum=100)
         self.progress.pack(side="left", fill="x", expand=True)
         self.var_percent = tk.StringVar(value="0%")
@@ -197,7 +244,7 @@ class App(object):
                   anchor="e").pack(side="left", padx=(8, 0))
 
         bottom = ttk.Frame(outer)
-        bottom.pack(fill="x", pady=(8, 0))
+        bottom.grid(row=6, column=0, sticky="ew", pady=(8, 0))
         self.var_status = tk.StringVar(value="就绪：填入一条或多条节目源，点「开始扫描」")
 
         self.btn_open = ttk.Button(bottom, text="打开目录", command=self.open_out_dir, state="disabled")
@@ -216,6 +263,14 @@ class App(object):
         self.btn_start.pack(side="right", padx=3)
         ttk.Label(bottom, textvariable=self.var_status, anchor="w").pack(
             side="left", fill="x", expand=True, padx=(0, 8))
+
+    # ---------- 欢迎链接 ----------
+    def open_welcome(self):
+        try:
+            threading.Thread(target=webbrowser.open, args=(WELCOME_URL,),
+                             daemon=True).start()
+        except Exception:  # noqa: BLE001
+            pass
 
     # ---------- 节目源 ----------
     def _text_content(self):
@@ -312,6 +367,12 @@ class App(object):
         except (tk.TclError, ValueError):
             messagebox.showwarning("提示", "并发 / 超时 / 复查参数不合法")
             return
+        ocr_limit = 0
+        if self.var_ocr.get():
+            try:
+                ocr_limit = max(0, int(self.var_ocr_limit.get()))
+            except (tk.TclError, ValueError):
+                ocr_limit = 20
 
         self.tree.delete(*self.tree.get_children())
         self.report = None
@@ -336,10 +397,10 @@ class App(object):
             extended=self.var_extended.get(),
             retries=retries,
         )
-        self.worker = threading.Thread(target=self._run, args=(opts,), daemon=True)
+        self.worker = threading.Thread(target=self._run, args=(opts, ocr_limit), daemon=True)
         self.worker.start()
 
-    def _run(self, opts):
+    def _run(self, opts, ocr_limit=0):
         try:
             report = pipeline.scan(
                 opts,
@@ -347,9 +408,27 @@ class App(object):
                     self.queue.put(("progress", (done, total, phase))),
                 stop_event=self.stop_event,
             )
+            if ocr_limit > 0 and report.alive and not self.stop_event.is_set():
+                self._run_ocr(report, ocr_limit)
             self.queue.put(("done", report))
         except Exception:  # noqa: BLE001
             self.queue.put(("error", traceback.format_exc()))
+
+    def _run_ocr(self, report, limit):
+        usable, reason = ocr.available()
+        if not usable:
+            report.ocr_error = reason
+            return
+        self.queue.put(("ocr_begin", 0))
+        try:
+            ocr.enrich_report(
+                report, limit,
+                on_progress=lambda done, total, phase:
+                    self.queue.put(("progress", (done, total, phase))),
+                stop_event=self.stop_event,
+            )
+        except Exception as exc:  # noqa: BLE001 - OCR 失败不影响扫描结果
+            report.ocr_error = str(exc)[:120]
 
     def stop_scan(self):
         if not (self.worker and self.worker.is_alive()):
@@ -378,6 +457,11 @@ class App(object):
                         "%s  %d/%d · 用时 %s · %.0f 条/秒 · 剩余约 %s"
                         % (phase, done, total, _fmt_duration(elapsed), rate,
                            _fmt_duration(remain)))
+                elif kind == "ocr_begin":
+                    self.scan_started = time.time()
+                    self.progress["value"] = 0
+                    self.var_percent.set("0%")
+                    self.var_status.set("扫描完成，正在 OCR 识别未知频道的台标...")
                 elif kind == "done":
                     self._on_done(payload)
                 elif kind == "error":
@@ -402,6 +486,10 @@ class App(object):
             extras.append("真实地址 %d 条" % report.redirected_count)
         if report.errors:
             extras.append("跳过 %d 条" % len(report.errors))
+        if report.ocr_count:
+            extras.append("OCR 认出 %d 条频道名" % report.ocr_count)
+        elif report.ocr_error:
+            extras.append("OCR 未执行（%s）" % report.ocr_error)
         tail = ("；" + "，".join(extras)) if extras else ""
         self.var_status.set("%s：%d 台服务器 · 候选 %d 条 · 可用 %d 条（%s）· 用时 %.1fs%s"
                             % (prefix, len(report.servers), report.probed,
@@ -551,6 +639,11 @@ class App(object):
                 lines.append("  " + err)
             if len(self.report.errors) > 20:
                 lines.append("  ... 共 %d 条" % len(self.report.errors))
+        lines.append("")
+        lines.append("OCR 台标识别：认出 %d 条频道名%s"
+                     % (self.report.ocr_count,
+                        "；最后一次失败：%s" % self.report.ocr_error
+                        if self.report.ocr_error else ""))
         lines.append("")
         lines.append("总候选 %d 条，可用 %d 条，用时 %.1fs"
                      % (self.report.probed, len(self.report.alive), self.report.elapsed))
