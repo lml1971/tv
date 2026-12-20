@@ -658,7 +658,6 @@ CGTN,http://112.109.206.234:9999/rtp/239.255.40.5:8208
 CGTN,http://106.59.3.189:55555/udp/239.200.201.182:4220
 CGTN,https://0472.org/hls/cgtn.m3u8
 CGTN,https://english-livebkali.cgtn.com/live/encgtn_0.m3u8
-CGTN,https://amg00405-rakutentv-cgtn-rakuten-i9tar.amagi.tv/master.m3u8
 CGTN-俄语,http://112.109.206.234:9999/rtp/239.255.40.179:8208
 CGTN-俄语,http://60.4.28.14:8077/rtp/239.253.93.199:6377
 CGTN-俄语,http://220.169.109.72:802/udp/239.76.246.86:1234
@@ -1330,8 +1329,12 @@ CGTN-阿拉伯语,http://220.169.100.41:10087/udp/239.76.253.97:9000
 💚四川卫视,http://221.7.49.226:50085/tsfile/live/0123_1.m3u8?key=txiptv&playlive=1&authid=0
 💚安徽卫视,http://112.27.5.218:9901/tsfile/live/0130_2.m3u8
 💚广东卫视,http://59.172.112.202:8000/hls/23/index.m3u8
+💚江西卫视,http://221.7.49.226:50085/tsfile/live/0138_1.m3u8?key=txiptv&playlive=1&authid=0
+💚河北卫视,http://tv.pull.hebtv.com/jishi/weishipindao.m3u8?t=1893427200&k=590149d139a9820d4a4e5c89383199b1
 💚浙江卫视4K,https://ali-xwl.cztv.com/live/channel4k2160p.m3u8
+💚湖北卫视,http://183.94.146.79:9901/tsfile/live/0124_1.m3u8?key=txiptv&playlive=1&authid=0
 💚湖南卫视,http://218.77.84.102:85/tsfile/live/145/2001_1.m3u8?key=txiptv$湖南/永州/电信
+💚西藏卫视,http://120.238.84.45:9901/tsfile/live/1077_1.m3u8?key=txiptv&playlive=1&authid=0#http://110.72.39.159:808/hls/49/index.m3u8
 💚重庆卫视,http://zh.sqitv.com:888/hls/62/index.m3u8
 💚陕西卫视,http://112.27.5.218:9901/tsfile/live/faacts/0136_1.m3u8?key=txiptv&playlive=1&authid=0
 💚青海卫视,http://112.27.5.218:9901/tsfile/live/faacts/0140_1.m3u8?key=txiptv&playlive=1&authid=0
@@ -1366,7 +1369,6 @@ NewTV武搏世界,http://220.169.100.41:10087/udp/239.76.245.181:1234
 云和新闻综合,http://l.cztvcloud.com/channels/lantian/SXyunhe1/720p.m3u8
 云霄综合,http://live.zzyxxw.com:85/live/xwzh.m3u8
 云霄综合,http://live.zzyxxw.com:85/live/xwzh.m3u8?fujian
-云霄综合,http://live.zzyxxw.com:85/live/xwzh.m3u8?fujian,
 云霄综合,https://live.zzyxxw.com:2443/live/xwzh.m3u8
 五星体育频道,http://180.165.12.42:50001/tsfile/live/0001_41.m3u8?key=txiptv&playlive=1&authid=0
 亳州农村,http://124.112.188.208:4022/rtp/238.1.78.129:6904
@@ -1499,6 +1501,7 @@ NewTV武搏世界,http://220.169.100.41:10087/udp/239.76.245.181:1234
 安徽影视,http://112.27.5.218:9901/tsfile/live/1009_1.m3u8
 安徽经济生活,http://124.112.188.208:4022/rtp/238.1.79.44:4464
 安徽经视,http://45.192.97.170:8880/play/1670.m3u8
+安徽综艺体育,http://112.27.5.218:9901/tsfile/live/1006_1.m3u8
 宜昌综合,https://liveplay.ycrmt.cn/sxgd/zhpd.m3u8
 山东体育休闲,http://144.123.165.186:9901/tsfile/live/1021_1.m3u8?key=txiptv&playlive=1&authid=0
 山东少儿,http://144.123.165.186:9901/tsfile/live/1030_1.m3u8?key=txiptv&playlive=1&authid=0
@@ -1609,6 +1612,7 @@ NewTV武搏世界,http://220.169.100.41:10087/udp/239.76.245.181:1234
 新昌综合,http://l.cztvcloud.com/channels/lantian/SXxinchang1/720p.m3u8
 新沂生活,http://live.xysrmt.cn/shpd/sd/live.m3u8?zjiangsd
 新纪实,http://bp-resource-dfl.bestv.cn/155/3/video.m3u8
+新视觉,http://120.238.84.45:9901/tsfile/live/1097_1.m3u8?key=txiptv&playlive=1&authid=0
 新野综合,http://tvpull.dxhmt.cn:9081/tv/11329-1.m3u8
 新野综合,http://tvpull.dxhmt.cn:9081/tv/11329-1.m3u8?zhend?
 新野综合,http://tvpull.dxhmt.cn:9081/tv/11329-1.m3u8?zhend
@@ -1619,7 +1623,6 @@ NewTV武搏世界,http://220.169.100.41:10087/udp/239.76.245.181:1234
 杭州余杭综合,http://l.cztvcloud.com/channels/lantian/SXyuhang1/720p.m3u8
 杭州余杭综合,https://29371.hlsplay.aodianyun.com/lms_29371/slow_channel_master_seat_1445826801.m3u8?auth_key=3300411293-0-0-273f15e1d217965ba192be222ea38b2d&extra_key=V8uEmh_EXr1eVHhCsqQdCb2KQpy3kbF4Lfrf1S8rAZfBbea83rMZ6uqfZL74iDr9sfX_YL2E_25HrvU_mbtZh3ifdtd3R0IP_tWpoeTaMP3EUgp-m3whWwmoBhHzmq7QlJkExjuwjfwj_lLUpyUtp6oiMrocqaUoGIgnjsNh9WM
 杭州综合,https://play.htv-1.com/tv/htv1.m3u8
-杭州青少体育,http://8.138.7.223/so/tool/live/20261205082241_00028.m3u8
 松阳综合,http://l.cztvcloud.com/channels/lantian/SXsongyang1/720p.m3u8?zzhed?
 松阳综合,http://l.cztvcloud.com/channels/lantian/SXsongyang1/720p.m3u8
 梅州导视,http://120.238.84.45:9901/tsfile/live/1006_1.m3u8?key=txiptv&playlive=1&authid=0
@@ -1678,7 +1681,6 @@ NewTV武搏世界,http://220.169.100.41:10087/udp/239.76.245.181:1234
 浙江之江纪录,http://ali-xwl.cztv.com/live/channel121080Plxw.m3u8
 浙江之江纪录,https://ali-xwl.cztv.com/live/channel12720Pnew.m3u8
 浙江之江纪录,https://ali-xwl.cztv.com/live/channel121080Pnew.m3u8
-浙江之江纪录,http://8.138.7.223/so/tool/live/20261104220500_00001.m3u8
 浙江休闲台,http://ali-m-l.cztv.com/channels/lantian/channel006/720p.m3u8
 浙江公共新闻,http://ali-m-l.cztv.com/channels/lantian/channel007/1080p.m3u8
 浙江公共新闻,http://ali-m-l.cztv.com/channels/lantian/channel07/1080p.m3u8
@@ -2043,16 +2045,24 @@ NewTV武搏世界,http://220.169.100.41:10087/udp/239.76.245.181:1234
 龙游生活娱乐,https://l.cztvcloud.com/channels/lantian/SXlongyou2/720p.m3u8
 
 香港频道,#genre#
+TVB DRAMA,https://amg01868-amg01868c5-tvbanywhere-us-4493.playouts.now.amagi.tv/playlist/amg01868-tvbusa-tvbdrama-tvbanywhereus/playlist.m3u8
 TVB Plus,http://167.88.62.43:64012/0.ts
 TVB SUPER FREE,http://ktpremium.world:2095/live/80996723/20332/945568.ts
 TVB18台,http://ksyun-hdllive.miglass.mi.com/live/7gqwrwz4r299e9kdrhyhudaxm2g7fbc7tn5tu3qumcmattmet6gphmmnf678.flv
 TVB处境剧,http://ksyun-hdllive.miglass.mi.com/live/87667vd4ms3sws6ugwcgaymygprqt6cqg6ysaumphtz93mgm8z4b2xw9y7h6.flv
+TVB星河,https://cdn.qd.je/163189.php?id=tvbxh
+TVB星河,http://120.198.95.220:9901/tsfile/live/1005_1.m3u8?key=txiptv&playlive=1&down=1
+「电视伴音」凤凰中文,http://playtv-live.ifeng.com/live/06OLEGEGM4G_audio.m3u8
+「电视伴音」凤凰资讯,http://playtv-live.ifeng.com/live/06OLEEWQKN4_audio.m3u8
 凤凰中文,http://bobohome.ignorelist.com:20247/fengshows?id=2.m3u8
 凤凰中文,http://221.7.175.154:8445/tsfile/live/1020_1.m3u8
 凤凰中文,http://221.7.175.154:8445/tsfile/live/1020_1.m3u8?key=txiptv&playlive=1&authid=0
 凤凰中文,http://220.169.100.41:10087/udp/239.76.253.134:9000
 凤凰中文,http://220.169.100.41:10087/udp/239.76.253.134:9000$湖南电信21
 凤凰中文,http://220.169.100.41:10087/udp/239.76.246.134:1234$湖南电信22
+凤凰中文,http://120.237.39.10:9901/tsfile/live/1037_1.m3u8?key=txiptv&playlive=1&down=1
+凤凰中文,http://120.238.84.45:9901/tsfile/live/1007_1.m3u8?key=txiptv&playlive=1&authid=0
+凤凰中文,http://120.198.95.220:9901/tsfile/live/1037_1.m3u8?key=txiptv&playlive=1&down=1
 凤凰影视,http://221.7.175.154:8445/tsfile/live/1022_1.m3u8?key=txiptv&playlive=1&authid=0
 凤凰电影,http://221.7.175.154:8445/tsfile/live/1022_1.m3u8?key=txiptv
 凤凰资讯,http://bobohome.ignorelist.com:20247/fengshows?id=1.m3u8
@@ -2062,6 +2072,7 @@ TVB处境剧,http://ksyun-hdllive.miglass.mi.com/live/87667vd4ms3sws6ugwcgaymygp
 凤凰资讯,http://220.169.100.41:10087/udp/239.76.246.135:1234$湖南电信22
 凤凰资讯,http://220.169.100.41:10087/udp/239.76.253.135:9000
 凤凰资讯,http://e3.woc.iiiya.cn:18888/rtp/239.61.2.183:9086
+凤凰资讯,http://120.237.39.10:9901/tsfile/live/1036_1.m3u8?key=txiptv&playlive=1&down=1
 千禧经典,http://ksyun-hdllive.miglass.mi.com/live/uemxzduw9uuc9y56jx6ggv5ua6uu3v8jwub7hyb6ktbmpdjz6qe4vpewb5b9.flv
 娱乐新闻台,http://ksyun-hdllive.miglass.mi.com/live/83gngy9fajuygjxcu6pmp3mqyt4pg8urk5bqp2vn6d2tx6x2rkawnet2g68h.flv
 无线新闻台,http://128.14.206.166/pull-f5.flive.douyincdn.com/live/wxxw.flv
@@ -2341,7 +2352,8 @@ NewTV古装剧场,http://lvbaiducdnct.inter.ptqy.gitv.tv/tslive/c58_fast_947_108
 
 儿童频道,#genre#
 NewTV睛彩青少,http://173.208.212.130:8181/720p/jcqs.m3u8
-中华小当家「动漫」,http://tv.zimtv.cn/tv/player/api/huya.php?id=11342413
+中华小当家,https://live.ottiptv.cc/huya/11342413
+中华小当家,https://live.metshop.top/huya/11342413
 动漫秀场,http://1.192.242.60:8188/rtp/239.16.20.40:10400$河南电信11
 动漫秀场,http://220.169.100.41:10087/udp/239.76.254.70:9000$湖南电信21
 哆啦A梦,https://live.ottiptv.cc/huya/11601963
