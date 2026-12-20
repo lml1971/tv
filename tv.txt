@@ -731,6 +731,7 @@ CCTV-文化精品,http://124.112.188.208:4022/rtp/238.1.79.54:4568
 CCTV-文化精品,http://60.4.28.14:8077/rtp/239.253.93.175:6439$河北联通11
 CCTV-文化精品,http://220.169.100.41:10087/udp/239.76.254.56:9000$湖南电信21
 CCTV-文化精品,http://38.75.136.137:98/gslb/dsdqpub/ysjp.m3u8?auth=testpub
+CCTV-文化精品,https://live.264788.xyz/channel/yangshiwenhuajingpin?streamid=bc185d1ef1e528922e83efd845006277&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
 CCTV-电视指南,http://38.75.136.137:98/gslb/dsdqpub/dszn.m3u8?auth=testpub
 CCTV-电视指南,http://173.208.212.130:8181/720p/dszn.m3u8
 CCTV-电视指南,http://192.151.150.154/live/dszn.m3u8
@@ -1447,6 +1448,7 @@ CGTN-阿拉伯语,http://220.169.100.41:10087/udp/239.76.253.97:9000
 深圳卫视,http://220.169.100.41:10087/udp/239.76.246.188:1234
 深圳卫视,http://45.192.97.170:8880/play/98365.m3u8
 深圳卫视,https://shangyan-livod-cdn.cmsrict.com/gitv_live/G_SHENZHEN-HQ/G_SHENZHEN-HQ.m3u8
+深圳卫视,http://120.238.84.45:9901/tsfile/live/1054_1.m3u8?key=txiptv&playlive=1&authid=0
 深圳卫视4K,http://livepull-tcyzb.sztv.com.cn/4KBack.m3u8
 深圳卫视4K,http://38.75.136.137:98/gslb/dsdqpub/szws4k.m3u8?auth=testpub
 深圳卫视4K,http://173.208.212.130:8181/1080p/szws4k.m3u8
@@ -1924,6 +1926,7 @@ NewTV武搏世界,http://220.169.100.41:10087/udp/239.76.245.181:1234$湖南电�
 山东新闻,http://39.77.159.206:4002/rtp/239.253.254.23:8000
 山东齐鲁,http://58.56.162.102:4466/newlive/live/hls/48/live.m3u8
 山西公共,http://113.25.252.226:9901/tsfile/live/1045_1.m3u8?key=txiptv&playlive=1&authid=0
+山西影视,http://113.26.251.182:8009/hls/21/index.m3u8
 山西文体生活,http://113.26.251.182:8009/hls/23/index.m3u8
 山西社会与法治,http://113.26.251.182:8009/hls/22/index.m3u8
 峨眉电影,http://183.223.157.33:9901/tsfile/live/1006_1.m3u8?key=txiptv&playlive=1&authid=0
@@ -2187,6 +2190,7 @@ NewTV武搏世界,http://220.169.100.41:10087/udp/239.76.245.181:1234$湖南电�
 浙江民生休闲,https://ali-xwl.cztv.com/live/channel061080Pnew.m3u8
 浙江民生休闲,https://ali-m-l.cztv.com/channels/lantian/channel006/1080p.m3u8
 浙江民生休闲,https://ali-xwl.cztv.com/live/channel06720Pnew.m3u8
+浙江民生休闲,http://ali-vl.cztv.com/channels/lantian/channel006/360p.m3u8
 浙江经济,http://ali-m-l.cztv.com/channels/lantian/channel03/720p.m3u8
 浙江经济,http://ali-m-l.cztv.com/channels/lantian/channel003/1080p.m3u8
 浙江经济,http://45.192.97.170:8880/play/11764.m3u8
