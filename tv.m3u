@@ -1383,8 +1383,6 @@ http://220.169.100.41:10087/udp/239.76.245.66:1234
 http://106.59.3.189:55555/udp/239.200.201.182:4220
 #EXTINF:-1 tvg-id="CGTN英语" tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/CGTN.png" tvg-name="CGTN" group-title="央视频道",CGTN
 http://45.192.97.170:8880/play/370574.m3u8
-#EXTINF:-1 tvg-id="CGTN英语" tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/CGTN.png" tvg-name="CGTN" group-title="央视频道",CGTN
-https://amg00405-rakutentv-cgtn-rakuten-i9tar.amagi.tv/master.m3u8
 #EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/CGTN%E4%BF%84%E8%AF%AD.png" tvg-name="CGTN-俄语" group-title="央视频道",CGTN-俄语
 http://14.145.187.183:4022/rtp/239.253.43.201:5146
 #EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/CGTN%E4%BF%84%E8%AF%AD.png" tvg-name="CGTN-俄语" group-title="央视频道",CGTN-俄语
@@ -2916,7 +2914,7 @@ http://l.cztvcloud.com/channels/lantian/SXyunhe1/720p.m3u8?zzhed
 #EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E4%BA%91%E5%92%8C%E6%96%B0%E9%97%BB%E7%BB%BC%E5%90%88.png" tvg-name="云和新闻综合" group-title="地方频道",云和新闻综合
 http://l.cztvcloud.com/channels/lantian/SXyunhe1/720p.m3u8
 #EXTINF:-1 tvg-name="云霄综合" group-title="地方频道",云霄综合
-http://live.zzyxxw.com:85/live/xwzh.m3u8?fujian,
+http://live.zzyxxw.com:85/live/xwzh.m3u8?fujian
 #EXTINF:-1 tvg-name="云霄综合" group-title="地方频道",云霄综合
 https://live.zzyxxw.com:2443/live/xwzh.m3u8
 #EXTINF:-1 tvg-name="五星体育频道" group-title="地方频道",五星体育频道
@@ -3955,8 +3953,6 @@ http://traffic.jbh.tjbh.com/live/bhtv10/playlist.m3u8
 http://1.94.31.214/php/qilu.php?id=wfxwzh
 #EXTINF:-1 tvg-name="玛纳斯综合" group-title="地方频道",玛纳斯综合
 http://218.84.127.245:1026/hls/main1/playlist.m3u8?zxinjd
-#EXTINF:-1 tvg-name="玛纳斯综合" group-title="地方频道",玛纳斯综合
-http://218.84.127.245:1026/hls/main1/playlist.m3u8?zxinjd,
 #EXTINF:-1 tvg-id="环球旅游" tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E7%8E%AF%E7%90%83%E6%97%85%E6%B8%B8.png" tvg-name="环球旅游" group-title="地方频道",环球旅游
 http://192.151.150.154/live/hqly.m3u8
 #EXTINF:-1 tvg-id="环球旅游" tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E7%8E%AF%E7%90%83%E6%97%85%E6%B8%B8.png" tvg-name="环球旅游" group-title="地方频道",环球旅游

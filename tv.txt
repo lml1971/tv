@@ -693,7 +693,6 @@ CGTN,http://112.109.206.234:9999/rtp/239.255.40.5:8208
 CGTN,http://220.169.100.41:10087/udp/239.76.245.66:1234
 CGTN,http://106.59.3.189:55555/udp/239.200.201.182:4220
 CGTN,http://45.192.97.170:8880/play/370574.m3u8
-CGTN,https://amg00405-rakutentv-cgtn-rakuten-i9tar.amagi.tv/master.m3u8
 CGTN-俄语,http://14.145.187.183:4022/rtp/239.253.43.201:5146
 CGTN-俄语,http://112.109.206.234:9999/rtp/239.255.40.179:8208
 CGTN-俄语,http://220.169.109.72:802/udp/239.76.246.86:1234
@@ -1463,7 +1462,7 @@ NewTV武搏世界,http://220.169.100.41:10087/udp/239.76.245.181:1234
 九台,http://stream10.jlntv.cn/jiutaitv/sd/live.m3u8?zjild
 云和新闻综合,http://l.cztvcloud.com/channels/lantian/SXyunhe1/720p.m3u8?zzhed
 云和新闻综合,http://l.cztvcloud.com/channels/lantian/SXyunhe1/720p.m3u8
-云霄综合,http://live.zzyxxw.com:85/live/xwzh.m3u8?fujian,
+云霄综合,http://live.zzyxxw.com:85/live/xwzh.m3u8?fujian
 云霄综合,https://live.zzyxxw.com:2443/live/xwzh.m3u8
 五星体育频道,http://180.165.12.42:50001/tsfile/live/0001_41.m3u8?key=txiptv&playlive=1&authid=0
 任丘综合,https://jwcdnqx.hebyun.com.cn/live/rqtv1/1500k/tzwj_video.m3u8
@@ -1983,7 +1982,6 @@ NewTV武搏世界,http://220.169.100.41:10087/udp/239.76.245.181:1234
 滨海新闻综合,http://traffic.jbh.tjbh.com/live/bhtv10/playlist.m3u8
 潍坊新闻综合,http://1.94.31.214/php/qilu.php?id=wfxwzh
 玛纳斯综合,http://218.84.127.245:1026/hls/main1/playlist.m3u8?zxinjd
-玛纳斯综合,http://218.84.127.245:1026/hls/main1/playlist.m3u8?zxinjd,
 环球旅游,http://192.151.150.154/live/hqly.m3u8
 环球旅游,http://173.208.212.130:8181/1080p/hqly.m3u8
 环球旅游,http://107.150.60.122/live/hqly.m3u8
