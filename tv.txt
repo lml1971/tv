@@ -601,7 +601,6 @@ CGTN-阿拉伯语,http://8.134.101.151/cgtna
 厦门卫视,http://221.226.51.220:50081/newlive/live/hls/28/live.m3u8
 厦门卫视,http://38.75.136.137:98/gslb/dsdqpub/xmws.m3u8?auth=testpub
 厦门卫视,http://8.134.101.151/xiamen
-厦门卫视,http://183.250.156.180:9999/newlive/live/hls/27/live.m3u8
 厦门卫视,http://107.150.60.122/live/xmws.m3u8
 吉林卫视,https://live-master.jlntv.cn/jlwshd/sd/live.m3u8
 吉林卫视,http://45.192.97.170:8880/play/265906.m3u8
@@ -845,6 +844,7 @@ CGTN-阿拉伯语,http://8.134.101.151/cgtna
 海峡卫视,http://198.204.228.26/live/hxws.m3u8
 海峡卫视,http://38.75.136.137:98/gslb/dsdqbv/hxws.m3u8?auth=test20251009
 海峡卫视,http://8.138.7.223/tv/xxqg1.php?id=hxws
+海峡卫视,http://183.250.156.180:9999/newlive/live/hls/27/live.m3u8
 深圳卫视,http://45.192.97.170:8880/play/265907.m3u8
 深圳卫视,http://yncbn.ks-cdn.gitv.tv/gitv_live/G_SHENZHEN-HQ/G_SHENZHEN-HQ.m3u8
 深圳卫视,https://shangyan-livod-cdn.cmsrict.com/gitv_live/G_SHENZHEN-HQ/G_SHENZHEN-HQ.m3u8
@@ -1059,7 +1059,6 @@ NewTV武搏世界,http://www.ikerobot.com:1234/958475359
 亳州农村,http://home.pinkfloyd.cn:5000/rtp/238.1.78.129:6904
 任丘综合,https://jwcdnqx.hebyun.com.cn/live/rqtv1/1500k/tzwj_video.m3u8
 优漫卡通,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=ymkt
-优漫卡通,http://192.151.150.154/live/btvkk.m3u8
 优漫卡通,http://8.138.7.223/so/tool/live/20261205082215_00012.m3u8
 优漫卡通频道,http://www.ikerobot.com:1234/626064703
 余姚姚江文化,http://l.cztvcloud.com/channels/lantian/SXyuyao3/720p.m3u8?zzhed
@@ -1091,6 +1090,7 @@ NewTV武搏世界,http://www.ikerobot.com:1234/958475359
 北京卡酷少儿,http://shangkeyou.9966.org:4001/rtp/239.253.254.66:8000
 北京卡酷少儿,http://220.169.100.41:10087/udp/239.76.254.81:9000$湖南电信21
 北京卡酷少儿,http://107.150.60.122/live/btvkk.m3u8
+北京卡酷少儿,http://192.151.150.154/live/btvkk.m3u8
 北京卡酷少儿,http://112.27.5.218:9901/tsfile/live/1002_1.m3u8?key=txiptv&playlive=1&authid=0
 北京卡酷少儿,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=btvkk
 北京影视,http://223.70.234.222:20080/hls/20/index.m3u8
