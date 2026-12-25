@@ -85,14 +85,6 @@ def load():
     return items, forced, stats
 
 
-def group_names() -> set:
-    """本地文件里原样保留的分组名（供 CI 断言放行这些分组）。"""
-    items, _, stats = load()
-    if not stats.get("exists"):
-        return set()
-    return {g for g, _, _ in items if g != UNGROUPED}
-
-
 def preserved_urls() -> set:
     """已分组的本地源地址：保持原组名 / 原顺序，不参与语义分组与组内排序。"""
     _, forced, _ = load()

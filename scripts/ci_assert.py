@@ -9,14 +9,13 @@
     0 = 通过（或仅有警告）
     1 = 存在阻断级违规
 
-本版断言（标准目录分组模式 —— 普通条目必须命中上传目录或电视台别名白名单）：
+本版断言（活链保留模式 —— 无法语义归类的条目沿用上游组名，不再剔除）：
     1. 名称唯一形态（阻断）：非茂哥TV 组内不允许残留 canonical 别名写法。
-    2. 标准分组与白名单（阻断）：普通组必须标准，且每条仍可被目录规则识别。
-    3. URL 唯一（阻断）：tv.txt 全文件不允许重复地址。
-    4. 严格测速与顺序（阻断）：网络源必须有合格实测，本地源优先且不参与测速。
-    5. 茂哥TV 不变量（阻断）：分组存在、非空、置顶第一、顺序与 mgou_tv.txt 一致。
-    6. 双格式一致性（阻断）：tv.m3u 与 tv.txt 的组名 / 条目 / 顺序完全一致。
-    7. 环境警告（非阻断）：上游全挂时仅有茂哥TV；CI_STRICT=1 可升级为阻断。
+    2. URL 唯一（阻断）：tv.txt 全文件不允许重复地址。
+    3. 严格测速与顺序（阻断）：网络源必须有合格实测，本地源优先且不参与测速。
+    4. 茂哥TV 不变量（阻断）：分组存在、非空、置顶第一、顺序与 mgou_tv.txt 一致。
+    5. 双格式一致性（阻断）：tv.m3u 与 tv.txt 的组名 / 条目 / 顺序完全一致。
+    6. 环境警告（非阻断）：上游全挂时仅有茂哥TV；CI_STRICT=1 可升级为阻断。
 """
 import os
 import re
@@ -27,8 +26,6 @@ from collections import OrderedDict
 import settings
 from canonical import canonical_name
 from grouping_common import is_genre_line, clean_group_name, MGOU_GROUP
-from output import CANONICAL_GROUPS, classify_channel
-from local_tv import group_names as local_group_names
 from local_tv import preserved_urls as local_preserved_urls
 from speed_test_lite import cached_results
 from probe_resolution import cached_heights
@@ -132,25 +129,11 @@ def main():
         failures.append("[名称规范] 仍存在未归一的别名写法"
                         f"（共 {len(alias_left)} 处，示例：{'；'.join(shown)}）")
 
-    # 2. 标准分组（阻断级）：不允许未分组、其他或任意上游组名漏进产物；
-    #    例外是 local_tv.txt 里的分组（原样保留），以及其中已分组本地源
-    #    不属于该组语义频道名的情况（约定不参与语义归类）。
-    extra_groups = local_group_names()
+    # 分组归组不再做白名单校验：无法语义归类的条目沿用上游组名，活链保留。
+    # 已分组本地源（local_tv.txt）用于下方顺序断言：原顺序在前，新增源后置。
     local_kept = local_preserved_urls()
-    invalid_groups = [g for g in groups
-                      if g != MGOU_GROUP and g not in CANONICAL_GROUPS
-                      and g not in extra_groups]
-    if invalid_groups:
-        failures.append(f"[分组] 存在非标准分组：{'、'.join(invalid_groups[:20])}")
-    invalid_entries = [(g, nm) for g, nm, url in entries
-                       if g != MGOU_GROUP and g not in extra_groups
-                       and url not in local_kept
-                       and classify_channel(nm, g) != g]
-    if invalid_entries:
-        shown = "；".join(f"{g}/{nm}" for g, nm in invalid_entries[:20])
-        failures.append(f"[白名单] 外国、不规则或错组条目 {len(invalid_entries)} 条：{shown}")
 
-    # 3. URL 唯一（阻断级）：包括置顶区在内，一个地址只能出现一次
+    # 2. URL 唯一（阻断级）：包括置顶区在内，一个地址只能出现一次
     seen_urls = set()
     duplicate_urls = []
     for _, _, url in entries:
@@ -160,7 +143,7 @@ def main():
     if duplicate_urls:
         failures.append(f"[去重] 重复 URL {len(duplicate_urls)} 个，示例：{duplicate_urls[:5]}")
 
-    # 4. 严格测速 + 同频道顺序（阻断级）：本地和茂哥TV 免测，其余必须真实成功
+    # 3. 严格测速 + 同频道顺序（阻断级）：本地和茂哥TV 免测，其余必须真实成功
     speed_results = cached_results([(nm, url) for _, nm, url in entries])
     heights = cached_heights([url for _, _, url in entries])
     try:
@@ -206,7 +189,7 @@ def main():
         failures.append(f"[排序] 同频道线路未按「本地→清晰度→速度」排序："
                         f"{'、'.join(bad_speed_order[:10])}")
 
-    # 5. 不变量：茂哥TV 必须存在、非空、置顶第一、顺序不变（阻断级）
+    # 4. 不变量：茂哥TV 必须存在、非空、置顶第一、顺序不变（阻断级）
     if MGOU_GROUP not in groups:
         failures.append("[不变量] 缺少「茂哥TV」分组")
     elif not groups[MGOU_GROUP]:
@@ -221,7 +204,7 @@ def main():
         elif want and got[:len(want)] != want:
             failures.append(f"[不变量] 「茂哥TV」顺序被改动：{got[:len(want)]}")
 
-    # 6. 双格式一致性（阻断级）：tv.m3u 必须与 tv.txt 完全对应
+    # 5. 双格式一致性（阻断级）：tv.m3u 必须与 tv.txt 完全对应
     m3u_path = path[:-len(".txt")] + ".m3u" if path.endswith(".txt") else path + ".m3u"
     if not os.path.exists(m3u_path):
         failures.append(f"[双格式] 缺少 {m3u_path}（normalize_tv.py 应同步产出）")
@@ -234,7 +217,7 @@ def main():
                 f"（txt {len(entries)} 条 / m3u {len(m3u_entries)} 条"
                 f"{f'，首个差异在第 {diff_at + 1} 条' if diff_at is not None else ''}）")
 
-    # 7. 环境警告（非阻断级）
+    # 6. 环境警告（非阻断级）
     total = sum(len(v) for v in groups.values())
     if total <= len(groups.get(MGOU_GROUP, [])):
         msg = "[环境] 除茂哥TV 外无任何频道（上游源可能全部不可用）"

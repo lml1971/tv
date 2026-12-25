@@ -225,6 +225,16 @@ class AggregationRuleTests(unittest.TestCase):
                 items, speed_results={remote: {"ok": True, "response_time": 0.5}})
         self.assertEqual(groups, [("卫视频道", [("湖南卫视", local), ("湖南卫视", remote)])])
 
+    def test_foreign_and_unknown_sources_keep_upstream_group(self):
+        foreign = "https://net.test/cnn"
+        unknown = "https://net.test/unknown"
+        items = [("境外频道", "CNN", foreign),
+                 ("自有分组", "某个不认识的台", unknown)]
+        with patch.object(output, "local_entries", return_value=set()):
+            groups = output.build_groups(items)
+        self.assertEqual(groups, [("境外频道", [("CNN", foreign)]),
+                                  ("自有分组", [("某个不认识的台", unknown)])])
+
 
 class CiAssertionTests(unittest.TestCase):
     def test_network_source_without_speed_result_is_blocked(self):
@@ -239,7 +249,7 @@ class CiAssertionTests(unittest.TestCase):
                     patch.object(ci_assert, "cached_results", return_value={}), \
                     patch.object(ci_assert, "cached_heights", return_value={}), \
                     patch.object(ci_assert, "local_urls", return_value=set()), \
-                    patch.object(ci_assert, "local_group_names", return_value=set()), \
+                    patch.object(ci_assert, "local_preserved_urls", return_value=set()), \
                     patch.object(ci_assert, "_load_mgou_names", return_value=["置顶"]), \
                     contextlib.redirect_stdout(io.StringIO()):
                 with self.assertRaises(SystemExit) as exited:

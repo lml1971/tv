@@ -3,9 +3,9 @@
 """normalize_tv.py —— tv.txt / tv.m3u 最终归一、分组、去重与排序。
 
 非置顶条目先做 canonical 归一，再交给 output.build_groups 统一处理：
-无法分组的条目舍弃、按 URL 全局去重；已分组的本地源按 local_tv.txt 保留
-原组名与原顺序，新增源按缓存速度后置排序。茂哥TV 只认 mgou_tv.txt，保留
-人工顺序；文件缺失时才回退到当前 tv.txt 的置顶条目。
+无法语义归类的条目沿用上游组名、按 URL 全局去重；已分组的本地源按
+local_tv.txt 保留原组名与原顺序，新增源按缓存速度后置排序。茂哥TV 只认
+mgou_tv.txt，保留人工顺序；文件缺失时才回退到当前 tv.txt 的置顶条目。
 """
 import os
 import sys

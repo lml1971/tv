@@ -3,8 +3,7 @@
 """output.py —— 语义分组、URL 去重、速度排序与双格式写出。
 
 分组只走 classify_channel()：先识别频道名的强特征，再使用可识别的上游组名；
-两者都无法判断时返回 None，由 build_groups() 直接舍弃，不再产出
-「未分组」「其他」或任意上游组名。所有来源的同一频道合并到同一标准组。
+两者都判断不出时沿用条目的上游组名，不再因「外国台 / 不规则名」舍弃活链。
 
 build_groups() 是产物组装的唯一入口：归类后按 URL 全局去重（置顶区优先），
 组内已有本地源保持原相对顺序排在最前，新增源（本地未分组 + 未与本地重复的
@@ -21,6 +20,7 @@ import urllib.parse
 from collections import OrderedDict
 
 from canonical import canonical_name, is_known_alias
+from grouping_common import UNGROUPED
 from rank_lite import rank_key, local_entries
 
 M3U_HEAD = "#EXTM3U"
@@ -231,9 +231,9 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
                  forced_groups=None):
     """把扁平 [(组名, 频道名, 地址), ...] 组装成唯一、有序的标准分组。
 
-    归类先于去重：无法归类的条目直接舍弃，不能占用 URL；之后按完整 URL
-    全局去重，茂哥TV 置顶区优先，普通条目中同 URL 始终保留本地版本，其余
-    保留首次出现的可归类条目。
+    归类先于去重：无法可靠归类时沿用条目自带的上游组名，活链一律保留；
+    之后按完整 URL 全局去重，茂哥TV 置顶区优先，普通条目中同 URL 始终保留
+    本地版本，其余保留首次出现的条目。
 
     组内顺序分两层：
       · 既有条目（forced_groups 里的本地已分组源）保持原相对顺序排在最前；
@@ -272,14 +272,11 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
     # 已分组本地源按原顺序固定；其余条目先收集，稍后按既定规则排序。
     anchored = OrderedDict()   # 组名 -> [(频道名, 地址)]，保持文件内顺序
     fresh = OrderedDict()      # 组名 -> [(频道名, 地址)]，待排序后追加
-    ungrouped_count = 0
     for g, nm, url in items:
         nm = canonical_name(nm, g)
         is_anchor = url in forced_groups
-        target = forced_groups.get(url) or classify_channel(nm, g)
-        if target is None:
-            ungrouped_count += 1
-            continue
+        # 无法可靠归类时沿用上游组名（空组名归「未分组」），不丢弃活链。
+        target = forced_groups.get(url) or classify_channel(nm, g) or (g or UNGROUPED)
         if url in seen_urls:
             duplicate_count += 1
             continue
@@ -289,8 +286,6 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
         else:
             fresh.setdefault(target, []).append((nm, url))
 
-    if ungrouped_count:
-        print(f"[GROUP] 无法可靠分组，舍弃 {ungrouped_count} 条")
     if duplicate_count:
         print(f"[DEDUP] 按 URL 全局去重 {duplicate_count} 条")
 
@@ -322,12 +317,6 @@ _TW_KEYWORDS = (
     "东森", "中天", "年代", "八大", "霹雳", "客家电视", "原住民电视台", "台湾",
 )
 _MACAU_KEYWORDS = ("澳门",)
-_FOREIGN_RE = re.compile(
-    r"(?<![A-Za-z0-9])(?:CNN|BBC|NHK|CNBC|Bloomberg|Discovery|"
-    r"National Geographic|Al[ -]?Jazeera|DW|France ?24|Arirang|KBS|MBC|SBS|"
-    r"AXN|HBO|Cinemax|ESPN|FOX|Nickelodeon|Disney|Cartoon Network|"
-    r"Animal Planet|TLC|DreamWorks|ANIMAX|WOWOW|TBS|ABC|CBS|NBC)"
-    r"(?![A-Za-z0-9])|[ぁ-んァ-ン]|[가-힣]", re.I)
 
 # 地名只作频道名前缀判断，不能像旧版那样在任意位置匹配，避免把节目主题误判成地方台。
 _PLACE_RE = re.compile(
@@ -387,17 +376,18 @@ def _region_from_name(name: str):
 
 
 def classify_channel(name: str, current_group: str):
-    """只接受上传目录或别名表可确认的正规频道，其余一律返回 None。
+    """识别可确认的正规频道；识别不出时返回 None，由调用方沿用上游组名。
 
     内容频道必须命中 channel_groups.txt；电视台可再由别名表配合央视、
-    港澳台、卫视或地名前缀识别。上游组名不再为任意节目提供入组资格。
+    港澳台、卫视或地名前缀识别。外国台与不规则名同样可以走强特征识别，
+    识别不出也不再被舍弃。
 
     港澳台判定先于「卫视」，避免凤凰卫视这类境外台被抢进卫视频道；
     「卫视」再先于目录，省级卫视即使被模板重复列进地方频道也一律回归
     卫视频道，地方频道只保留城市台与地面频道。
     """
     nm = canonical_name(name, current_group)
-    if not nm or _FOREIGN_RE.search(nm):
+    if not nm:
         return None
     region = _region_from_name(nm)
     if region:

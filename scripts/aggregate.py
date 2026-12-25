@@ -3,7 +3,8 @@
 """aggregate.py —— 多源聚合、语义分组、URL 去重与严格测速筛选。
 
 核心约束：
-    ★ 分组统一由 output.classify_channel 判定；无法可靠分组的节目直接舍弃。
+    ★ 分组统一由 output.classify_channel 判定；无法可靠归类时沿用上游组名，
+      外国台与不规则名不再舍弃，只要内容校验判定为活链就保留。
     ★ 本地节目只参与分组，不参与内容校验、抓流或测速；同 URL 始终保留本地条目。
     ★ 网络节目必须通过内容校验和首包测速；失败、超时、过慢或未测的一律舍弃。
     ★ 测速可用节目排在同频道本地节目之后，再按首包耗时排序。
@@ -22,9 +23,7 @@ from collections import OrderedDict
 
 import settings  # noqa: F401  必须先应用 settings.txt，再读下面的环境变量常量
 from canonical import canonical_name
-from output import (
-    write_txt, write_m3u, build_groups, classify_channel,
-)
+from output import write_txt, write_m3u, build_groups
 from validate_lite import validate_urls, is_definitively_dead
 from speed_test_lite import (
     speed_test as lite_speed_test,
@@ -481,15 +480,9 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
         if before != len(other):
             print(f"[INFO] 名称标签门槛 <{MIN_HEIGHT}p 预筛 {before - len(other)} 条")
 
-    # ---- [阶段 0c] 外国 / 不规则条目先舍弃，不占用后续网络探测预算 ----
-    # 本地已分组源按约定原样保留分组与顺序，不做归类预筛。
-    before = len(other)
-    other = [(g, nm, u) for g, nm, u in other
-             if u in _LOCAL_FORCED_GROUPS or classify_channel(nm, g) is not None]
-    if before != len(other):
-        print(f"[GROUP] 外国、未知或不规则条目预筛 {before - len(other)} 条")
-
-    # ---- [阶段 0d] 剔除无效源（内容级并发探测，带缓存与预算）----
+    # ---- [阶段 0c] 剔除无效源（内容级并发探测，带缓存与预算）----
+    # 分组只影响归组，不再据此舍弃条目：外国台 / 不规则名一律交给
+    # build_groups 沿用上游组名，只要内容校验判定为活链就保留。
     other, _vdropped = validate_stage(other)
 
     # 增强阶段复用这一份已清洗、仍带清晰度标签的条目，不重复抓取；
