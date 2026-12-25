@@ -3,7 +3,8 @@
 """output.py —— 语义分组、URL 去重、速度排序与双格式写出。
 
 分组只走 classify_channel()：先识别频道名的强特征，再使用可识别的上游组名；
-两者都判断不出时沿用条目的上游组名，不再因「外国台 / 不规则名」舍弃活链。
+地方/其他频道可用 region_keywords.txt 的省、市、县关键词细分到省组，跨省重名
+或跨词匹配不强行归省；其余无法识别的条目沿用上游组名，不舍弃有效活链。
 
 build_groups() 是产物组装的唯一入口：归类后按 URL 全局去重（置顶区优先），
 本地自定义组紧跟置顶，标准组按 GROUP_ORDER 排列，其它上游组置于末尾。
@@ -29,9 +30,29 @@ CENTRAL_GROUP = "央视频道"
 _MGOU_GROUP = "茂哥TV"
 _CENTRAL_RE = re.compile(r"^(CCTV|央视|CGTN|CETV|CHC|中国教育)", re.I)
 
+PROVINCES = (
+    ("北京市", "北京频道"), ("天津市", "天津频道"),
+    ("河北省", "河北频道"), ("山西省", "山西频道"),
+    ("内蒙古自治区", "内蒙古频道"), ("辽宁省", "辽宁频道"),
+    ("吉林省", "吉林频道"), ("黑龙江省", "黑龙江频道"),
+    ("上海市", "上海频道"), ("江苏省", "江苏频道"),
+    ("浙江省", "浙江频道"), ("安徽省", "安徽频道"),
+    ("福建省", "福建频道"), ("江西省", "江西频道"),
+    ("山东省", "山东频道"), ("河南省", "河南频道"),
+    ("湖北省", "湖北频道"), ("湖南省", "湖南频道"),
+    ("广东省", "广东频道"), ("广西壮族自治区", "广西频道"),
+    ("海南省", "海南频道"), ("重庆市", "重庆频道"),
+    ("四川省", "四川频道"), ("贵州省", "贵州频道"),
+    ("云南省", "云南频道"), ("西藏自治区", "西藏频道"),
+    ("陕西省", "陕西频道"), ("甘肃省", "甘肃频道"),
+    ("青海省", "青海频道"), ("宁夏回族自治区", "宁夏频道"),
+    ("新疆维吾尔自治区", "新疆频道"),
+)
+PROVINCE_GROUPS = tuple(group for _, group in PROVINCES)
+
 # 唯一允许出现在产物中的普通分组；顺序就是最终展示顺序。
-GROUP_ORDER = (
-    "央视频道", "卫视频道", "地方频道", "香港频道", "台湾频道", "澳门频道",
+GROUP_ORDER = ("央视频道", "卫视频道", "地方频道") + PROVINCE_GROUPS + (
+    "香港频道", "台湾频道", "澳门频道",
     "体育频道", "影视解说", "剧集轮播", "电影轮播", "电影频道", "数字频道",
     "新闻频道", "儿童频道", "纪实频道", "财经频道", "音乐频道", "春晚频道",
     "广播频道", "戏曲频道", "教育频道", "社会与法频道", "生活频道",
@@ -39,6 +60,7 @@ GROUP_ORDER = (
 CANONICAL_GROUPS = frozenset(GROUP_ORDER)
 _GROUP_RANK = {name: i for i, name in enumerate(GROUP_ORDER, 1)}
 _CHANNEL_GROUP_FILE = os.path.join(os.path.dirname(__file__), "..", "channel_groups.txt")
+_REGION_KEYWORD_FILE = os.path.join(os.path.dirname(__file__), "..", "region_keywords.txt")
 _WS_ANY_RE = re.compile(r"\s+")
 
 
@@ -279,8 +301,9 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
                  forced_groups=None):
     """把扁平 [(组名, 频道名, 地址), ...] 组装成唯一、有序的分组。
 
-    归类先于去重：无法可靠归类时沿用可安全归并的上游组名；完整 URL 全局
-    去重，茂哥TV 优先，普通条目中同 URL 始终保留本地版本。
+    归类先于去重：地方/其他频道可按唯一地域关键词细分到省组，无法可靠归类时
+    沿用可安全归并的上游组名；完整 URL 全局去重，茂哥TV 优先，普通条目中
+    同 URL 始终保留本地版本。
 
     组内始终按频道名排序；同频道本地线路保持 local_tv.txt 的相对顺序，
     不参与清晰度或速度重排，网络线路随后按 rank_lite.rank_key 排序。
@@ -324,8 +347,14 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
     for g, nm, url in items:
         local = is_local((g, nm, url))
         nm = canonical_name(nm, g)
-        target = (forced_groups.get(url) or classify_channel(nm, g)
+        forced = forced_groups.get(url)
+        target = (forced or classify_channel(nm, g)
                   or group_aliases.get(g, g or UNGROUPED))
+        province = _province_for_channel(nm)
+        if province and (
+                target == "地方频道" or target in PROVINCE_GROUPS
+                or (not forced and _group_merge_key(g) in _OTHER_GROUP_KEYS)):
+            target = province
         if url in seen_urls:
             duplicate_count += 1
             continue
@@ -402,6 +431,82 @@ def _program_roll_group(name: str):
         if n.endswith(suffix):
             return group
     return None
+
+
+_PROVINCE_GROUP_BY_NAME = dict(PROVINCES)
+_REGION_SUFFIXES = (
+    "特别行政区", "维吾尔自治区", "壮族自治区", "回族自治区", "自治区",
+    "自治州", "自治县", "地区", "林区", "矿区", "省", "市", "县", "区", "旗", "盟",
+)
+_OTHER_GROUP_KEYS = frozenset(("其他", "其它", "其他频道", "其它频道"))
+_REGION_SHORT_EXCLUSIONS = frozenset(("东方",))  # 东方影视/财经等媒体品牌
+
+
+def _region_aliases(name: str):
+    """行政区全名及常用简称；简称不足两个汉字时不用于频道匹配。"""
+    aliases = {name}
+    for suffix in _REGION_SUFFIXES:
+        if name.endswith(suffix):
+            short = name[:-len(suffix)]
+            if len(short) >= 2:
+                aliases.add(short)
+            break
+    return aliases
+
+
+def _load_region_keywords():
+    """载入省—市—县关键词；跨省重名简称不归类，省级名称始终优先。"""
+    province_keywords = {}
+    for official, group in PROVINCES:
+        for alias in _region_aliases(official):
+            province_keywords[_group_merge_key(alias)] = group
+    owners = {}
+    try:
+        with open(_REGION_KEYWORD_FILE, encoding="utf-8") as f:
+            for raw in f:
+                line = raw.strip()
+                if not line or line.startswith("#") or "|" not in line:
+                    continue
+                province, name = (part.strip() for part in line.split("|", 1))
+                group = _PROVINCE_GROUP_BY_NAME.get(province)
+                if not group or not name:
+                    continue
+                for alias in _region_aliases(name):
+                    key = _group_merge_key(alias)
+                    if (len(key) < 2 or key in province_keywords
+                            or (alias != name and key in _REGION_SHORT_EXCLUSIONS)):
+                        continue
+                    entry = owners.setdefault(key, [set(), False])
+                    entry[0].add(group)
+                    entry[1] |= alias == name
+    except OSError:
+        pass
+    keywords = [(key, group, True) for key, group in province_keywords.items()]
+    keywords += [(key, next(iter(groups)), anywhere)
+                 for key, (groups, anywhere) in owners.items() if len(groups) == 1]
+    keywords.sort(key=lambda item: (-len(item[0]), item[0]))
+    return province_keywords, keywords
+
+
+_PROVINCE_KEYWORDS, _REGION_KEYWORDS = _load_region_keywords()
+
+
+def _province_for_channel(name: str):
+    """省名/全称可任意位置匹配，简称只认开头；多重归属则放弃。"""
+    key = _group_merge_key(name)
+    if not key:
+        return None
+    matches = []
+    for keyword, group, anywhere in _REGION_KEYWORDS:
+        matched = keyword in key if anywhere else key.startswith(keyword)
+        if matched:
+            matches.append((keyword, group))
+    groups = {group for _, group in matches}
+    if len(groups) == 1:
+        return next(iter(groups))
+    province_groups = {group for keyword, group in matches
+                       if keyword in _PROVINCE_KEYWORDS}
+    return next(iter(province_groups)) if len(province_groups) == 1 else None
 
 
 def _region_from_name(name: str):
