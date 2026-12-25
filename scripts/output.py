@@ -823,6 +823,9 @@ def classify_channel(name: str, current_group: str):
     nm = canonical_name(name, current_group)
     if not nm:
         return None
+    # 「凤凰传奇」是歌手组合，名字里的「凤凰」不是香港凤凰卫视，一律归音乐组。
+    if "凤凰传奇" in nm:
+        return "音乐频道"
     region = _region_from_name(nm)
     if region:
         return region
