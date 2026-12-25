@@ -3,7 +3,8 @@
 """output.py —— 语义分组、URL 去重、速度排序与双格式写出。
 
 分组只走 classify_channel()：先识别频道名的强特征，再使用可识别的上游组名；
-有效自定义组可以沿用，省份组并入地方频道；其他/未分组且无有效归属时直接舍弃。
+有效自定义组可以沿用，省份组并入地方频道；昨天/今天/明天赛事组整组保留，
+跨源同义组按天合并并排在卫视频道之后；其他/未分组且无有效归属时直接舍弃。
 
 build_groups() 是产物组装的唯一入口：归类后按 URL 全局去重（置顶区优先），
 本地自定义组紧跟置顶，标准组按 GROUP_ORDER 排列，其它上游组置于末尾。
@@ -31,7 +32,8 @@ _CENTRAL_RE = re.compile(r"^(CCTV|央视|CGTN|CETV|CHC|中国教育)", re.I)
 
 # 唯一允许出现在产物中的普通分组；顺序就是最终展示顺序。
 GROUP_ORDER = (
-    "央视频道", "卫视频道", "地方频道", "香港频道", "台湾频道", "澳门频道",
+    "央视频道", "卫视频道", "昨天", "今天", "明天", "地方频道",
+    "香港频道", "台湾频道", "澳门频道",
     "体育频道", "影视解说", "剧集轮播", "电影轮播", "电影频道", "数字频道",
     "新闻频道", "儿童频道", "纪实频道", "财经频道", "音乐频道", "春晚频道",
     "广播频道", "戏曲频道", "教育频道", "社会与法频道", "生活频道",
@@ -234,6 +236,17 @@ def _group_merge_key(name: str) -> str:
     return "".join(ch for ch in normalized if ch.isalnum())
 
 
+_SPORTS_REPLAY_GROUP_ALIASES = {
+    "昨天": "昨天", "昨日": "昨天",
+    "今天": "今天", "今日": "今天",
+    "明天": "明天", "明日": "明天",
+}
+
+
+def _sports_replay_group(name: str):
+    return _SPORTS_REPLAY_GROUP_ALIASES.get(_group_merge_key(name))
+
+
 _PROVINCE_GROUP_RE = re.compile(
     r"黑龙江|内蒙古|北京|上海|天津|重庆|河北|山西|辽宁|吉林|江苏|浙江|安徽|"
     r"福建|江西|山东|河南|湖北|湖南|广东|海南|四川|贵州|云南|陕西|甘肃|"
@@ -258,8 +271,9 @@ def _usable_upstream_group(group: str, aliases):
 def _upstream_group_aliases(items, local_groups):
     """返回可安全归并的上游组名映射，未命中别名时保留原组名。
 
-    标准组的装饰写法（如「📡地方频道」）并入标准组；省份组统一并入
-    「地方频道」；其它组仅在归并键相同时合并，并优先采用无装饰名称。
+    标准组的装饰写法（如「📡地方频道」）并入标准组；昨天/昨日、今天/今日、
+    明天/明日分别按天合并；省份组统一并入「地方频道」；其它组仅在归并键
+    相同时合并，并优先采用无装饰名称。
     本地自定义组名优先作为显示名，但省份组仍按统一规则并入地方频道。
     """
     standard = {_group_merge_key(g): g for g in GROUP_ORDER}
@@ -278,7 +292,10 @@ def _upstream_group_aliases(items, local_groups):
 
     aliases = {}
     for key, entries in candidates.items():
-        if _PROVINCE_GROUP_RE.search(key):
+        replay_group = _SPORTS_REPLAY_GROUP_ALIASES.get(key)
+        if replay_group:
+            chosen = replay_group
+        elif _PROVINCE_GROUP_RE.search(key):
             chosen = "地方频道"
         elif key in local_by_key:
             chosen = local_by_key[key]
@@ -302,9 +319,10 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
                  forced_groups=None):
     """把扁平 [(组名, 频道名, 地址), ...] 组装成唯一、有序的分组。
 
-    归类先于去重：有效上游自定义组可沿用并安全归并，省份组进入地方频道；
-    其他/未分组且无法语义归类的条目直接舍弃。完整 URL 全局去重，茂哥TV
-    优先，普通条目中同 URL 始终保留本地版本。
+    归类先于去重：昨天/今天/明天赛事组优先整组保留并按天合并；有效上游
+    自定义组可沿用并安全归并，省份组进入地方频道；其他/未分组且无法语义
+    归类的条目直接舍弃。完整 URL 全局去重，茂哥TV 优先，普通条目中同 URL
+    始终保留本地版本。
 
     组内始终按频道名排序；同频道本地线路保持 local_tv.txt 的相对顺序，
     不参与清晰度或速度重排，网络线路随后按 rank_lite.rank_key 排序。
@@ -358,7 +376,9 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
         if not nm:
             dropped_name_count += 1
             continue
-        target = (forced_groups.get(url) or classify_channel(nm, g)
+        replay_group = _sports_replay_group(group_aliases.get(g, g))
+        target = (forced_groups.get(url) or replay_group
+                  or classify_channel(nm, g)
                   or _usable_upstream_group(g, group_aliases))
         if target is None:
             dropped_group_count += 1

@@ -322,6 +322,30 @@ class AggregationRuleTests(unittest.TestCase):
         self.assertEqual([url for _, url in local],
                          ["https://net.test/a", "https://net.test/b", "https://net.test/c"])
 
+    def test_sports_replay_groups_stay_intact_merge_and_follow_satellite(self):
+        items = [
+            ("地方频道", "未知地方", "https://net.test/local"),
+            ("🏀今日", "CCTV1", "https://net.test/today-1"),
+            ("今日", "CCTV-5+", "https://net.test/today-2"),
+            ("☘️昨天", "湖南卫视", "https://net.test/yesterday-1"),
+            ("昨日", "CCTV1", "https://net.test/yesterday-2"),
+            ("明日", "CCTV1", "https://net.test/tomorrow-1"),
+            ("明 天", "未知赛事", "https://net.test/tomorrow-2"),
+            ("卫视频道", "湖南卫视", "https://net.test/satellite"),
+            ("央视频道", "CCTV-1", "https://net.test/central"),
+        ]
+        with patch.object(output, "local_entries", return_value=set()):
+            groups = output.build_groups(items)
+        self.assertEqual([name for name, _ in groups],
+                         ["央视频道", "卫视频道", "昨天", "今天", "明天", "地方频道"])
+        by_group = {name: {url for _, url in entries} for name, entries in groups}
+        self.assertEqual(by_group["昨天"], {
+            "https://net.test/yesterday-1", "https://net.test/yesterday-2"})
+        self.assertEqual(by_group["今天"], {
+            "https://net.test/today-1", "https://net.test/today-2"})
+        self.assertEqual(by_group["明天"], {
+            "https://net.test/tomorrow-1", "https://net.test/tomorrow-2"})
+
     def test_ungrouped_local_joins_semantic_group_without_reordering_sources(self):
         local1 = "https://local.test/hunan-1"
         local2 = "https://local.test/hunan-2"
@@ -384,12 +408,12 @@ class AggregationRuleTests(unittest.TestCase):
         self.assertIn(("CCTV-1 综合", cctv), groups[1][1])
         self.assertIn(("FIFA+", fifa), groups[2][1])
 
-    def test_mgou_is_not_listed_in_group_blacklist(self):
+    def test_pinned_and_sports_replay_groups_are_not_listed_in_group_blacklist(self):
         path = os.path.join(os.path.dirname(__file__), "..", aggregate.GROUP_BLACKLIST_FILE)
         with open(path, encoding="utf-8") as f:
             names = {line.strip() for line in f
                      if line.strip() and not line.startswith("#")}
-        self.assertNotIn("茂哥TV", names)
+        self.assertTrue({"茂哥TV", "昨天", "今天", "明天"}.isdisjoint(names))
 
 
 class CiAssertionTests(unittest.TestCase):
