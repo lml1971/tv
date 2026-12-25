@@ -5,6 +5,7 @@
 # · 修改地址：本文件（仓库根目录），改完推送仓库即自动生效（push 触发工作流重跑）
 # ============================================================
 # https://txt.lml1971.ccwu.cc
+https://wj.lmlcyp.ccwu.cc/raw/%E6%95%B0%E6%8D%AE%E5%BA%93/TV.txt
 http://8.138.7.223/live.txt
 # https://raw.githubusercontent.com/vbskycn/iptv/refs/heads/master/tv/iptv4.txt
 https://raw.githubusercontent.com/kakaxi-1/IPTV/refs/heads/main/ipv4.txt
@@ -13,7 +14,7 @@ https://raw.githubusercontent.com/bang359/dsj/main/dsjcs1.txt
 https://raw.githubusercontent.com/niubihu1/tvbox/main/live.txt
 https://raw.githubusercontent.com/CCSH/IPTV/refs/heads/main/live.m3u
 # https://raw.githubusercontent.com/jinzhe333/huashijie-share/main/huashijie.m3u
-https://tvv.tw/github.com/fafa002/yf2025/blob/main/yiyifafa.txt
+# https://tvv.tw/github.com/fafa002/yf2025/blob/main/yiyifafa.txt
 https://raw.githubusercontent.com/zilong7728/Collect-IPTV/refs/heads/main/best_sorted.m3u
 # https://raw.githubusercontent.com/kakaxi-1/IPTV/refs/heads/main/iptv.txt
 https://raw.githubusercontent.com/JE668/m3u-checker-max/refs/heads/main/output/live.m3u
