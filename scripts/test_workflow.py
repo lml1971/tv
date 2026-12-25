@@ -341,6 +341,7 @@ class AggregationRuleTests(unittest.TestCase):
             "中山综合": "广东频道", "峨眉电影": "四川频道", "象山新闻综合": "浙江频道",
             "南国都市": "广东频道", "南国都市4K": "广东频道", "中华特产": "数字频道",
             "经济科教": "广东频道", "Home & Shopping": "数字频道", "Lotte OneTV": "韩国频道",
+            "邵氏武侠": "电影轮播", "网络热曲": "音乐频道",
         }
         items = [("地方频道", name, f"https://net.test/{index}")
                  for index, name in enumerate(cases)]
