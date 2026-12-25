@@ -841,6 +841,12 @@ def classify_channel(name: str, current_group: str):
         return country
     if "卫视" in nm:
         return "卫视频道"
+    # 已知名称但带强内容特征（如 NewTV·动作电影）：无地名冲突时按内容归类，
+    # 央视/央卫品牌仍由上方 central 分支优先处理。
+    if known and not central and not _province_for_channel(nm):
+        content = _content_from_name(nm)
+        if content:
+            return content
     target = _CHANNEL_GROUPS.get(nm) or _CHANNEL_GROUPS.get(_squash_key(nm))
     if target:
         return target

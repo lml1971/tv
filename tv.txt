@@ -1495,7 +1495,6 @@ ViuTVsix,https://10.fast.hidns.vip/163189/viu6/
 无线新闻台,https://hrtv.118138.xyz/hr/VFZC5peg57q_5paw6Ze7.m3u8
 无线新闻台,http://8.134.101.151/tvbnews
 有线新闻台,http://61.10.2.141/live_freedirect/freehd209_h.live/playlist.m3u8
-经典电影台,http://ksyun-hdllive.miglass.mi.com/live/acmwb2z3h9p6zfrpx6nzwg83hctznpprv3frawywgrrj64hctj68gu6krj9b.flv
 翡翠台,http://128.14.206.166/pull-f5.flive.douyincdn.com/live/jade.flv
 翡翠台,https://cdn.qd.je/163189.php?id=jade
 翡翠台,http://r.jdshipin.com/qClQf
@@ -1636,9 +1635,6 @@ TVBS欢乐台,http://50.7.38.210:8072/tvbshuanle_twn/playlist.m3u8?tid=mc2ccf108
 龙华戏剧,http://jy.bhzz.today:2026/YY1/WMHS.php?id=c47a015df8a7d023&t=249147651430844083&line=1&token=xxx
 龙华洋片,http://cdn5.163189.xyz/163189/lhyp
 龙华洋片,https://8.fast.hidns.vip/163189/lhyp
-龙华电影,http://8.fast.hidns.vip/163189/lhdy
-龙华电影,https://8.fast.hidns.vip/163189/lhdy
-龙华电影,https://hrtv.118138.xyz/hr/6b6Z5Y2O55S15b2x.m3u8
 龙华经典,https://8.fast.hidns.vip/163189/lhjd
 龙华经典,https://cdn.qd.je/163189.php?id=lhjd
 龙华经典,https://hrtv.118138.xyz/hr/6b6Z5Y2O57uP5YW4.m3u8
@@ -1955,12 +1951,6 @@ BRTV财经,http://43.132.81.161:80/brtv-play.v.btime.com/live/btv_sn_20170706_s5
 魔都眼,http://123.207.224.130:123/shanghai/kankan.php
 
 江苏频道,#genre#
-优漫卡通,http://204.12.221.218:8181/3m1080p/ymkt.m3u8
-优漫卡通,http://198.204.228.26/live/ymkt.m3u8
-优漫卡通,http://sagrad.org:8181/3m1080p/ymkt.m3u8
-优漫卡通,http://8.138.7.223/so/tool/live/20261205082215_00012.m3u8
-优漫卡通,http://8.134.101.151/ymkt
-优漫卡通,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=ymkt
 南京十八,http://139.155.176.95:1905/838151753
 南京教科,http://nklive.nbs.cn/hls/75b3c462-b831-4de7-a34b-5d3221db2069/index.m3u8
 南京教科,http://www.ikerobot.com:1234/838153729
@@ -2536,22 +2526,6 @@ BRTV财经,http://43.132.81.161:80/brtv-play.v.btime.com/live/btv_sn_20170706_s5
 湖南金鹰纪实频道,http://198.204.228.26/live/hnjyjs.m3u8
 湖南金鹰纪实频道,http://114.254.36.150:8888/rtp/239.3.1.58:8156
 湖南金鹰纪实频道,http://192.151.150.154/live/hnjyjs.m3u8
-金鹰卡通,http://218.77.84.102:85/tsfile/live/153/2009_1.m3u8?key=txiptv
-金鹰卡通,http://218.77.84.102:85/tsfile/live/153/2009_1.m3u8?key=txiptv$湖南/永州/电信
-金鹰卡通,http://220.169.100.41:10087/udp/239.76.253.107:9000$湖南电信21
-金鹰卡通,http://220.169.100.41:10087/udp/239.76.246.107:1234$湖南电信22
-金鹰卡通,http://139.213.240.6:4203/rtp/239.0.2.251:5670
-金鹰卡通,http://220.169.100.41:10087/udp/239.76.246.107:1234
-金鹰卡通,https://live.264788.xyz/channel/jinyingkatong?streamid=6bd8e7571b60048f177f05de68f25f68&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
-金鹰卡通,http://183.11.239.36:808/hls/69/index.m3u8
-金鹰卡通,http://124.228.160.201:9901/tsfile/live/0011_1.m3u8?key=txiptv&playlive=1&authid=0
-金鹰卡通,http://117.8.143.247:8834/rtp/225.1.2.236:5002
-金鹰卡通,http://118.122.144.115:8888/newlive/live/hls/40/live.m3u8
-金鹰卡通,http://120.238.84.45:9901/tsfile/live/1036_1.m3u8?key=txiptv&playlive=1&authid=0
-金鹰卡通,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_JINYING/G_JINYING.m3u8
-金鹰卡通,http://8.134.101.151/jinying
-金鹰卡通,http://phoneqq.qing.mgtv.com/nn_live/nn_x64/Y2hzPSZkZWY9MSZ1aXA9MTA2LjE0LjM4LjU1JnRlcm09NSZtYWNpZD02ODZlOGNmOGM4OGU3N2VjOWEwNzkzMjg5ZjUzNDg0MmFiZWM0ZjNjJnFpZD0mcmF1dGhfZW5hYmxlPW9uJmNkbmV4X2lkPXFxX3Bob25lX2xpdmUmZXM9MTc5ODIyNTI0NiZ1dWlkPWFhYjE5OTVmNWUxZDQ4ODc4ZDA1ZjA2NjFhY2UzYWUyJnM9ZjljOGRlMTFlOWY1ODM3NTA4MGIwZDRhMzcyYTYyZDUmdWlkPSZuZHY9aW9zLTYuNS4wJnY9MiZhcz0wJl9jYXJDb2RlPTA,/JYKTMPP360.m3u8
-金鹰卡通,http://39.165.39.49:85/tsfile/live/1156_1.m3u8?key=txiptv&playlive=0&authid=0
 长沙政法,http://220.169.100.41:10087/udp/239.76.246.122:1234
 长沙政法,http://220.169.100.41:10087/udp/239.76.253.122:9000
 长沙政法,http://8.138.7.223/so/tool/live/20261205082325_00030.m3u8
@@ -2577,18 +2551,6 @@ GRTN生活,http://8.138.7.223/so/tool/live/20261205081917_00002.m3u8
 南国都市,https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=ef020873e512e364b6fff2293799cda7&txTime=18db7262ee8
 南国都市,http://r.jdshipin.com/nWaZO
 南国都市4K,http://8.138.7.223/so/tool/live/20261104224248_00001.m3u8
-嘉佳卡通,http://107.150.60.122/live/gdjjkt.m3u8
-嘉佳卡通,http://38.75.136.137:98/gslb/dsdqpub/gdjjkt.m3u8?auth=testpub
-嘉佳卡通,http://173.208.212.130:8181/720p/gdjjkt.m3u8
-嘉佳卡通,http://198.204.228.26/live/gdjjkt.m3u8
-嘉佳卡通,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=gdjjkt
-嘉佳卡通,http://39.165.39.49:85/tsfile/live/1157_1.m3u8?key=txiptv&playlive=0&authid=0
-嘉佳卡通,http://8.138.7.223/so/tool/live/20261205082215_00005.m3u8
-嘉佳卡通,http://120.238.84.45:9901/tsfile/live/1038_1.m3u8?key=txiptv&playlive=1&authid=0
-嘉佳卡通,http://112.92.129.96:9898/hls/12/index.m3u8
-嘉佳卡通,http://www.ikerobot.com:1234/614952364
-嘉佳卡通,http://plzysm.cn:5140/%E5%B0%91%E5%84%BF%E6%95%99%E8%82%B2/%E5%98%89%E4%BD%B3%E5%8D%A1%E9%80%9A
-嘉佳卡通,http://139.155.176.95:1905/614952364
 岭南戏曲,http://198.204.228.26/live/gdlnxq.m3u8
 岭南戏曲,http://8.138.7.223/so/tool/live/20261205081956_00027.m3u8
 岭南戏曲,http://120.238.84.45:9901/tsfile/live/1095_1.m3u8?key=txiptv&playlive=1&authid=0
@@ -2782,7 +2744,6 @@ GRTN生活,http://8.138.7.223/so/tool/live/20261205081917_00002.m3u8
 夹江新闻综合,http://tvfile.swrmt.cn/nmip-media/channellive/channel100064/playlist.m3u8
 安岳综合频道,https://aytvpull.ayrmt.com/live/zystream_1781506770.m3u8
 富顺综合,http://pili-live-hls.145.i2863.com/i2863-145/live_145_906964.m3u8
-峨眉电影,http://iptv.032000.xyz:8848/udp/239.94.0.103:5140
 崇州综合频道,https://livesec.mudu.tv/watch/x6h90s.m3u8?auth_key=1718591057-413387-0-d86b69d055411656b69ef6be0fc89497
 广元公共,https://m3u8.channel.dzsm.com/nmip-media/channellive/channel101257/playlist.m3u8
 广安公共,http://live1.gatv.com.cn:85/live/GGPD.m3u8
@@ -2969,6 +2930,8 @@ SUPER体育台,http://ksyun-hdllive.miglass.mi.com/live/36yy9cmrbaqextgf6r3kgcbk
 
 剧集轮播,#genre#
 3030相声小品,https://live.ottiptv.cc/douyu/9286868
+NewTV古装剧场,http://lvbaiducdnct.inter.ptqy.gitv.tv/tslive/c58_fast_947_1080P_t10/c58_fast_947_1080P_t10.m3u8?d
+NewTV家庭剧场,http://lvbaiducdnct.inter.ptqy.gitv.tv/tslive/c59_fast_999_1080P_t10/c59_fast_999_1080P_t10.m3u8?d
 三国演义,https://live.metshop.top/huya/11602081
 三国演义,http://live.ottiptv.cc/huya/11602081
 三国演义94年经典版,https://live.ottiptv.cc/yy/1354936241
@@ -2987,8 +2950,10 @@ SUPER体育台,http://ksyun-hdllive.miglass.mi.com/live/36yy9cmrbaqextgf6r3kgcbk
 容祖儿-连续剧,https://vd4.bdstatic.com/mda-re77cv6rcs4nbcgv/576p/h264/1746681330165387917/mda-re77cv6rcs4nbcgv.mp4
 开心逛剧场,https://live.ottiptv.cc/douyu/10329310
 开心麻花经典小品,https://live.ottiptv.cc/douyu/10153463
+欢笑剧场,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=hxjchd
 武林外传,http://173.208.234.146/live/lbwlwz.m3u8
 水浒传,http://live.ottiptv.cc/huya/26355860
+淘剧场,http://36.110.54.118:866/hls/20/index.m3u8
 爱情公寓,https://live.metshop.top/huya/11336726
 笑傲江湖,https://alimov2.a.kwimgs.com/upic/2023/03/07/20/BMjAyMzAzMDcyMDMyNDdfNjE2NzgxMTQwXzk3NzEzNDY4NjgxXzBfMw==_b_B75baa98fedb7da382eb4a29e5f7df2bf.mp4
 笑傲江湖,https://vd4.bdstatic.com/mda-ki3e6haxdv0x0tgr/v1-cae/mda-ki3e6haxdv0x0tgr.mp4?auth_key=1602763155-0-0-1dae92370a0b1d7d9dca0d3d9c748b00&bcevod_channel=searchbox_feed&pd=1&pt=3&abtest=8797_2&sle=1&sl=537&split=597343
@@ -3044,6 +3009,7 @@ One,http://50.7.38.210:8072/One/playlist.m3u8?tid=mc2ccf10825296&ct=11722670369&
 前任电影,https://live.ottiptv.cc/douyu/9329242
 功夫电影,https://live.metshop.top/huya/11352941
 动作大片,https://live.ottiptv.cc/yy/1354888739
+动作电影,https://iptv.catvod.com/live.php?id=NewTV%E5%8A%A8%E4%BD%9C%E7%94%B5%E5%BD%B1
 华数动作影院,http://113.25.252.226:9901/tsfile/live/1002_1.m3u8?key=txiptv&playlive=1&authid=0
 古天乐,http://footyun.top:35455/huya/29982675
 古惑仔,https://live.ottiptv.cc/yy/1458015189
@@ -3074,6 +3040,7 @@ One,http://50.7.38.210:8072/One/playlist.m3u8?tid=mc2ccf10825296&ct=11722670369&
 小超讲电影,https://live.ottiptv.cc/douyu/3432645
 少年看电影,https://live.ottiptv.cc/douyu/8762120
 岳云鹏宋小宝也来演电影了？,https://live.ottiptv.cc/yy/1354926612
+峨眉电影,http://iptv.032000.xyz:8848/udp/239.94.0.103:5140
 崽崽撩电影,https://live.ottiptv.cc/douyu/8325511
 幕撩电影,https://live.ottiptv.cc/douyu/9486015
 强森电影,https://live.metshop.top/huya/21059581
@@ -3097,6 +3064,10 @@ One,http://50.7.38.210:8072/One/playlist.m3u8?tid=mc2ccf10825296&ct=11722670369&
 洛克电影,https://live.ottiptv.cc/douyu/9414884
 洪金宝,http://footyun.top:35455/huya/11279251
 海王-院线大片,https://live.ottiptv.cc/yy/1354936142
+淘电影,http://36.110.54.118:866/hls/21/index.m3u8
+淘电影,http://123.112.210.241:4022/rtp/239.3.1.250:8001
+淘电影,http://114.254.36.150:8888/rtp/239.3.1.250:8001
+淘电影,http://114.254.95.167:4022/rtp/239.3.1.250:8001
 港台电视 31,https://fast.hidns.vip/163189/rthk31
 港片 喜剧 动作,https://lunbo.ottiptv.cc/yy/1355480591
 港片 喜剧 动作,https://live.ottiptv.cc/yy/1355480591
@@ -3161,6 +3132,7 @@ One,http://50.7.38.210:8072/One/playlist.m3u8?tid=mc2ccf10825296&ct=11722670369&
 看电影了没V,https://live.ottiptv.cc/douyu/9562616
 米尼影院,https://live.ottiptv.cc/douyu/7642724
 粤语电影丶,https://live.ottiptv.cc/douyu/1226741
+经典电影台,http://ksyun-hdllive.miglass.mi.com/live/acmwb2z3h9p6zfrpx6nzwg83hctznpprv3frawywgrrj64hctj68gu6krj9b.flv
 网神影厅,https://lunbo.ottiptv.cc/douyu/508118
 罪犯电影,https://live.metshop.top/huya/11352962
 翡翠剧集,https://cdn6.cc.cd/163189/tvbd
@@ -3180,16 +3152,19 @@ One,http://50.7.38.210:8072/One/playlist.m3u8?tid=mc2ccf10825296&ct=11722670369&
 超燃科幻大片：明日边缘,https://live.ottiptv.cc/yy/1382736835
 邵氏影院,http://www.goodiptv.club/douyu/4246519
 邵氏武侠,http://38.75.136.137:98/gslb/dsdqpub/lbsswx.m3u8?auth=testpub
+邵氏武侠,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=lbsswx
 邵氏电影,http://38.75.136.137:98/gslb/dsdqpub/lbssdy.m3u8?auth=testpub
 醉拳1经典功夫大片,https://live.ottiptv.cc/yy/1382741640
 铁甲影院,https://live.ottiptv.cc/douyu/1274132
 黄渤电影,https://live.metshop.top/huya/11352876
 黄金华剧台(WebVTT字幕),https://10.fast.hidns.vip/163189/hjhjt/
 龙华日韩,https://8.fast.hidns.vip/163189/lhrh
+龙华电影,http://8.fast.hidns.vip/163189/lhdy
+龙华电影,https://8.fast.hidns.vip/163189/lhdy
+龙华电影,https://hrtv.118138.xyz/hr/6b6Z5Y2O55S15b2x.m3u8
 龙组队长天昊,https://lunbo.ottiptv.cc/douyu/1487654
 
 电影频道,#genre#
-NewTV家庭剧场,http://lvbaiducdnct.inter.ptqy.gitv.tv/tslive/c59_fast_999_1080P_t10/c59_fast_999_1080P_t10.m3u8?d
 倚天屠龙记,http://live.ottiptv.cc/huya/11342403
 倚天屠龙记,http://footyun.top:35455/huya/23734246
 倚天屠龙记,https://live.metshop.top/huya/23734246
@@ -3211,14 +3186,8 @@ NewTV家庭剧场,http://lvbaiducdnct.inter.ptqy.gitv.tv/tslive/c59_fast_999_108
 扫黄先锋,https://live.metshop.top/huya/29465855
 无心法师,https://live.metshop.top/huya/30080233
 楚汉骄雄,https://live.metshop.top/huya/29465854
-欢笑剧场,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=hxjchd
 洗冤录,https://live.metshop.top/huya/29465851
 洗冤录,http://footyun.top:35455/huya/23903130
-淘剧场,http://36.110.54.118:866/hls/20/index.m3u8
-淘电影,http://36.110.54.118:866/hls/21/index.m3u8
-淘电影,http://123.112.210.241:4022/rtp/239.3.1.250:8001
-淘电影,http://114.254.36.150:8888/rtp/239.3.1.250:8001
-淘电影,http://114.254.95.167:4022/rtp/239.3.1.250:8001
 热门港剧,http://www.goodiptv.club/douyu/5522351
 西游记2,http://footyun.top:35455/huya/29465859
 西游记2,https://live.metshop.top/huya/29465859
@@ -3256,7 +3225,6 @@ CHC-影迷电影,http://39.77.160.41:4002/rtp/239.253.254.154:8000
 CHC-影迷电影,http://27.223.9.202:4001/rtp/239.253.254.154:8000
 CHC-影迷电影,http://8.134.101.151/chcym
 CHC-影迷电影,http://116.52.173.166:1234/952383261
-NewTV古装剧场,http://lvbaiducdnct.inter.ptqy.gitv.tv/tslive/c58_fast_947_1080P_t10/c58_fast_947_1080P_t10.m3u8?d
 中华特产,http://38.75.136.137:98/gslb/dsdqbv/zhtc.m3u8?auth=test20251009
 中华特产,http://192.151.150.154/live/zhtc.m3u8
 中华特产,http://107.150.60.122/live/zhtc.m3u8
@@ -3283,6 +3251,12 @@ NewTV睛彩青少,http://173.208.212.130:8181/720p/jcqs.m3u8
 中华小当家,https://live.metshop.top/huya/11342413
 中华小当家,https://live.ottiptv.cc/huya/11342413
 云朵妈妈,https://newcntv.qcloudcdn.com/asp/hls/1200/0303000a/3/default/d8ad434c6b08421a927557a4d98da65c/1200.m3u8
+优漫卡通,http://204.12.221.218:8181/3m1080p/ymkt.m3u8
+优漫卡通,http://198.204.228.26/live/ymkt.m3u8
+优漫卡通,http://sagrad.org:8181/3m1080p/ymkt.m3u8
+优漫卡通,http://8.138.7.223/so/tool/live/20261205082215_00012.m3u8
+优漫卡通,http://8.134.101.151/ymkt
+优漫卡通,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=ymkt
 倒霉特熊,https://newcntv.qcloudcdn.com/asp/hls/1200/0303000a/3/default/87f87ba569c147e3805f80e4844d2de9/1200.m3u8
 冰雪王国里的童话,http://newcntv.qcloudcdn.com/asp/hls/1200/0303000a/3/default/3b291326cf2648cd8119f5facf9e3b92/1200.m3u8
 动漫秀场,http://220.169.100.41:10087/udp/239.76.254.70:9000$湖南电信21
@@ -3295,6 +3269,18 @@ NewTV睛彩青少,http://173.208.212.130:8181/720p/jcqs.m3u8
 哆啦A梦,https://live.ottiptv.cc/huya/11601963
 喜羊羊与灰太狼,https://live.metshop.top/huya/23865080
 喜羊羊与灰太狼,https://live.ottiptv.cc/huya/23865080
+嘉佳卡通,http://107.150.60.122/live/gdjjkt.m3u8
+嘉佳卡通,http://38.75.136.137:98/gslb/dsdqpub/gdjjkt.m3u8?auth=testpub
+嘉佳卡通,http://173.208.212.130:8181/720p/gdjjkt.m3u8
+嘉佳卡通,http://198.204.228.26/live/gdjjkt.m3u8
+嘉佳卡通,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=gdjjkt
+嘉佳卡通,http://39.165.39.49:85/tsfile/live/1157_1.m3u8?key=txiptv&playlive=0&authid=0
+嘉佳卡通,http://8.138.7.223/so/tool/live/20261205082215_00005.m3u8
+嘉佳卡通,http://120.238.84.45:9901/tsfile/live/1038_1.m3u8?key=txiptv&playlive=1&authid=0
+嘉佳卡通,http://112.92.129.96:9898/hls/12/index.m3u8
+嘉佳卡通,http://www.ikerobot.com:1234/614952364
+嘉佳卡通,http://plzysm.cn:5140/%E5%B0%91%E5%84%BF%E6%95%99%E8%82%B2/%E5%98%89%E4%BD%B3%E5%8D%A1%E9%80%9A
+嘉佳卡通,http://139.155.176.95:1905/614952364
 国漫动漫,https://live.ottiptv.cc/yy/1354768828
 圈踢动漫,https://live.ottiptv.cc/douyu/1952680
 小动物的森林童话,http://newcntv.qcloudcdn.com/asp/hls/1200/0303000a/3/default/321727074edc4cf69b5b205111569205/1200.m3u8
@@ -3315,6 +3301,22 @@ NewTV睛彩青少,http://173.208.212.130:8181/720p/jcqs.m3u8
 精灵宝可梦,https://live.ottiptv.cc/huya/23749096
 草蜢-宝贝对不起,http://bizcommon.alicdn.com/l2nDqpMmn6DGHnWzZQA/RQdMfitGKCINh4BPzc9%40%40sd.m3u8
 进来陪你看动漫,https://live.ottiptv.cc/yy/1352866135
+金鹰卡通,http://218.77.84.102:85/tsfile/live/153/2009_1.m3u8?key=txiptv
+金鹰卡通,http://218.77.84.102:85/tsfile/live/153/2009_1.m3u8?key=txiptv$湖南/永州/电信
+金鹰卡通,http://220.169.100.41:10087/udp/239.76.253.107:9000$湖南电信21
+金鹰卡通,http://220.169.100.41:10087/udp/239.76.246.107:1234$湖南电信22
+金鹰卡通,http://139.213.240.6:4203/rtp/239.0.2.251:5670
+金鹰卡通,http://220.169.100.41:10087/udp/239.76.246.107:1234
+金鹰卡通,https://live.264788.xyz/channel/jinyingkatong?streamid=6bd8e7571b60048f177f05de68f25f68&livekey=01WgOR41rriMmMkzNsd0UoaxJRwetZdxIvtVk
+金鹰卡通,http://183.11.239.36:808/hls/69/index.m3u8
+金鹰卡通,http://124.228.160.201:9901/tsfile/live/0011_1.m3u8?key=txiptv&playlive=1&authid=0
+金鹰卡通,http://117.8.143.247:8834/rtp/225.1.2.236:5002
+金鹰卡通,http://118.122.144.115:8888/newlive/live/hls/40/live.m3u8
+金鹰卡通,http://120.238.84.45:9901/tsfile/live/1036_1.m3u8?key=txiptv&playlive=1&authid=0
+金鹰卡通,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_JINYING/G_JINYING.m3u8
+金鹰卡通,http://8.134.101.151/jinying
+金鹰卡通,http://phoneqq.qing.mgtv.com/nn_live/nn_x64/Y2hzPSZkZWY9MSZ1aXA9MTA2LjE0LjM4LjU1JnRlcm09NSZtYWNpZD02ODZlOGNmOGM4OGU3N2VjOWEwNzkzMjg5ZjUzNDg0MmFiZWM0ZjNjJnFpZD0mcmF1dGhfZW5hYmxlPW9uJmNkbmV4X2lkPXFxX3Bob25lX2xpdmUmZXM9MTc5ODIyNTI0NiZ1dWlkPWFhYjE5OTVmNWUxZDQ4ODc4ZDA1ZjA2NjFhY2UzYWUyJnM9ZjljOGRlMTFlOWY1ODM3NTA4MGIwZDRhMzcyYTYyZDUmdWlkPSZuZHY9aW9zLTYuNS4wJnY9MiZhcz0wJl9jYXJDb2RlPTA,/JYKTMPP360.m3u8
+金鹰卡通,http://39.165.39.49:85/tsfile/live/1156_1.m3u8?key=txiptv&playlive=0&authid=0
 龙华卡通,https://hrtv.118138.xyz/hr/6b6Z5Y2O5Y2h6YCa.m3u8
 
 纪实频道,#genre#
@@ -4358,9 +4360,3 @@ Myanmar International TV,https://mrtvott.com/6238689c01ab711ae62865a071ff2003---
 
 黎巴嫩频道,#genre#
 Al Mayadeen TV,http://162.212.178.70:4442/bysid/2,239.104.0.2:49152
-
-三网央卫视gslb,#genre#
-邵氏武侠,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=lbsswx
-
-NewTV,#genre#
-动作电影,https://iptv.catvod.com/live.php?id=NewTV%E5%8A%A8%E4%BD%9C%E7%94%B5%E5%BD%B1
