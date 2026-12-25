@@ -3,9 +3,9 @@
 """normalize_tv.py —— tv.txt / tv.m3u 最终归一、分组、去重与排序。
 
 非置顶条目先做 canonical 归一，再交给 output.build_groups 统一处理：
-无法语义归类的条目沿用并安全归并上游组名、按 URL 全局去重；本地自定义组
-紧跟置顶，组内频道按名称排序，同频道本地线路保持文件顺序。茂哥TV 只认
-mgou_tv.txt，保留人工顺序；文件缺失时才回退到当前 tv.txt 的置顶条目。
+地方/其他频道按唯一地名细分到省组，港澳台、音乐与外国台继续按特征归类；
+其他/未分组、来源容器及无法识别国家的外国台不作兜底，无法可靠归类即舍弃。
+仅本地 4K / 银河保留独立组，按 URL 全局去重；茂哥TV 只认 mgou_tv.txt。
 """
 import os
 import sys
@@ -104,8 +104,7 @@ def build(path: str = OUTPUT):
     except Exception:
         heights = {}
 
-    # 已分组本地源以 local_tv.txt 为准；上游组名仍随条目传入，由
-    # build_groups 统一归并，不能误当成本地保留组。
+    # 仅本地 4K / 银河保留独立组；其它本地组头只作提示，由 build_groups 统一归组。
     try:
         _, forced_groups, _ = local_tv.load()
     except Exception:

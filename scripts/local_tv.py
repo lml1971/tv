@@ -7,14 +7,15 @@
     2. 分组：先写「分组名,#genre#」作组头，再写「频道名,地址」。
 
 分组规则（按约定）：
-    · 已分组（有组头）→ 保留原组名与组间顺序，不参与语义分组；组内频道仍按
-      名称排序，同一频道的本地线路保持文件内相对顺序，远程线路随后按速度排序。
-    · 未分组（无组头）→ 参与统一语义分组；本地线路同样不参与速度重排。
+    · 仅「4K频道」「银河 / 银河gitv」保留独立本地组与文件内线路顺序。
+    · 其它已分组和未分组本地节目都重新参与统一语义分组；不能可靠归类的舍弃。
+    · 所有本地节目仍免联网校验和测速，同频道本地线路保持文件内相对顺序。
 
 另外：本地节目只参与分组，不参与内容校验、抓流、清晰度门槛或测速；
 同一地址重复出现在本地文件时，只保留首次出现的那条的组名与顺序。
 """
 import os
+import unicodedata
 
 import settings
 from grouping_common import (
@@ -44,12 +45,18 @@ def _read():
         return None
 
 
+def _is_preserved_group(name: str) -> bool:
+    normalized = unicodedata.normalize("NFKC", name or "").casefold()
+    key = "".join(ch for ch in normalized if ch.isalnum())
+    return key in {"4k", "4k频道", "银河", "银河gitv"}
+
+
 def load():
     """返回 (条目 [(组名, 频道名, 地址)], 保留分组 {url: 组名}, 统计信息 dict)。
 
-    保留分组里的 URL 是「已分组」的本地源：产物中固定落在该组，同频道内
-    保持文件内相对顺序，不参与语义归类与线路速度排序。未分组的条目
-    （组名为「未分组」）不在保留分组里，由调用方参与统一语义分组。
+    保留分组只包含 4K / 银河：产物中固定落在对应独立组，同频道内保持
+    文件内相对顺序。其它本地条目无论是否有组头，都参与统一语义归类；
+    本地节目始终不参与线路速度排序。
     """
     text = _read()
     if text is None:
@@ -68,10 +75,10 @@ def load():
             continue
         seen.add(u)
         items.append((g, nm, u))
-        if g == UNGROUPED:
-            regroup += 1                    # 未分组 → 参与统一分组 / 排序
+        if g == UNGROUPED or not _is_preserved_group(g):
+            regroup += 1                    # 普通本地组也重新参与统一分组
         else:
-            forced[u] = g                   # 已分组 → 保留原组名及同频道线路顺序
+            forced[u] = g                   # 仅 4K / 银河保留独立本地组
             kept += 1
 
     stats = {

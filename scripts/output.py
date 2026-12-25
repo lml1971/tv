@@ -2,9 +2,9 @@
 # -*- coding: utf-8 -*-
 """output.py —— 语义分组、URL 去重、速度排序与双格式写出。
 
-分组只走 classify_channel()：先识别频道名的强特征，再使用可识别的上游组名；
-地方/其他频道可用 region_keywords.txt 的省、市、县关键词细分到省组，跨省重名
-或跨词匹配不强行归省；其余无法识别的条目沿用上游组名，不舍弃有效活链。
+分组优先使用频道名强特征，再使用明确的上游地区/内容组名；地方/其他频道可按
+region_keywords.txt 细分到省组，港澳台、音乐和外国台继续归类。其他/未分组、
+来源容器及无法识别国家的外国台不作兜底，无法可靠归类的条目直接舍弃。
 
 build_groups() 是产物组装的唯一入口：归类后按 URL 全局去重（置顶区优先），
 本地自定义组紧跟置顶，标准组按 GROUP_ORDER 排列，其它上游组置于末尾。
@@ -21,7 +21,7 @@ import unicodedata
 import urllib.parse
 from collections import OrderedDict
 
-from canonical import canonical_name, is_known_alias
+from canonical import canonical_name, is_known_alias, strip_icons
 from grouping_common import UNGROUPED
 from rank_lite import rank_key, local_entries
 
@@ -50,9 +50,19 @@ PROVINCES = (
 )
 PROVINCE_GROUPS = tuple(group for _, group in PROVINCES)
 
+COUNTRY_GROUPS = (
+    "美国频道", "英国频道", "日本频道", "韩国频道", "新加坡频道",
+    "马来西亚频道", "德国频道", "法国频道", "加拿大频道", "澳大利亚频道",
+    "印度频道", "泰国频道", "越南频道", "卡塔尔频道", "俄罗斯频道",
+    "意大利频道", "西班牙频道", "土耳其频道", "阿联酋频道",
+    "印度尼西亚频道", "菲律宾频道", "巴西频道", "伊朗频道", "科威特频道",
+    "摩洛哥频道", "阿尔及利亚频道", "苏丹频道", "缅甸频道", "黎巴嫩频道",
+)
+
 # 唯一允许出现在产物中的普通分组；顺序就是最终展示顺序。
 GROUP_ORDER = ("央视频道", "卫视频道", "地方频道") + PROVINCE_GROUPS + (
     "香港频道", "台湾频道", "澳门频道",
+) + COUNTRY_GROUPS + (
     "体育频道", "影视解说", "剧集轮播", "电影轮播", "电影频道", "数字频道",
     "新闻频道", "儿童频道", "纪实频道", "财经频道", "音乐频道", "春晚频道",
     "广播频道", "戏曲频道", "教育频道", "社会与法频道", "生活频道",
@@ -301,9 +311,9 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
                  forced_groups=None):
     """把扁平 [(组名, 频道名, 地址), ...] 组装成唯一、有序的分组。
 
-    归类先于去重：地方/其他频道可按唯一地域关键词细分到省组，无法可靠归类时
-    沿用可安全归并的上游组名；完整 URL 全局去重，茂哥TV 优先，普通条目中
-    同 URL 始终保留本地版本。
+    归类先于去重：地方/其他频道可按唯一地域关键词细分到省组，港澳台、音乐、
+    内容和外国台按强特征或明确组名归类；无效兜底组及无法可靠归类的条目舍弃。
+    完整 URL 全局去重，茂哥TV 优先，同 URL 始终保留本地版本。
 
     组内始终按频道名排序；同频道本地线路保持 local_tv.txt 的相对顺序，
     不参与清晰度或速度重排，网络线路随后按 rank_lite.rank_key 排序。
@@ -315,9 +325,13 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
     forced_groups = forced_groups or {}
     seen_urls = set()
     duplicate_count = 0
+    dropped_count = 0
 
     pinned = []
     for nm, url in mgou_items or []:
+        nm = strip_icons(nm)
+        if not nm:
+            continue
         if url in seen_urls:
             duplicate_count += 1
             continue
@@ -347,14 +361,28 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
     for g, nm, url in items:
         local = is_local((g, nm, url))
         nm = canonical_name(nm, g)
+        if not nm:
+            dropped_count += 1
+            continue
         forced = forced_groups.get(url)
-        target = (forced or classify_channel(nm, g)
+        semantic = classify_channel(nm, g)
+        context = None if semantic else _group_context_group(g)
+        target = (forced or semantic or context
                   or group_aliases.get(g, g or UNGROUPED))
         province = _province_for_channel(nm)
         if province and (
                 target == "地方频道" or target in PROVINCE_GROUPS
-                or (not forced and _group_merge_key(g) in _OTHER_GROUP_KEYS)):
+                or (not forced and (
+                    _group_merge_key(g) in _OTHER_GROUP_KEYS | _LOCAL_GROUP_KEYS
+                    or _is_unusable_fallback_group(target)
+                ))):
             target = province
+        if not forced and (
+                _is_unusable_fallback_group(target)
+                or (local and not semantic and not context
+                    and _group_merge_key(g) not in _CANONICAL_GROUP_KEYS)):
+            dropped_count += 1
+            continue
         if url in seen_urls:
             duplicate_count += 1
             continue
@@ -363,6 +391,8 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
 
     if duplicate_count:
         print(f"[DEDUP] 按 URL 全局去重 {duplicate_count} 条")
+    if dropped_count:
+        print(f"[GROUP] 无法可靠归类，剔除 {dropped_count} 条")
 
     groups = [(_MGOU_GROUP, pinned)] if pinned else []
     for group, entries in collected.items():
@@ -382,13 +412,14 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
 # ==================== 语义分组 ====================
 # 地区识别优先于内容识别，避免「凤凰资讯」进新闻、「香港卫视」进卫视。
 _HK_KEYWORDS = (
-    "TVB", "翡翠台", "J2", "Pearl", "明珠台", "VIU TV", "Now TV",
-    "香港卫视", "HKC", "RHK", "凤凰香港", "凤凰中文", "凤凰资讯", "凤凰",
+    "TVB", "翡翠台", "J2", "Pearl", "明珠台", "VIU TV", "ViuTV", "Now TV",
+    "NOW新闻", "Now宽频", "Now爆谷", "香港卫视", "HKC", "RHK", "凤凰香港", "凤凰中文", "凤凰资讯", "凤凰",
     "HKS", "香港",
 )
 _TW_KEYWORDS = (
     "台视", "中视", "华视", "民视", "公共电视", "PTS", "三立", "TVBS",
     "东森", "中天", "年代", "八大", "霹雳", "客家电视", "原住民电视台", "台湾",
+    "纬来", "靖天", "靖洋", "龙华偶像", "龙华戏剧", "龙华经典",
 )
 _MACAU_KEYWORDS = ("澳门",)
 
@@ -440,6 +471,7 @@ _REGION_SUFFIXES = (
 )
 _OTHER_GROUP_KEYS = frozenset(("其他", "其它", "其他频道", "其它频道"))
 _REGION_SHORT_EXCLUSIONS = frozenset(("东方",))  # 东方影视/财经等媒体品牌
+_REGION_SHORT_PREFIXES = tuple(_group_merge_key(s) for s in ("云上", "直播", "智慧", "无线", "掌上"))
 
 
 def _region_aliases(name: str):
@@ -498,7 +530,10 @@ def _province_for_channel(name: str):
         return None
     matches = []
     for keyword, group, anywhere in _REGION_KEYWORDS:
-        matched = keyword in key if anywhere else key.startswith(keyword)
+        matched = (keyword in key) if anywhere else (
+            key.startswith(keyword)
+            or any(key.startswith(prefix + keyword) for prefix in _REGION_SHORT_PREFIXES)
+        )
         if matched:
             matches.append((keyword, group))
     groups = {group for _, group in matches}
@@ -507,6 +542,184 @@ def _province_for_channel(name: str):
     province_groups = {group for keyword, group in matches
                        if keyword in _PROVINCE_KEYWORDS}
     return next(iter(province_groups)) if len(province_groups) == 1 else None
+
+
+_COUNTRY_RULES = (
+    ("美国频道", ("美国", "usa", "america", "cnn", "hbo", "abc news", "nbc",
+                 "cnbc", "msnbc", "bloomberg", "hallmark", "pbs", "amc", "bravo",
+                 "cinemax", "showtime", "syfy", "vh1", "court tv", "newsmax", "ntd tv")),
+    ("英国频道", ("英国", "uk", "britain", "bbc", "bbcnews", "itv", "channel 4",
+                 "gb news", "britbox", "sonyonefavesuk")),
+    ("日本频道", ("日本", "japan", "nhk", "tbs", "tokyo mx", "tv tokyo", "ntv",
+                 "tv asahi", "fuji tv", "fnn", "mbs")),
+    ("韩国频道", ("韩国", "korea", "kbs", "mbc", "sbs", "jtbc", "tvn", "ytn",
+                 "arirang", "ebs1", "ebskids", "ebse", "tvchosun", "tv chosun")),
+    ("新加坡频道", ("新加坡", "singapore", "cna", "channel newsasia", "mediacorp")),
+    ("马来西亚频道", ("马来西亚", "malaysia", "astro", "rtm", "8tv", "ntv7")),
+    ("德国频道", ("德国", "germany", "dw", "deutsche welle", "zdf", "ard", "kika")),
+    ("法国频道", ("法国", "france", "france24", "france 24", "tf1", "bfm")),
+    ("加拿大频道", ("加拿大", "canada", "cbc", "ctv", "global news", "citynews",
+                   "ici montréal", "theweathernetworkca")),
+    ("澳大利亚频道", ("澳大利亚", "australia", "abc australia", "sbs australia",
+                     "7news", "9news", "sky news")),
+    ("印度频道", ("印度", "india", "ndtv", "times now", "india today", "odisha",
+                 "sanskar", "sunadithya", "dd sports")),
+    ("泰国频道", ("泰国", "thailand", "thai pbs", "workpoint", "dltv")),
+    ("越南频道", ("越南", "vietnam", "vtv", "can tho")),
+    ("卡塔尔频道", ("卡塔尔", "qatar", "al jazeera", "aje", "半岛")),
+    ("俄罗斯频道", ("俄罗斯", "russia", "rt arabic", "rt news", "rtr")),
+    ("意大利频道", ("意大利", "italy", "rai")),
+    ("西班牙频道", ("西班牙", "spain", "rtve", "antena 3")),
+    ("土耳其频道", ("土耳其", "turkey", "trt", "minika")),
+    ("阿联酋频道", ("阿联酋", "uae", "dubai tv", "abu dhabi")),
+    ("印度尼西亚频道", ("印尼", "印度尼西亚", "indonesia", "trans tv")),
+    ("菲律宾频道", ("菲律宾", "philippines", "gma", "abs-cbn")),
+    ("巴西频道", ("巴西", "brazil", "brasil")),
+    ("伊朗频道", ("伊朗", "iran", "press tv")),
+    ("科威特频道", ("科威特", "kuwait")),
+    ("摩洛哥频道", ("摩洛哥", "morocco", "2m")),
+    ("阿尔及利亚频道", ("阿尔及利亚", "algerie", "algeria")),
+    ("苏丹频道", ("苏丹", "sudan")),
+    ("缅甸频道", ("缅甸", "myanmar", "dvb tv")),
+    ("黎巴嫩频道", ("黎巴嫩", "lebanon", "al mayadeen")),
+)
+
+
+def _country_keyword_pattern(keyword: str) -> str:
+    escaped = re.escape(keyword)
+    if re.fullmatch(r"[a-z0-9]+", keyword.casefold()) and len(keyword) <= 3:
+        return rf"(?<![a-z0-9]){escaped}(?![a-z0-9])"
+    return escaped
+
+
+_COUNTRY_PATTERNS = tuple(
+    (group, re.compile("|".join(
+        _country_keyword_pattern(keyword)
+        for keyword in sorted(keywords, key=len, reverse=True)
+    ), re.I))
+    for group, keywords in _COUNTRY_RULES
+)
+
+
+def _country_from_text(text: str):
+    normalized = _WS_ANY_RE.sub(" ", unicodedata.normalize("NFKC", text or "").casefold())
+    for group, pattern in _COUNTRY_PATTERNS:
+        if pattern.search(normalized):
+            return group
+    return None
+
+
+_DROP_FALLBACK_KEYS = frozenset((
+    "其他", "其它", "其他频道", "其它频道", "未分组", "未分类", "uncategorized",
+    "境外", "境外频道", "境外台", "国外", "国外频道", "外国台", "海外频道",
+    "国际台", "国际频道", "全球频道", "世界频道", "欧美频道", "亚洲频道",
+    "使用公告", "公告", "北方广电",
+))
+_LOCAL_GROUP_KEYS = frozenset(("地方", "地方频道", "地方综合"))
+_CANONICAL_GROUP_KEYS = frozenset(_group_merge_key(group) for group in CANONICAL_GROUPS)
+_CANONICAL_GROUP_BY_KEY = {_group_merge_key(group): group for group in CANONICAL_GROUPS}
+
+
+def _is_unusable_fallback_group(name: str) -> bool:
+    key = _group_merge_key(name)
+    if not key or key in _DROP_FALLBACK_KEYS:
+        return True
+    if "港澳台" in key or "港台" in key or "银河" in key or "咪咕" in key:
+        return True
+    return key not in _CANONICAL_GROUP_KEYS and key.endswith(("iptv", "网络"))
+
+
+_CONTENT_NAME_RULES = (
+    (re.compile(r"春晚"), "春晚频道"),
+    (re.compile(r"说电影|电影解说|解说电影"), "影视解说"),
+    (re.compile(r"纪录片|纪录电影|影像志"), "纪实频道"),
+    (re.compile(r"动画|动漫|卡通"), "儿童频道"),
+    (re.compile(r"教育|课堂"), "教育频道"),
+    (re.compile(r"电子竞技|电竞"), "体育频道"),
+    (re.compile(r"电视剧|连续剧|高分好剧|经典版|全集|剧场|第[0-9一二三四五六七八九十]+季"), "剧集轮播"),
+    (re.compile(r"电影|影院|大片"), "电影轮播"),
+    (re.compile(r"相声|小品"), "剧集轮播"),
+)
+_MUSIC_RE = re.compile(
+    r"音乐|演唱会|音乐会|歌曲|金曲|情歌|舞曲|串烧|合集|精选[0-9]+首|"
+    r"摇滚|民谣|说唱|嘻哈|电音|mp3|(?<![a-z])dj(?![a-z])|(?<![a-z])mv(?![a-z])",
+    re.I,
+)
+_MUSIC_ARTIST_TITLE_RE = re.compile(r"^[^\-—–_]{2,30}[\-—–][^\-—–]{1,60}$")
+
+
+def _content_from_name(name: str):
+    for pattern, group in _CONTENT_NAME_RULES:
+        if pattern.search(name):
+            return group
+    return None
+
+
+def _music_from_name(name: str, current_group: str):
+    if _MUSIC_RE.search(name):
+        return "音乐频道"
+    if _group_merge_key(current_group) in {"未分组", "未分类"}:
+        if (_MUSIC_ARTIST_TITLE_RE.match(name)
+                and not re.search(r"电影|电视剧|剧集|纪录片|解说|综艺", name)):
+            return "音乐频道"
+        if (re.fullmatch(r"[a-z0-9 .&'!]+", name, re.I)
+                and not _country_from_text(name)
+                and not re.search(r"tv|television|news|channel|sports?|movies?|kids|cartoon|anime",
+                                  name, re.I)):
+            return "音乐频道"
+    return None
+
+
+_GROUP_CONTEXT_RULES = (
+    (re.compile(r"解说"), "影视解说"),
+    (re.compile(r"春晚"), "春晚频道"),
+    (re.compile(r"电视剧|剧集|剧场"), "剧集轮播"),
+    (re.compile(r"影视频道"), "电影频道"),
+    (re.compile(r"影视轮播|经典轮播|电影|影院|ak电影"), "电影轮播"),
+    (re.compile(r"体育|竞技"), "体育频道"),
+    (re.compile(r"动画|动漫|少儿|儿童|卡通"), "儿童频道"),
+    (re.compile(r"纪录|纪实"), "纪实频道"),
+    (re.compile(r"财经"), "财经频道"),
+    (re.compile(r"音乐|mp3|mtv|演唱会|歌曲|dj"), "音乐频道"),
+    (re.compile(r"广播|收音机|电台"), "广播频道"),
+    (re.compile(r"戏曲"), "戏曲频道"),
+    (re.compile(r"教育|课堂"), "教育频道"),
+    (re.compile(r"文旅|旅游|生活"), "生活频道"),
+)
+
+
+def _group_context_group(group_name: str):
+    """无频道名强特征时，使用明确的上游地区/内容组名；来源容器不兜底。"""
+    key = _group_merge_key(group_name)
+    if not key:
+        return None
+    standard = _CANONICAL_GROUP_BY_KEY.get(key)
+    if standard:
+        return standard
+    if key in _PROVINCE_KEYWORDS:
+        return _PROVINCE_KEYWORDS[key]
+    for alias, group in _PROVINCE_KEYWORDS.items():
+        if key in {alias + "综合", alias + "地方", alias + "地方频道"}:
+            return group
+    if key in _LOCAL_GROUP_KEYS:
+        return "地方频道"
+    if key == "中国国际电视台":
+        return CENTRAL_GROUP
+    if "香港" in key:
+        return "香港频道"
+    if "台湾" in key:
+        return "台湾频道"
+    if "澳门" in key:
+        return "澳门频道"
+    if "港澳台" in key or "港台" in key:
+        return None
+    country = _country_from_text(group_name)
+    if country:
+        return country
+    for pattern, group in _GROUP_CONTEXT_RULES:
+        if pattern.search(key):
+            return group
+    return None
 
 
 def _region_from_name(name: str):
@@ -526,11 +739,10 @@ def _region_from_name(name: str):
 
 
 def classify_channel(name: str, current_group: str):
-    """识别可确认的正规频道；识别不出时返回 None，由调用方沿用上游组名。
+    """识别频道名强特征；识别不出时返回 None，由调用方检查组名上下文或舍弃。
 
-    内容频道必须命中 channel_groups.txt；电视台可再由别名表配合央视、
-    港澳台、卫视或地名前缀识别。外国台与不规则名同样可以走强特征识别，
-    识别不出也不再被舍弃。
+    内容频道优先命中 channel_groups.txt；电视台可再由别名表配合央视、
+    港澳台、卫视、地名、国家与音乐关键词识别。来源容器名称不提供兜底。
 
     港澳台判定先于「卫视」，避免凤凰卫视这类境外台被抢进卫视频道；
     「卫视」再先于目录，省级卫视即使被模板重复列进地方频道也一律回归
@@ -542,6 +754,20 @@ def classify_channel(name: str, current_group: str):
     region = _region_from_name(nm)
     if region:
         return region
+    if re.match(r"^BRTV", nm, re.I):
+        return "北京频道"
+    known = is_known_alias(nm)
+    central = is_central_channel(nm)
+    if not known and not central and "卫视" not in nm:
+        content = _content_from_name(nm)
+        if content:
+            return content
+        music = _music_from_name(nm, current_group)
+        if music:
+            return music
+    country = None if central else _country_from_text(nm)
+    if country:
+        return country
     if "卫视" in nm:
         return "卫视频道"
     target = _CHANNEL_GROUPS.get(nm) or _CHANNEL_GROUPS.get(_squash_key(nm))
@@ -550,9 +776,9 @@ def classify_channel(name: str, current_group: str):
     roll = _program_roll_group(nm)
     if roll:
         return roll
-    if not is_known_alias(nm):
+    if not known:
         return None
-    if is_central_channel(nm):
+    if central:
         return CENTRAL_GROUP
     if _PLACE_RE.match(nm):
         return "地方频道"

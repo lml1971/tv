@@ -25,8 +25,8 @@
 设计约束：
     * 零依赖（仅标准库），且**绝不 import grouping** —— 避免循环导入。
       grouping.py / aggregate.py / normalize_tv.py 都单向依赖本模块。
-    * canonical_name() 对未收录的频道只是「剥离清晰度标签 + 压空白」，
-      原样返回，可安全地对所有条目调用。
+    * canonical_name() 对未收录的频道会去除 emoji、剥离清晰度标签并压空白，
+      其余原样返回，可安全地对所有条目调用。
     * 清晰度标签默认剥离。需要保留实测标签时用 canonical_name_keep_label()，
       它会先摘下 (1080p) 再挂回规范名之后：CCTV-1 综合(1080p)。
 
@@ -34,6 +34,7 @@
 """
 import os
 import re
+import unicodedata
 
 # ==================== [0] 通用清洗工具 ====================
 
@@ -48,6 +49,17 @@ _WS_RE = re.compile(r"\s+")
 _TAIL_SEP_RE = re.compile(r"[\s\-_－]+$")
 _HEAD_SEP_RE = re.compile(r"^[\s\-_－]+")
 _CLARITY_TAG_RE = re.compile(r"[\(（]\s*(\d{3,4})\s*[ip]\s*[\)）]", re.I)
+_ICON_JOINERS_RE = re.compile(r"[\u200d\u20e3\ufe0e\ufe0f]")
+
+
+def strip_icons(name: str) -> str:
+    """去除 emoji/装饰符号，保留 + 、数字、字母、中文和常规标点。"""
+    n = _ICON_JOINERS_RE.sub("", name or "")
+    n = "".join(
+        ch for ch in n
+        if not 0x1F000 <= ord(ch) <= 0x1FAFF and unicodedata.category(ch) != "So"
+    )
+    return _WS_RE.sub(" ", n).strip()
 
 
 def strip_clarity(name: str) -> str:
@@ -404,7 +416,7 @@ def is_known_alias(name: str) -> bool:
 
 def _canonical_base(name: str) -> str:
     """内置电视台命名规则，不查询别名表，供别名加载阶段安全调用。"""
-    n = _WS_RE.sub(" ", to_simplified(name).strip())
+    n = _WS_RE.sub(" ", to_simplified(strip_icons(name)).strip())
     if not n:
         return n
     c = canonical_cctv(n)
@@ -424,7 +436,7 @@ def canonical_name(name: str, current_group: str = None) -> str:
 
     入口先做繁→简转换，繁体源（CCTV1綜合 / 湖南衛視）与简体源走同一套规则。
     """
-    n = _WS_RE.sub(" ", to_simplified(name).strip())
+    n = _WS_RE.sub(" ", to_simplified(strip_icons(name)).strip())
     if not n:
         return n
     if (current_group or "").strip() in _PROGRAM_GROUPS:
