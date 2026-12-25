@@ -59,14 +59,23 @@ COUNTRY_GROUPS = (
     "摩洛哥频道", "阿尔及利亚频道", "苏丹频道", "缅甸频道", "黎巴嫩频道",
 )
 
-# 唯一允许出现在产物中的普通分组；顺序就是最终展示顺序。
-GROUP_ORDER = ("央视频道", "卫视频道", "地方频道") + PROVINCE_GROUPS + (
-    "香港频道", "台湾频道", "澳门频道",
-) + COUNTRY_GROUPS + (
+# 有汉语节目的境外组紧跟在卫视之后；无汉语节目的外国组一律排在最后。
+CHINESE_OVERSEAS_GROUPS = (
+    "香港频道", "澳门频道", "台湾频道", "新加坡频道", "马来西亚频道",
+)
+FOREIGN_COUNTRY_GROUPS = tuple(
+    group for group in COUNTRY_GROUPS if group not in CHINESE_OVERSEAS_GROUPS
+)
+CONTENT_GROUPS = (
     "体育频道", "影视解说", "剧集轮播", "电影轮播", "电影频道", "数字频道",
     "新闻频道", "儿童频道", "纪实频道", "财经频道", "音乐频道", "春晚频道",
     "广播频道", "戏曲频道", "教育频道", "社会与法频道", "生活频道",
 )
+
+# 唯一允许出现在产物中的普通分组；顺序就是最终展示顺序。
+GROUP_ORDER = (("央视频道", "卫视频道") + CHINESE_OVERSEAS_GROUPS
+               + ("地方频道",) + PROVINCE_GROUPS + CONTENT_GROUPS
+               + FOREIGN_COUNTRY_GROUPS)
 CANONICAL_GROUPS = frozenset(GROUP_ORDER)
 _GROUP_RANK = {name: i for i, name in enumerate(GROUP_ORDER, 1)}
 _CHANNEL_GROUP_FILE = os.path.join(os.path.dirname(__file__), "..", "channel_groups.txt")
@@ -361,7 +370,7 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
     for g, nm, url in items:
         local = is_local((g, nm, url))
         nm = canonical_name(nm, g)
-        if not nm:
+        if not nm or _JUNK_NAME_RE.match(nm):
             dropped_count += 1
             continue
         forced = forced_groups.get(url)
@@ -369,7 +378,7 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
         context = None if semantic else _group_context_group(g)
         target = (forced or semantic or context
                   or group_aliases.get(g, g or UNGROUPED))
-        province = _province_for_channel(nm)
+        province = _subdivide_local_channel(nm)
         if province and (
                 target == "地方频道" or target in PROVINCE_GROUPS
                 or (not forced and (
@@ -543,6 +552,63 @@ def _province_for_channel(name: str):
     province_groups = {group for keyword, group in matches
                        if keyword in _PROVINCE_KEYWORDS}
     return next(iter(province_groups)) if len(province_groups) == 1 else None
+
+
+# ==================== 地方频道细分 ====================
+# 省、市、县目录能唯一定位时已由 _province_for_channel 处理；以下两张表专门
+# 覆盖两类无法直接定位的地面频道：电视台品牌名（如「东方影视」属上海），
+# 以及与其它省重名的城市（如「西安区」让「西安新闻」失去唯一归属）。
+
+# 品牌 / 台标关键字 → 省组；按顺序匹配，命中即返回
+_LOCAL_BRAND_RULES = (
+    ("上海频道", ("东方", "哈哈炫动", "五星体育", "魔都", "新视觉", "金色学堂",
+                 "法治天地", "财富天下", "新纪实", "七彩戏剧",
+                 "艺术人文", "纪实人文", "东方购物", "乐游")),
+    ("湖南频道", ("金鹰卡通", "快乐购", "经视", "芒果")),
+    ("广东频道", ("嘉佳卡通", "珠江", "岭南", "南方")),
+    ("江苏频道", ("优漫卡通",)),
+    ("浙江频道", ("中国蓝", "钱江", "民生休闲")),
+    ("黑龙江频道", ("龙视",)),
+    ("福建频道", ("厦视", "海峡")),
+    ("内蒙古频道", ("内蒙", "蒙语", "乌兰察布")),
+    ("四川频道", ("峨眉",)),
+    ("新疆频道", ("兵团", "石河子")),
+    ("河北频道", ("国学频道",)),
+    ("广东频道", ("grtn",)),
+    # 台标明确属于内容/境外频道时，直接进入对应标准组
+    ("戏曲频道", ("梨园",)),
+    ("剧集轮播", ("都市剧场", "经典剧专区", "天地争霸美猴王", "笑看风云")),
+    ("儿童频道", ("kartoonchannel", "卡通")),
+    ("体育频道", ("武搏",)),
+    ("教育频道", ("党员频道", "空中课堂")),
+    ("生活频道", ("环球旅游",)),
+    ("韩国频道", ("cj onstyle", "kctv", "korea")),
+    ("美国频道", ("ewtn",)),
+)
+
+# 跨省重名城市的归属优先：取实际开办地面频道的那个行政区
+_AMBIGUOUS_REGION_PRIORITY = {
+    "西安": "陕西频道", "象山": "浙江频道", "普陀": "浙江频道",
+    "金川": "甘肃频道", "天祝": "甘肃频道", "长阳": "湖北频道",
+    "中山": "广东频道", "清河": "河北频道", "滨海": "天津频道",
+}
+
+# 上游混入的时间戳、纯数字等无效名称，直接剔除
+_JUNK_NAME_RE = re.compile(r"^\d{4}[-/]\d{1,2}[-/]\d{1,2}|^\d+$")
+
+
+def _subdivide_local_channel(name: str):
+    """把地面频道按台标关键字或重名城市优先表细分到省组。"""
+    if _province_for_channel(name):
+        return _province_for_channel(name)
+    low = name.casefold()
+    for group, keywords in _LOCAL_BRAND_RULES:
+        if any(keyword.casefold() in low for keyword in keywords):
+            return group
+    for keyword, group in _AMBIGUOUS_REGION_PRIORITY.items():
+        if keyword in name:
+            return group
+    return None
 
 
 _COUNTRY_RULES = (
@@ -778,7 +844,7 @@ def classify_channel(name: str, current_group: str):
     roll = _program_roll_group(nm)
     if roll:
         return roll
-    if not known:
+    if not known and not central:
         return None
     if central:
         return CENTRAL_GROUP

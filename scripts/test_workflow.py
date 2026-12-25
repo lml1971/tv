@@ -304,8 +304,7 @@ class AggregationRuleTests(unittest.TestCase):
             ("📺其他频道", "昆山新闻", "https://net.test/kunshan"),
             ("地方频道", "河北农民", "https://net.test/hebei"),
             ("地方频道", "海南少儿", "https://net.test/hainan"),
-            ("地方频道", "东方财经", "https://net.test/media-brand"),
-            ("地方频道", "朝阳新闻", "https://net.test/ambiguous"),
+            ("地方频道", "东方财经", "https://net.test/media-brand"),            ("地方频道", "朝阳新闻", "https://net.test/ambiguous"),
             ("其他频道", "长安新闻", "https://net.test/ambiguous-other"),
             ("卫视频道", "湖南卫视", "https://net.test/hunan"),
             ("地方频道", "普通收藏", "https://net.test/unknown"),
@@ -322,7 +321,7 @@ class AggregationRuleTests(unittest.TestCase):
         self.assertEqual(by_url["https://net.test/kunshan"], "江苏频道")
         self.assertEqual(by_url["https://net.test/hebei"], "河北频道")
         self.assertEqual(by_url["https://net.test/hainan"], "海南频道")
-        self.assertEqual(by_url["https://net.test/media-brand"], "地方频道")
+        self.assertEqual(by_url["https://net.test/media-brand"], "上海频道")
         self.assertEqual(by_url["https://net.test/ambiguous"], "地方频道")
         self.assertNotIn("https://net.test/ambiguous-other", by_url)
         self.assertEqual(by_url["https://net.test/hunan"], "卫视频道")
@@ -331,7 +330,50 @@ class AggregationRuleTests(unittest.TestCase):
         self.assertEqual(by_url["https://net.test/guangdong-jiaoyu"], "广东频道")
         self.assertEqual(by_url["https://net.test/hoy"], "香港频道")
         self.assertEqual(by_url["https://net.test/transtv"], "印度尼西亚频道")
-        self.assertNotIn("https://net.test/tianyi", by_url)
+        self.assertEqual(by_url["https://net.test/tianyi"], "上海频道")
+
+    def test_local_ground_channels_are_subdivided_by_brand_keywords(self):
+        cases = {
+            "东方影视": "上海频道", "哈哈炫动": "上海频道", "五星体育频道": "上海频道",
+            "魔都眼": "上海频道", "金鹰卡通": "湖南频道", "嘉佳卡通": "广东频道",
+            "优漫卡通": "江苏频道", "中国蓝新闻": "浙江频道", "龙视新闻": "黑龙江频道",
+            "厦视一套": "福建频道", "内蒙新闻": "内蒙古频道", "西安新闻": "陕西频道",
+            "中山综合": "广东频道", "峨眉电影": "四川频道", "象山新闻综合": "浙江频道",
+        }
+        items = [("地方频道", name, f"https://net.test/{index}")
+                 for index, name in enumerate(cases)]
+        items.append(("地方频道", "2026-08-27 14:06:22", "https://net.test/junk"))
+        items.append(("地方频道", "CGTN-1", "https://net.test/cgtn-1"))
+        with patch.object(output, "local_entries", return_value=set()):
+            groups = output.build_groups(items)
+        by_url = {url: (group, name) for group, entries in groups for name, url in entries}
+        for index, (name, expected) in enumerate(cases.items()):
+            with self.subTest(name=name):
+                self.assertEqual(by_url[f"https://net.test/{index}"], (expected, name))
+        self.assertEqual(by_url["https://net.test/cgtn-1"][0], "央视频道")
+        self.assertNotIn("https://net.test/junk", by_url)
+
+    def test_chinese_overseas_groups_follow_satellite_and_foreign_groups_come_last(self):
+        items = [
+            ("美国UA(挂梯子)", "CNN", "https://net.test/us"),
+            ("英国UK(挂梯子)", "BBC News", "https://net.test/uk"),
+            ("音乐广播", "张学友-吻别", "https://net.test/music"),
+            ("体育偏特", "NBA TV", "https://net.test/sport"),
+            ("地方频道", "东方影视", "https://net.test/sh"),
+            ("港澳台", "ViuTV", "https://net.test/hk"),
+            ("港澳台", "台视", "https://net.test/tw"),
+            ("港澳台", "澳门卫视", "https://net.test/mo"),
+            ("🌏国外频道", "CNA", "https://net.test/sg"),
+            ("🌏国外频道", "8TV", "https://net.test/my"),
+            ("卫视频道", "湖南卫视", "https://net.test/ws"),
+        ]
+        with patch.object(output, "local_entries", return_value=set()):
+            groups = output.build_groups(items)
+        self.assertEqual([group for group, _ in groups], [
+            "卫视频道", "香港频道", "澳门频道", "台湾频道", "新加坡频道",
+            "马来西亚频道", "上海频道", "体育频道", "音乐频道",
+            "美国频道", "英国频道",
+        ])
 
     def test_ungrouped_local_joins_semantic_group_without_reordering_sources(self):
         local1 = "https://local.test/hunan-1"
