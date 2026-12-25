@@ -1690,27 +1690,6 @@ ASTROCRICKET,http://50.7.38.210:8072/Acricket/playlist.m3u8?tid=mc2ccf10825296&c
 Astro欢喜台,https://cdn3.indevs.in/stream/live/hxt/
 TV Okey,https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/486107.m3u8
 
-地方频道,#genre#
-Home & Shopping,https://s28.qtcdn.co.kr/media/liveM3U8/idx/518045142/enc/1860408350/playlist.m3u8
-Lotte OneTV,https://onetvhlslive.lotteimall.com/lotteonetvlive/lotteonetvlive.mp4.m3u8
-Shopping NT,https://live.shoppingntmall.com/live/10011.m3u8
-中华特产,http://38.75.136.137:98/gslb/dsdqbv/zhtc.m3u8?auth=test20251009
-中华特产,http://192.151.150.154/live/zhtc.m3u8
-中华特产,http://107.150.60.122/live/zhtc.m3u8
-中华特产,http://198.204.228.26/live/zhtc.m3u8
-南国都市,http://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=140110ae3d6c936a77f94c4f4d85b0d3&txTime=18d57929bd4
-南国都市,http://tencentplaygzrb01.gztv.com/live/nanguodushi.m3u8
-南国都市,https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=cb146186851d06b9aff7d4e432254ae8&txTime=18d1522cb7e
-南国都市,https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=c8f8cdb566361489c7ecc33c19745c5a&txTime=18d048f5667
-南国都市,https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=97b6afb13ea8ad993056a9bb796d59d4&txTime=18d1f31b605
-南国都市,https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=c82f82d7a6beda92b2b1ce93753dcacb&txTime=18e4a381d46
-南国都市,https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=550af55c0ea34ce492748481415b6dfa&txTime=1903e7b17de
-南国都市,https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=627498b93bc6f5d6e2460d0823bf81a3&txTime=18e6df74fc2
-南国都市,https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=ef020873e512e364b6fff2293799cda7&txTime=18db7262ee8
-南国都市,http://r.jdshipin.com/nWaZO
-南国都市4K,http://8.138.7.223/so/tool/live/20261104224248_00001.m3u8
-经济科教,http://120.237.39.10:9901/tsfile/live/1011_1.m3u8?key=txiptv&playlive=1&down=1
-
 北京频道,#genre#
 BRTV,https://5bf7b725107e5.streamlock.net/brtv/brtv/playlist.m3u8
 BRTV i生活,http://43.132.81.161:80/brtv-play.v.btime.com/live/btv_sn_20170706_s7.m3u8
@@ -2631,6 +2610,17 @@ GRTN生活,http://8.138.7.223/so/tool/live/20261205081917_00002.m3u8
 云浮综合,http://206.187.210.30/sf/yt.php?l=1&type=play&id=gdyftv1
 五华综合,http://206.187.210.30/sf/yt.php?l=1&type=play&id=gdmzwh1
 佛山公共,http://206.187.210.30/sf/yt.php?l=1&type=play&id=gdfstv2
+南国都市,http://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=140110ae3d6c936a77f94c4f4d85b0d3&txTime=18d57929bd4
+南国都市,http://tencentplaygzrb01.gztv.com/live/nanguodushi.m3u8
+南国都市,https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=cb146186851d06b9aff7d4e432254ae8&txTime=18d1522cb7e
+南国都市,https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=c8f8cdb566361489c7ecc33c19745c5a&txTime=18d048f5667
+南国都市,https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=97b6afb13ea8ad993056a9bb796d59d4&txTime=18d1f31b605
+南国都市,https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=c82f82d7a6beda92b2b1ce93753dcacb&txTime=18e4a381d46
+南国都市,https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=550af55c0ea34ce492748481415b6dfa&txTime=1903e7b17de
+南国都市,https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=627498b93bc6f5d6e2460d0823bf81a3&txTime=18e6df74fc2
+南国都市,https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=ef020873e512e364b6fff2293799cda7&txTime=18db7262ee8
+南国都市,http://r.jdshipin.com/nWaZO
+南国都市4K,http://8.138.7.223/so/tool/live/20261104224248_00001.m3u8
 嘉佳卡通,http://107.150.60.122/live/gdjjkt.m3u8
 嘉佳卡通,http://38.75.136.137:98/gslb/dsdqpub/gdjjkt.m3u8?auth=testpub
 嘉佳卡通,http://198.204.228.26/live/gdjjkt.m3u8
@@ -2757,6 +2747,7 @@ GRTN生活,http://8.138.7.223/so/tool/live/20261205081917_00002.m3u8
 深圳都市,http://8.138.7.223/so/tool/live/20261205081917_00006.m3u8
 深圳都市,http://120.237.39.10:9901/tsfile/live/1042_1.m3u8?key=txiptv&playlive=1&down=1
 清远清新综合,http://206.187.210.30/sf/yt.php?l=1&type=play&id=gdqyqx1
+经济科教,http://120.237.39.10:9901/tsfile/live/1011_1.m3u8?key=txiptv&playlive=1&down=1
 
 广西频道,#genre#
 南宁影视娱乐,http://hls.nntv.cn/nnlive/YSYL_244.m3u8
@@ -3326,7 +3317,12 @@ CHC-影迷电影,http://39.77.160.41:4002/rtp/239.253.254.154:8000
 CHC-影迷电影,http://27.223.9.202:4001/rtp/239.253.254.154:8000
 CHC-影迷电影,http://8.134.101.151/chcym
 CHC-影迷电影,http://116.52.173.166:1234/952383261
+Home & Shopping,https://s28.qtcdn.co.kr/media/liveM3U8/idx/518045142/enc/1860408350/playlist.m3u8
 NewTV古装剧场,http://lvbaiducdnct.inter.ptqy.gitv.tv/tslive/c58_fast_947_1080P_t10/c58_fast_947_1080P_t10.m3u8?d
+中华特产,http://38.75.136.137:98/gslb/dsdqbv/zhtc.m3u8?auth=test20251009
+中华特产,http://192.151.150.154/live/zhtc.m3u8
+中华特产,http://107.150.60.122/live/zhtc.m3u8
+中华特产,http://198.204.228.26/live/zhtc.m3u8
 体坛名栏汇,http://www.ikerobot.com:1234/629943305
 游戏风云,http://220.169.100.41:10087/udp/239.76.254.71:9000$湖南电信21
 游戏风云,http://27.223.9.202:4001/rtp/239.253.254.95:8000
@@ -4319,6 +4315,7 @@ KCTV,http://119.77.96.184:1935/chn05/chn05/chunklist_w644291506.m3u8
 KCTV,http://119.77.96.184:1935/chn05/chn05/chunklist.m3u
 KCTV 광주 CH05,http://119.77.96.184:1935/chn05/chn05/playlist.m3u8
 KoreaTV,https://hlive.ktv.go.kr/live/klive_h.stream/chunklist_w287072402.m3u8
+Lotte OneTV,https://onetvhlslive.lotteimall.com/lotteonetvlive/lotteonetvlive.mp4.m3u8
 NewKID4,https://stream.ads.ottera.tv/playlist.m3u8?network_id=872
 SBS plus,http://167.88.62.43:64006/0.ts
 TV1,https://stream.ads.ottera.tv/playlist.m3u8?network_id=743

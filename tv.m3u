@@ -3343,44 +3343,6 @@ http://50.7.38.210:8072/Acricket/playlist.m3u8?tid=mc2ccf10825296&ct=11722670369
 https://cdn3.indevs.in/stream/live/hxt/
 #EXTINF:-1 tvg-name="TV Okey" group-title="马来西亚频道",TV Okey
 https://cdn.metvbox.stream/v2/live/hv5gxvmgu90u/b490f5a4578e0e98/486107.m3u8
-#EXTINF:-1 tvg-name="Home & Shopping" group-title="地方频道",Home & Shopping
-https://s28.qtcdn.co.kr/media/liveM3U8/idx/518045142/enc/1860408350/playlist.m3u8
-#EXTINF:-1 tvg-name="Lotte OneTV" group-title="地方频道",Lotte OneTV
-https://onetvhlslive.lotteimall.com/lotteonetvlive/lotteonetvlive.mp4.m3u8
-#EXTINF:-1 tvg-name="Shopping NT" group-title="地方频道",Shopping NT
-https://live.shoppingntmall.com/live/10011.m3u8
-#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E4%B8%AD%E5%8D%8E%E7%89%B9%E4%BA%A7.png" tvg-name="中华特产" group-title="地方频道",中华特产
-http://38.75.136.137:98/gslb/dsdqbv/zhtc.m3u8?auth=test20251009
-#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E4%B8%AD%E5%8D%8E%E7%89%B9%E4%BA%A7.png" tvg-name="中华特产" group-title="地方频道",中华特产
-http://192.151.150.154/live/zhtc.m3u8
-#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E4%B8%AD%E5%8D%8E%E7%89%B9%E4%BA%A7.png" tvg-name="中华特产" group-title="地方频道",中华特产
-http://107.150.60.122/live/zhtc.m3u8
-#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E4%B8%AD%E5%8D%8E%E7%89%B9%E4%BA%A7.png" tvg-name="中华特产" group-title="地方频道",中华特产
-http://198.204.228.26/live/zhtc.m3u8
-#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%8D%97%E5%9B%BD%E9%83%BD%E5%B8%82.png" tvg-name="南国都市" group-title="地方频道",南国都市
-http://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=140110ae3d6c936a77f94c4f4d85b0d3&txTime=18d57929bd4
-#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%8D%97%E5%9B%BD%E9%83%BD%E5%B8%82.png" tvg-name="南国都市" group-title="地方频道",南国都市
-http://tencentplaygzrb01.gztv.com/live/nanguodushi.m3u8
-#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%8D%97%E5%9B%BD%E9%83%BD%E5%B8%82.png" tvg-name="南国都市" group-title="地方频道",南国都市
-https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=cb146186851d06b9aff7d4e432254ae8&txTime=18d1522cb7e
-#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%8D%97%E5%9B%BD%E9%83%BD%E5%B8%82.png" tvg-name="南国都市" group-title="地方频道",南国都市
-https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=c8f8cdb566361489c7ecc33c19745c5a&txTime=18d048f5667
-#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%8D%97%E5%9B%BD%E9%83%BD%E5%B8%82.png" tvg-name="南国都市" group-title="地方频道",南国都市
-https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=97b6afb13ea8ad993056a9bb796d59d4&txTime=18d1f31b605
-#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%8D%97%E5%9B%BD%E9%83%BD%E5%B8%82.png" tvg-name="南国都市" group-title="地方频道",南国都市
-https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=c82f82d7a6beda92b2b1ce93753dcacb&txTime=18e4a381d46
-#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%8D%97%E5%9B%BD%E9%83%BD%E5%B8%82.png" tvg-name="南国都市" group-title="地方频道",南国都市
-https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=550af55c0ea34ce492748481415b6dfa&txTime=1903e7b17de
-#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%8D%97%E5%9B%BD%E9%83%BD%E5%B8%82.png" tvg-name="南国都市" group-title="地方频道",南国都市
-https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=627498b93bc6f5d6e2460d0823bf81a3&txTime=18e6df74fc2
-#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%8D%97%E5%9B%BD%E9%83%BD%E5%B8%82.png" tvg-name="南国都市" group-title="地方频道",南国都市
-https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=ef020873e512e364b6fff2293799cda7&txTime=18db7262ee8
-#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%8D%97%E5%9B%BD%E9%83%BD%E5%B8%82.png" tvg-name="南国都市" group-title="地方频道",南国都市
-http://r.jdshipin.com/nWaZO
-#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%8D%97%E5%9B%BD%E9%83%BD%E5%B8%824K.png" tvg-name="南国都市4K" group-title="地方频道",南国都市4K
-http://8.138.7.223/so/tool/live/20261104224248_00001.m3u8
-#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E7%BB%8F%E6%B5%8E%E7%A7%91%E6%95%99.png" tvg-name="经济科教" group-title="地方频道",经济科教
-http://120.237.39.10:9901/tsfile/live/1011_1.m3u8?key=txiptv&playlive=1&down=1
 #EXTINF:-1 tvg-name="BRTV" group-title="北京频道",BRTV
 https://5bf7b725107e5.streamlock.net/brtv/brtv/playlist.m3u8
 #EXTINF:-1 tvg-name="BRTV i生活" group-title="北京频道",BRTV i生活
@@ -5147,6 +5109,28 @@ http://206.187.210.30/sf/yt.php?l=1&type=play&id=gdyftv1
 http://206.187.210.30/sf/yt.php?l=1&type=play&id=gdmzwh1
 #EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E4%BD%9B%E5%B1%B1%E5%85%AC%E5%85%B1.png" tvg-name="佛山公共" group-title="广东频道",佛山公共
 http://206.187.210.30/sf/yt.php?l=1&type=play&id=gdfstv2
+#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%8D%97%E5%9B%BD%E9%83%BD%E5%B8%82.png" tvg-name="南国都市" group-title="广东频道",南国都市
+http://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=140110ae3d6c936a77f94c4f4d85b0d3&txTime=18d57929bd4
+#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%8D%97%E5%9B%BD%E9%83%BD%E5%B8%82.png" tvg-name="南国都市" group-title="广东频道",南国都市
+http://tencentplaygzrb01.gztv.com/live/nanguodushi.m3u8
+#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%8D%97%E5%9B%BD%E9%83%BD%E5%B8%82.png" tvg-name="南国都市" group-title="广东频道",南国都市
+https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=cb146186851d06b9aff7d4e432254ae8&txTime=18d1522cb7e
+#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%8D%97%E5%9B%BD%E9%83%BD%E5%B8%82.png" tvg-name="南国都市" group-title="广东频道",南国都市
+https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=c8f8cdb566361489c7ecc33c19745c5a&txTime=18d048f5667
+#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%8D%97%E5%9B%BD%E9%83%BD%E5%B8%82.png" tvg-name="南国都市" group-title="广东频道",南国都市
+https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=97b6afb13ea8ad993056a9bb796d59d4&txTime=18d1f31b605
+#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%8D%97%E5%9B%BD%E9%83%BD%E5%B8%82.png" tvg-name="南国都市" group-title="广东频道",南国都市
+https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=c82f82d7a6beda92b2b1ce93753dcacb&txTime=18e4a381d46
+#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%8D%97%E5%9B%BD%E9%83%BD%E5%B8%82.png" tvg-name="南国都市" group-title="广东频道",南国都市
+https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=550af55c0ea34ce492748481415b6dfa&txTime=1903e7b17de
+#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%8D%97%E5%9B%BD%E9%83%BD%E5%B8%82.png" tvg-name="南国都市" group-title="广东频道",南国都市
+https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=627498b93bc6f5d6e2460d0823bf81a3&txTime=18e6df74fc2
+#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%8D%97%E5%9B%BD%E9%83%BD%E5%B8%82.png" tvg-name="南国都市" group-title="广东频道",南国都市
+https://tencentplay.gztv.com/live/nanguodushi.m3u8?txSecret=ef020873e512e364b6fff2293799cda7&txTime=18db7262ee8
+#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%8D%97%E5%9B%BD%E9%83%BD%E5%B8%82.png" tvg-name="南国都市" group-title="广东频道",南国都市
+http://r.jdshipin.com/nWaZO
+#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%8D%97%E5%9B%BD%E9%83%BD%E5%B8%824K.png" tvg-name="南国都市4K" group-title="广东频道",南国都市4K
+http://8.138.7.223/so/tool/live/20261104224248_00001.m3u8
 #EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%98%89%E4%BD%B3%E5%8D%A1%E9%80%9A.png" tvg-name="嘉佳卡通" group-title="广东频道",嘉佳卡通
 http://107.150.60.122/live/gdjjkt.m3u8
 #EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%98%89%E4%BD%B3%E5%8D%A1%E9%80%9A.png" tvg-name="嘉佳卡通" group-title="广东频道",嘉佳卡通
@@ -5399,6 +5383,8 @@ http://8.138.7.223/so/tool/live/20261205081917_00006.m3u8
 http://120.237.39.10:9901/tsfile/live/1042_1.m3u8?key=txiptv&playlive=1&down=1
 #EXTINF:-1 tvg-name="清远清新综合" group-title="广东频道",清远清新综合
 http://206.187.210.30/sf/yt.php?l=1&type=play&id=gdqyqx1
+#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E7%BB%8F%E6%B5%8E%E7%A7%91%E6%95%99.png" tvg-name="经济科教" group-title="广东频道",经济科教
+http://120.237.39.10:9901/tsfile/live/1011_1.m3u8?key=txiptv&playlive=1&down=1
 #EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E5%8D%97%E5%AE%81%E5%BD%B1%E8%A7%86%E5%A8%B1%E4%B9%90.png" tvg-name="南宁影视娱乐" group-title="广西频道",南宁影视娱乐
 http://hls.nntv.cn/nnlive/YSYL_244.m3u8
 #EXTINF:-1 tvg-name="南宁文旅" group-title="广西频道",南宁文旅
@@ -6465,8 +6451,18 @@ http://27.223.9.202:4001/rtp/239.253.254.154:8000
 http://8.134.101.151/chcym
 #EXTINF:-1 tvg-id="CHC影迷电影" tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/CHC%E5%BD%B1%E8%BF%B7%E7%94%B5%E5%BD%B1.png" tvg-name="CHC-影迷电影" group-title="数字频道",CHC-影迷电影
 http://116.52.173.166:1234/952383261
+#EXTINF:-1 tvg-name="Home & Shopping" group-title="数字频道",Home & Shopping
+https://s28.qtcdn.co.kr/media/liveM3U8/idx/518045142/enc/1860408350/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/NewTV%E5%8F%A4%E8%A3%85%E5%89%A7%E5%9C%BA.png" tvg-name="NewTV古装剧场" group-title="数字频道",NewTV古装剧场
 http://lvbaiducdnct.inter.ptqy.gitv.tv/tslive/c58_fast_947_1080P_t10/c58_fast_947_1080P_t10.m3u8?d
+#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E4%B8%AD%E5%8D%8E%E7%89%B9%E4%BA%A7.png" tvg-name="中华特产" group-title="数字频道",中华特产
+http://38.75.136.137:98/gslb/dsdqbv/zhtc.m3u8?auth=test20251009
+#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E4%B8%AD%E5%8D%8E%E7%89%B9%E4%BA%A7.png" tvg-name="中华特产" group-title="数字频道",中华特产
+http://192.151.150.154/live/zhtc.m3u8
+#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E4%B8%AD%E5%8D%8E%E7%89%B9%E4%BA%A7.png" tvg-name="中华特产" group-title="数字频道",中华特产
+http://107.150.60.122/live/zhtc.m3u8
+#EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E4%B8%AD%E5%8D%8E%E7%89%B9%E4%BA%A7.png" tvg-name="中华特产" group-title="数字频道",中华特产
+http://198.204.228.26/live/zhtc.m3u8
 #EXTINF:-1 tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E4%BD%93%E5%9D%9B%E5%90%8D%E6%A0%8F%E6%B1%87.png" tvg-name="体坛名栏汇" group-title="数字频道",体坛名栏汇
 http://www.ikerobot.com:1234/629943305
 #EXTINF:-1 tvg-id="游戏风云" tvg-logo="https://github.com/mytv-android/myTVlogo/raw/refs/heads/main/img/%E6%B8%B8%E6%88%8F%E9%A3%8E%E4%BA%91.png" tvg-name="游戏风云" group-title="数字频道",游戏风云
@@ -8399,6 +8395,8 @@ http://119.77.96.184:1935/chn05/chn05/chunklist.m3u
 http://119.77.96.184:1935/chn05/chn05/playlist.m3u8
 #EXTINF:-1 tvg-name="KoreaTV" group-title="韩国频道",KoreaTV
 https://hlive.ktv.go.kr/live/klive_h.stream/chunklist_w287072402.m3u8
+#EXTINF:-1 tvg-name="Lotte OneTV" group-title="韩国频道",Lotte OneTV
+https://onetvhlslive.lotteimall.com/lotteonetvlive/lotteonetvlive.mp4.m3u8
 #EXTINF:-1 tvg-name="NewKID4" group-title="韩国频道",NewKID4
 https://stream.ads.ottera.tv/playlist.m3u8?network_id=872
 #EXTINF:-1 tvg-name="SBS plus" group-title="韩国频道",SBS plus

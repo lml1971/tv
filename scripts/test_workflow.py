@@ -288,12 +288,12 @@ class AggregationRuleTests(unittest.TestCase):
         items = [
             ("☘️广东频道", "未知1", "https://net.test/a"),
             ("广东频道", "未知2", "https://net.test/b"),
-            ("📡地方频道", "未知丙", "https://net.test/c"),
+            ("📡电影频道", "未知丙", "https://net.test/c"),
             ("🏀体育频道", "未知丁", "https://net.test/d"),
         ]
         with patch.object(output, "local_entries", return_value=set()):
             groups = output.build_groups(items)
-        self.assertEqual([name for name, _ in groups], ["地方频道", "广东频道", "体育频道"])
+        self.assertEqual([name for name, _ in groups], ["广东频道", "体育频道", "电影频道"])
         guangdong = next(urls for name, urls in groups if name == "广东频道")
         self.assertEqual([url for _, url in guangdong],
                          ["https://net.test/a", "https://net.test/b"])
@@ -322,10 +322,10 @@ class AggregationRuleTests(unittest.TestCase):
         self.assertEqual(by_url["https://net.test/hebei"], "河北频道")
         self.assertEqual(by_url["https://net.test/hainan"], "海南频道")
         self.assertEqual(by_url["https://net.test/media-brand"], "上海频道")
-        self.assertEqual(by_url["https://net.test/ambiguous"], "地方频道")
+        self.assertNotIn("https://net.test/ambiguous", by_url)
         self.assertNotIn("https://net.test/ambiguous-other", by_url)
         self.assertEqual(by_url["https://net.test/hunan"], "卫视频道")
-        self.assertEqual(by_url["https://net.test/unknown"], "地方频道")
+        self.assertNotIn("https://net.test/unknown", by_url)
         self.assertEqual(by_url["https://net.test/qianjiang"], "湖北频道")
         self.assertEqual(by_url["https://net.test/guangdong-jiaoyu"], "广东频道")
         self.assertEqual(by_url["https://net.test/hoy"], "香港频道")
@@ -339,6 +339,8 @@ class AggregationRuleTests(unittest.TestCase):
             "优漫卡通": "江苏频道", "中国蓝新闻": "浙江频道", "龙视新闻": "黑龙江频道",
             "厦视一套": "福建频道", "内蒙新闻": "内蒙古频道", "西安新闻": "陕西频道",
             "中山综合": "广东频道", "峨眉电影": "四川频道", "象山新闻综合": "浙江频道",
+            "南国都市": "广东频道", "南国都市4K": "广东频道", "中华特产": "数字频道",
+            "经济科教": "广东频道", "Home & Shopping": "数字频道", "Lotte OneTV": "韩国频道",
         }
         items = [("地方频道", name, f"https://net.test/{index}")
                  for index, name in enumerate(cases)]
@@ -352,6 +354,13 @@ class AggregationRuleTests(unittest.TestCase):
                 self.assertEqual(by_url[f"https://net.test/{index}"], (expected, name))
         self.assertEqual(by_url["https://net.test/cgtn-1"][0], "央视频道")
         self.assertNotIn("https://net.test/junk", by_url)
+
+    def test_unlocatable_local_channel_is_dropped_instead_of_grouped(self):
+        items = [("地方频道", "某个无法定位的城市台", "https://net.test/none"),
+                 ("地方频道", "新闻综合", "https://net.test/news")]
+        with patch.object(output, "local_entries", return_value=set()):
+            groups = output.build_groups(items)
+        self.assertEqual(groups, [])
 
     def test_chinese_overseas_groups_follow_satellite_and_foreign_groups_come_last(self):
         items = [
