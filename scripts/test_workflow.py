@@ -80,6 +80,71 @@ class SpeedTestTests(unittest.TestCase):
                 self.assertFalse(speed_test_lite._cache_valid(entry))
 
 
+class ContentFilterTests(unittest.TestCase):
+    def test_private_and_encrypted_groups_are_dropped_without_matching_program_text(self):
+        private = "https://net.test/private"
+        encrypted = "https://net.test/encrypted"
+        password = "https://net.test/password"
+        lyrics = "https://net.test/lyrics"
+        game = "https://net.test/game"
+        keep = "https://net.test/keep"
+        sources = [[
+            ("🔒 私密频道", "普通台", private),
+            ("加 密 组", "CCTV1", encrypted),
+            ("PASSWORD", "普通台", password),
+            ("其他频道", "谁能凭爱意要富士山私有~~", lyrics),
+            ("其他频道", "挑战：解锁所有卡池！", game),
+            ("央视频道", "CCTV1", keep),
+        ]]
+
+        filtered, dropped = aggregate.apply_content_filter(sources)
+
+        self.assertEqual(dropped, 3)
+        self.assertEqual([url for src in filtered for _, _, url in src],
+                         [lyrics, game, keep])
+
+    def test_adult_groups_names_and_hosts_are_dropped_conservatively(self):
+        adult_group = "https://net.test/adult-group"
+        adult_name = "https://net.test/adult-name"
+        porn = "https://net.test/porn"
+        adult_host = "http://live.adultiptv.net/asian.m3u8"
+        education = "https://net.test/education"
+        concert = "https://net.test/concert"
+        asianet = "https://net.test/asianet"
+        query = "https://media.test/live?next=adultiptv.net"
+        sources = [[
+            ("🔞 成人频道", "普通台", adult_group),
+            ("其他频道", "惊艳成人电影台", adult_name),
+            ("其他频道", "Pornstar", porn),
+            ("📺其他频道", "Asian", adult_host),
+            ("教育频道", "成人教育", education),
+            ("🎸演唱会现场", "邓紫棋《2015年XXX北京演唱会 完整版》", concert),
+            ("其他频道", "Asianet", asianet),
+            ("其他频道", "赛事回放", query),
+        ]]
+
+        filtered, dropped = aggregate.apply_content_filter(sources)
+
+        self.assertEqual(dropped, 4)
+        self.assertEqual([url for src in filtered for _, _, url in src],
+                         [education, concert, asianet, query])
+
+    def test_mixed_language_group_labels_and_adult_education(self):
+        private = "https://net.test/private-mixed"
+        adult = "https://net.test/adult-mixed"
+        education = "https://net.test/adult-education"
+        sources = [[
+            ("Private频道", "普通台", private),
+            ("Adult频道", "普通台", adult),
+            ("Education", "Adult Education", education),
+        ]]
+
+        filtered, dropped = aggregate.apply_content_filter(sources)
+
+        self.assertEqual(dropped, 2)
+        self.assertEqual([url for src in filtered for _, _, url in src], [education])
+
+
 class AggregationRuleTests(unittest.TestCase):
     def test_local_is_untested_and_network_is_strictly_filtered(self):
         shared = "https://local.test/shared"

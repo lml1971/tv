@@ -3,6 +3,7 @@
 """aggregate.py —— 多源聚合、语义分组、URL 去重与严格测速筛选。
 
 核心约束：
+    ★ 聚合入口先过滤私密/加密组及成人节目，再执行内容校验与测速。
     ★ 分组统一由 output.classify_channel 判定；无法可靠归类时沿用上游组名，
       外国台与不规则名不再舍弃，只要内容校验判定为活链就保留。
     ★ 本地节目只参与分组，不参与内容校验、抓流或测速；同 URL 始终保留本地条目。
@@ -17,6 +18,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 import urllib.parse
 import urllib.request
 from collections import OrderedDict
@@ -251,6 +253,79 @@ def _load_blacklist(path: str, label: str) -> set:
             names.add(s)
     print(f"[BL] {label}载入 {len(names)} 条（{path}）")
     return names
+
+
+_PRIVATE_GROUP_CN_RE = re.compile(r"私密|私人|私有|加密|密码")
+_PRIVATE_GROUP_EN_RE = re.compile(
+    r"(?<![a-z0-9])(?:private|encrypt(?:ed|ion)?|locked|password)(?![a-z0-9])", re.I)
+_ADULT_CN_RE = re.compile(r"成人(?!教育)|情色|色情")
+_ADULT_EN_RE = re.compile(
+    r"(?<![a-z0-9])(?:adult(?![\s_-]*education\b)|porn(?:hub|star)?|nsfw|erotic)"
+    r"(?![a-z0-9])", re.I)
+_ADULT_XXX_RE = re.compile(r"(?<!\w)xxx(?!\w)", re.I)
+_ADULT_AGE_RE = re.compile(r"(?<!\d)18\s*(?:\+|禁|岁以上)")
+_ADULT_HOSTS = ("adultiptv.net",)
+
+
+def _filter_key(text: str) -> str:
+    """过滤匹配键：统一全半角与大小写，忽略 emoji、标点和空白。"""
+    normalized = unicodedata.normalize("NFKC", text or "").casefold()
+    return "".join(ch for ch in normalized if ch.isalnum())
+
+
+def _is_adult_label(text: str) -> bool:
+    normalized = unicodedata.normalize("NFKC", text or "").casefold()
+    return bool(
+        "🔞" in normalized
+        or _ADULT_CN_RE.search(_filter_key(normalized))
+        or _ADULT_EN_RE.search(normalized)
+        or _ADULT_XXX_RE.search(normalized)
+        or _ADULT_AGE_RE.search(normalized)
+    )
+
+
+def _is_adult_host(url: str) -> bool:
+    """只检查 URL 主机，避免查询参数里的普通文本造成误判。"""
+    try:
+        host = (urllib.parse.urlsplit(url).hostname or "").rstrip(".").casefold()
+    except ValueError:
+        return False
+    return any(host == domain or host.endswith("." + domain)
+               for domain in _ADULT_HOSTS)
+
+
+def _content_filter_reason(group: str, name: str, url: str):
+    group_text = unicodedata.normalize("NFKC", group or "").casefold()
+    group_key = _filter_key(group_text)
+    if (_PRIVATE_GROUP_CN_RE.search(group_key)
+            or _PRIVATE_GROUP_EN_RE.search(group_text)
+            or "🔒" in group_text or "🔐" in group_text):
+        return "私密/加密组"
+    if _is_adult_label(group):
+        return "成人组"
+    if _is_adult_label(name) or _is_adult_host(url):
+        return "成人节目"
+    return None
+
+
+def apply_content_filter(sources_items):
+    """在原始组名归一前剔除私密/加密组与成人内容，保留源和条目顺序。"""
+    out = []
+    counts = {"私密/加密组": 0, "成人组": 0, "成人节目": 0}
+    for src in sources_items:
+        keep = []
+        for g, nm, url in src:
+            reason = _content_filter_reason(g, nm, url)
+            if reason:
+                counts[reason] += 1
+            else:
+                keep.append((g, nm, url))
+        out.append(keep)
+    dropped = sum(counts.values())
+    if dropped:
+        details = "、".join(f"{label} {count}" for label, count in counts.items() if count)
+        print(f"[FILTER] 内容过滤剔除 {dropped} 条（{details}）")
+    return out, dropped
 
 
 _NAME_BL = None
@@ -706,7 +781,10 @@ def main():
     if local_items:
         sources_items.insert(0, local_items)
 
-    # ---- 组名处理：黑名单 + 保留组剥离；标准组在 build_groups 统一归类合并 ----
+    # ---- 内容过滤：原始组名归一前剔除私密/加密组与成人节目 ----
+    sources_items, _ = apply_content_filter(sources_items)
+
+    # ---- 组名处理：自定义黑名单 + 保留组剥离；标准组在 build_groups 统一归类合并 ----
     group_bl = _load_blacklist(GROUP_BLACKLIST_FILE, "组名黑名单")
     sources_items, _ = apply_group_blacklist(sources_items, group_bl)
     sources_items = drop_reserved_group(sources_items)
