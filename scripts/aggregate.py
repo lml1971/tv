@@ -17,6 +17,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 import urllib.parse
 import urllib.request
 from collections import OrderedDict
@@ -240,7 +241,7 @@ def _read_text(path: str) -> str:
 
 
 def _load_blacklist(path: str, label: str) -> set:
-    """黑名单文件：每行一个名称，# 开头为注释（不支持行内注释）。"""
+    """黑名单文件：每行一个关键字，# 开头为注释（不支持行内注释）。"""
     if not os.path.exists(path):
         print(f"[WARN] 未找到{label}: {path}（在仓库根目录创建即可启用）", file=sys.stderr)
         return set()
@@ -251,6 +252,12 @@ def _load_blacklist(path: str, label: str) -> set:
             names.add(s)
     print(f"[BL] {label}载入 {len(names)} 条（{path}）")
     return names
+
+
+def _blacklist_hit(text: str, keywords: set) -> bool:
+    normalized = unicodedata.normalize("NFKC", text or "").casefold()
+    return any(unicodedata.normalize("NFKC", keyword).casefold() in normalized
+               for keyword in keywords)
 
 
 _NAME_BL = None
@@ -264,7 +271,7 @@ def _name_blacklist() -> set:
 
 
 def apply_group_blacklist(sources_items, blacklist: set):
-    """对上游「原始组名」生效：命中的分组整组剔除。"""
+    """对上游「原始组名」生效：包含任一黑名单关键字即整组剔除。"""
     if not blacklist:
         return sources_items, 0
     out, dropped = [], 0
@@ -272,7 +279,7 @@ def apply_group_blacklist(sources_items, blacklist: set):
     for src in sources_items:
         keep = []
         for g, nm, url in src:
-            if g in blacklist:
+            if _blacklist_hit(g, blacklist):
                 dropped += 1
                 if g not in dropped_groups:
                     dropped_groups.append(g)
@@ -466,7 +473,7 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
     name_bl = _name_blacklist()
     if name_bl:
         before = len(other)
-        other = [t for t in other if t[1] not in name_bl]
+        other = [t for t in other if not _blacklist_hit(t[1], name_bl)]
         if before != len(other):
             print(f"[BL] 频道名黑名单剔除 {before - len(other)} 条")
 

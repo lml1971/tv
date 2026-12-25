@@ -80,6 +80,45 @@ class SpeedTestTests(unittest.TestCase):
                 self.assertFalse(speed_test_lite._cache_valid(entry))
 
 
+class BlacklistRuleTests(unittest.TestCase):
+    def test_group_blacklist_matches_keywords_case_and_full_width(self):
+        keep = "https://net.test/keep"
+        sources = [[
+            ("广告时间", "正常台", "https://net.test/ad"),
+            ("ＴＥＳＴ直播", "正常台", "https://net.test/test"),
+            ("体育频道", "正常台", keep),
+        ]]
+        filtered, dropped = aggregate.apply_group_blacklist(sources, {"广告", "test"})
+        self.assertEqual(dropped, 2)
+        self.assertEqual([url for src in filtered for _, _, url in src], [keep])
+
+    def test_name_blacklist_matches_keywords_before_output(self):
+        keep = "https://net.test/keep"
+        items = [
+            ("其他频道", "正常节目", keep),
+            ("其他频道", "节目广告时间", "https://net.test/ad"),
+            ("其他频道", "ＴＥＳＴ频道", "https://net.test/test"),
+        ]
+        speed_results = {url: {"ok": True, "response_time": 0.1} for _, _, url in items}
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.dict(os.environ, {"EARLY_WRITE": "false", "DISABLE_VALIDATE": "1",
+                                        "DISABLE_PROBE": "1", "DISABLE_SPEED": "0",
+                                        "FIRST_SOURCE_PROBE": "0"}), \
+                patch.object(aggregate, "MIN_HEIGHT", 0), \
+                patch.object(aggregate, "_LOCAL_URLS", set()), \
+                patch.object(aggregate, "_LOCAL_FORCED_GROUPS", {}), \
+                patch.object(aggregate, "_name_blacklist", return_value={"广告", "test"}), \
+                patch.object(aggregate, "lite_speed_test", return_value=speed_results), \
+                patch.object(aggregate, "cached_heights", return_value={}), \
+                patch.object(output, "local_entries", return_value=set()), \
+                patch.object(rank_lite, "local_urls", return_value=set()):
+            dst = os.path.join(tmp, "tv.txt")
+            aggregate.regroup_and_write(items, dst)
+            with open(dst, encoding="utf-8") as f:
+                actual = parse_txt_groups(f.read())
+        self.assertEqual([url for _, _, url in actual], [keep])
+
+
 class AggregationRuleTests(unittest.TestCase):
     def test_local_is_untested_and_network_is_strictly_filtered(self):
         shared = "https://local.test/shared"
@@ -252,10 +291,35 @@ class AggregationRuleTests(unittest.TestCase):
         ]
         with patch.object(output, "local_entries", return_value=set()):
             groups = output.build_groups(items)
-        self.assertEqual([name for name, _ in groups], ["地方频道", "体育频道", "广东频道"])
+        self.assertEqual([name for name, _ in groups], ["地方频道", "广东频道", "体育频道"])
         guangdong = next(urls for name, urls in groups if name == "广东频道")
         self.assertEqual([url for _, url in guangdong],
                          ["https://net.test/a", "https://net.test/b"])
+
+    def test_local_and_other_channels_match_unique_region_keywords_by_province(self):
+        items = [
+            ("地方频道", "佛山新闻综合", "https://net.test/foshan"),
+            ("📺其他频道", "昆山新闻", "https://net.test/kunshan"),
+            ("地方频道", "河北农民", "https://net.test/hebei"),
+            ("地方频道", "海南少儿", "https://net.test/hainan"),
+            ("地方频道", "东方财经", "https://net.test/media-brand"),
+            ("地方频道", "朝阳新闻", "https://net.test/ambiguous"),
+            ("其他频道", "长安新闻", "https://net.test/ambiguous-other"),
+            ("卫视频道", "湖南卫视", "https://net.test/hunan"),
+            ("地方频道", "普通收藏", "https://net.test/unknown"),
+        ]
+        with patch.object(output, "local_entries", return_value=set()):
+            groups = output.build_groups(items)
+        by_url = {url: group for group, entries in groups for _, url in entries}
+        self.assertEqual(by_url["https://net.test/foshan"], "广东频道")
+        self.assertEqual(by_url["https://net.test/kunshan"], "江苏频道")
+        self.assertEqual(by_url["https://net.test/hebei"], "河北频道")
+        self.assertEqual(by_url["https://net.test/hainan"], "海南频道")
+        self.assertEqual(by_url["https://net.test/media-brand"], "地方频道")
+        self.assertEqual(by_url["https://net.test/ambiguous"], "地方频道")
+        self.assertEqual(by_url["https://net.test/ambiguous-other"], "其他频道")
+        self.assertEqual(by_url["https://net.test/hunan"], "卫视频道")
+        self.assertEqual(by_url["https://net.test/unknown"], "地方频道")
 
     def test_ungrouped_local_joins_semantic_group_without_reordering_sources(self):
         local1 = "https://local.test/hunan-1"
