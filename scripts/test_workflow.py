@@ -310,6 +310,10 @@ class AggregationRuleTests(unittest.TestCase):
             ("卫视频道", "湖南卫视", "https://net.test/hunan"),
             ("地方频道", "普通收藏", "https://net.test/unknown"),
             ("咪咕视频", "云上潜江", "https://net.test/qianjiang"),
+            ("广东荔枝网", "广东科教", "https://net.test/guangdong-jiaoyu"),
+            ("天翼有线", "东方综合", "https://net.test/tianyi"),
+            ("港澳台频道", "HOY TV", "https://net.test/hoy"),
+            ("印尼频特", "Transtv", "https://net.test/transtv"),
         ]
         with patch.object(output, "local_entries", return_value=set()):
             groups = output.build_groups(items)
@@ -324,6 +328,10 @@ class AggregationRuleTests(unittest.TestCase):
         self.assertEqual(by_url["https://net.test/hunan"], "卫视频道")
         self.assertEqual(by_url["https://net.test/unknown"], "地方频道")
         self.assertEqual(by_url["https://net.test/qianjiang"], "湖北频道")
+        self.assertEqual(by_url["https://net.test/guangdong-jiaoyu"], "广东频道")
+        self.assertEqual(by_url["https://net.test/hoy"], "香港频道")
+        self.assertEqual(by_url["https://net.test/transtv"], "印度尼西亚频道")
+        self.assertNotIn("https://net.test/tianyi", by_url)
 
     def test_ungrouped_local_joins_semantic_group_without_reordering_sources(self):
         local1 = "https://local.test/hunan-1"

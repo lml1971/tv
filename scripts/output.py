@@ -375,6 +375,7 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
                 or (not forced and (
                     _group_merge_key(g) in _OTHER_GROUP_KEYS | _LOCAL_GROUP_KEYS
                     or _is_unusable_fallback_group(target)
+                    or (not semantic and not context)
                 ))):
             target = province
         if not forced and (
@@ -413,7 +414,7 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
 # 地区识别优先于内容识别，避免「凤凰资讯」进新闻、「香港卫视」进卫视。
 _HK_KEYWORDS = (
     "TVB", "翡翠台", "J2", "Pearl", "明珠台", "VIU TV", "ViuTV", "Now TV",
-    "NOW新闻", "Now宽频", "Now爆谷", "香港卫视", "HKC", "RHK", "凤凰香港", "凤凰中文", "凤凰资讯", "凤凰",
+    "NOW新闻", "Now宽频", "Now爆谷", "HOY", "香港卫视", "HKC", "RHK", "凤凰香港", "凤凰中文", "凤凰资讯", "凤凰",
     "HKS", "香港",
 )
 _TW_KEYWORDS = (
@@ -555,7 +556,7 @@ _COUNTRY_RULES = (
     ("韩国频道", ("韩国", "korea", "kbs", "mbc", "sbs", "jtbc", "tvn", "ytn",
                  "arirang", "ebs1", "ebskids", "ebse", "tvchosun", "tv chosun")),
     ("新加坡频道", ("新加坡", "singapore", "cna", "channel newsasia", "mediacorp")),
-    ("马来西亚频道", ("马来西亚", "malaysia", "astro", "rtm", "8tv", "ntv7")),
+    ("马来西亚频道", ("马来西亚", "malaysia", "astro", "rtm", "8tv", "ntv7", "tv okey")),
     ("德国频道", ("德国", "germany", "dw", "deutsche welle", "zdf", "ard", "kika")),
     ("法国频道", ("法国", "france", "france24", "france 24", "tf1", "bfm")),
     ("加拿大频道", ("加拿大", "canada", "cbc", "ctv", "global news", "citynews",
@@ -563,7 +564,7 @@ _COUNTRY_RULES = (
     ("澳大利亚频道", ("澳大利亚", "australia", "abc australia", "sbs australia",
                      "7news", "9news", "sky news")),
     ("印度频道", ("印度", "india", "ndtv", "times now", "india today", "odisha",
-                 "sanskar", "sunadithya", "dd sports")),
+                 "sanskar", "sunadithya", "dd sports", "wion")),
     ("泰国频道", ("泰国", "thailand", "thai pbs", "workpoint", "dltv")),
     ("越南频道", ("越南", "vietnam", "vtv", "can tho")),
     ("卡塔尔频道", ("卡塔尔", "qatar", "al jazeera", "aje", "半岛")),
@@ -614,6 +615,7 @@ _DROP_FALLBACK_KEYS = frozenset((
     "境外", "境外频道", "境外台", "国外", "国外频道", "外国台", "海外频道",
     "国际台", "国际频道", "全球频道", "世界频道", "欧美频道", "亚洲频道",
     "使用公告", "公告", "北方广电",
+    "天翼有线", "广东荔枝网", "广东台荔枝网", "xpt港台", "印尼频特",
 ))
 _LOCAL_GROUP_KEYS = frozenset(("地方", "地方频道", "地方综合"))
 _CANONICAL_GROUP_KEYS = frozenset(_group_merge_key(group) for group in CANONICAL_GROUPS)
