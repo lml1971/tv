@@ -421,6 +421,23 @@ class AggregationRuleTests(unittest.TestCase):
                                   ("自有分组", [("某个不认识的台", unknown)])])
 
 
+    def test_singapore_brands_are_grouped_and_asia_names_keep_their_country(self):
+        items = [
+            ("其他频道", "Yey!", "https://net.test/yey"),
+            ("其他频道", "亚洲美食", "https://net.test/afn"),
+            ("其他频道", "Asian Food Network", "https://net.test/afn-en"),
+            ("其他频道", "Bloomberg TV Asia", "https://net.test/bloomberg"),
+            ("地方频道", "EWTN Africa Asia", "https://net.test/ewtn"),
+        ]
+        with patch.object(output, "local_entries", return_value=set()):
+            groups = output.build_groups(items)
+        by_url = {url: group for group, entries in groups for _, url in entries}
+        self.assertEqual(by_url["https://net.test/yey"], "新加坡频道")
+        self.assertEqual(by_url["https://net.test/afn"], "新加坡频道")
+        self.assertEqual(by_url["https://net.test/afn-en"], "新加坡频道")
+        self.assertEqual(by_url["https://net.test/bloomberg"], "美国频道")
+        self.assertEqual(by_url["https://net.test/ewtn"], "美国频道")
+
     def test_generic_groups_are_classified_or_dropped_and_music_is_merged(self):
         items = [
             ("未分组", "周杰伦-晴天", "https://net.test/song"),
