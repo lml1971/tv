@@ -176,6 +176,10 @@ def main():
         lag_max = float(settings.get("LAG_MAX_SEC", "0") or 0)
     except (ValueError, TypeError):
         lag_max = 0.0
+    try:
+        min_kbps = float(settings.get("SPEED_MIN_KBPS", "0") or 0)
+    except (ValueError, TypeError):
+        min_kbps = 0.0
     if lag_max > 0:
         not_passed = []
         for g, nm, url in entries:
@@ -186,10 +190,19 @@ def main():
                 rt = float(result["response_time"]) if result else None
             except (KeyError, TypeError, ValueError):
                 rt = None
-            if not result or not result.get("ok") or rt is None or rt > lag_max:
+            kbps = result.get("kbps") if result else None
+            slow_rate = False
+            if min_kbps > 0 and kbps is not None:
+                try:
+                    slow_rate = float(kbps) < min_kbps
+                except (TypeError, ValueError):
+                    slow_rate = False
+            if (not result or not result.get("ok") or rt is None
+                    or rt > lag_max or slow_rate):
                 not_passed.append(f"{g}/{nm}")
         if not_passed:
-            failures.append(f"[严格测速] 存在失败、过慢或无有效实测的网络源 {len(not_passed)} 条："
+            failures.append(f"[严格测速] 存在失败、过慢、速率不足或无有效实测的网络源 "
+                            f"{len(not_passed)} 条："
                             f"{'、'.join(not_passed[:10])}")
 
     by_channel = OrderedDict()

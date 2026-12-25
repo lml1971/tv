@@ -1,21 +1,31 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""speed_test_lite.py —— 轻量级测速（首包耗时 + 持久化缓存 + 真并发 + 预算）。
+"""speed_test_lite.py —— 轻量级测速（首包耗时 + 实测速率 + 持久化缓存 + 预算）。
 
-★ 目标：给每个节目挑出「开局最快」的源，且任何情况下都不能拖垮工作流。
+★ 目标：给每个节目挑出「开局最快且跟得上码率」的源，且任何情况下都不能拖垮工作流。
 
   1. 首包测速，而不是只看响应头。
-     使用 GET 并只读首块数据（默认 1 字节，SPEED_READ_BYTES 可调），
-     以「首包到达耗时」近似播放器开局的卡顿时间。空响应、读取异常或
+     使用 GET 先读 1 字节拿到真实的「首包到达耗时」，空响应、读取异常或
      非成功状态都判失败，不再用 HEAD 响应冒充可播。
 
-  2. 排序键交给 rank_lite.rank_key 统一合成：本地源固定在前，网络源只在
+  2. 首包之后再读一小块数据（SPEED_READ_BYTES，默认 32KB）实测下行速率，
+     用来识别「首包很快但随后卡住」的伪活源。速率只统计首包之后那一段的
+     读取耗时，不含 TTFB；m3u8/m3u 播放列表本身只有几百字节，只看首包。
+
+  3. 200 也可能回的是网站错误页：正文以 `<`/`{`/`[` 开头或 Content-Type 是
+     html/json，以及 .m3u8 地址却拿不到 `#EXTM3U`，一律判失败。这些都是
+     确定性错误，不会误伤真实流。
+
+  4. 瞬时失败（超时/连接异常/空包/速率过低）自动重试一次并取更好的结果，
+     避免外网到国内的抖动把可播源判死。
+
+  5. 排序键交给 rank_lite.rank_key 统一合成：本地源固定在前，网络源只在
      严格筛选通过后按 settings.txt 的 SORT_SPEED 决定是否按首包耗时排序。
 
-  3. 双预算：SPEED_MAX_ITEMS（条数）+ SPEED_BUDGET_SEC（时间），
+  6. 双预算：SPEED_MAX_ITEMS（条数）+ SPEED_BUDGET_SEC（时间），
      增量落盘缓存，job 被取消也保留已完成部分。
 
-  4. 崩溃隔离：单条探测吞掉所有异常，返回失败结果而不抛出；
+  7. 崩溃隔离：单条探测吞掉所有异常，返回失败结果而不抛出；
      线程池不阻塞等待（shutdown(wait=False)）。
 
 环境变量（默认值见下）：
@@ -23,9 +33,11 @@
     SPEED_WORKERS     并发线程数                默认 32
     SPEED_MAX_ITEMS   单轮最多探测条数          默认 2000（-1 不限）
     SPEED_BUDGET_SEC  单轮总耗时上限（秒）      默认 240
-    SPEED_READ_BYTES  首包读取字节数（TTFB）    默认 1
+    SPEED_READ_BYTES  速率采样字节数            默认 32768
     SPEED_CACHE       缓存文件路径              默认 speed_cache.json
     SPEED_CACHE_TTL   缓存有效期（秒）          默认 3 天
+
+速率下限（KB/s）由上层按 settings.txt 的 SPEED_MIN_KBPS 判定，本模块只负责实测。
 """
 import os
 import json
@@ -33,6 +45,7 @@ import time
 import random
 import urllib.request
 import urllib.error
+import urllib.parse
 
 import settings  # noqa: F401  先应用 settings.txt，再读下面的 SPEED_* 常量
 from bounded_pool import run_bounded
@@ -44,8 +57,14 @@ MAX_ITEMS = int(os.environ.get("SPEED_MAX_ITEMS", "2000"))
 BUDGET_SEC = float(os.environ.get("SPEED_BUDGET_SEC", "240"))
 SAVE_EVERY = int(os.environ.get("SPEED_SAVE_EVERY", "200"))
 TTL_SEC = float(os.environ.get("SPEED_CACHE_TTL", str(3 * 24 * 3600)))
-READ_BYTES = max(1, int(os.environ.get("SPEED_READ_BYTES", "1")))
-CACHE_VERSION = 2  # v1 只拿响应头也算成功，严格筛选不得复用旧结果
+READ_BYTES = max(1024, int(os.environ.get("SPEED_READ_BYTES", "32768")))
+CACHE_VERSION = 3  # v3 起要求真实首包 + 速率采样，旧结果不得复用
+# 首个成功结果若速率低于该值，再测一次取更好的结果（只是复核，不是剔除阈值）。
+_RETRY_KBPS = 32.0
+_PLAYLIST_MAGIC = b"#EXTM3U"
+# 音频流码率天然低，速率下限不适用，只看首包时间。
+_AUDIO_CTYPES = ("audio/", "application/ogg", "application/x-ogg")
+_AUDIO_SUFFIXES = (".mp3", ".aac", ".ogg", ".oga", ".opus", ".flac", ".m4a", ".wma")
 
 _OK = {200, 206, 301, 302, 303, 307, 308}
 _USER_AGENT = "Mozilla/5.0 (compatible; IPTV-Aggregator/2.0)"
@@ -97,8 +116,13 @@ def _cache_valid(entry) -> bool:
     return 0 <= age <= TTL_SEC
 
 
+def _fail(status, reason, ttfb=None):
+    return {"response_time": ttfb, "ok": False, "status": status, "reason": reason,
+            "ts": time.time(), "v": CACHE_VERSION}
+
+
 def _probe_once(url: str, method: str = "GET"):
-    """单次探测；连接失败返回 None，HTTP/首包结果返回字典。"""
+    """单次探测；连接失败返回 None，HTTP/首包/速率结果返回字典。"""
     t0 = time.perf_counter()
     status = None
     try:
@@ -108,36 +132,96 @@ def _probe_once(url: str, method: str = "GET"):
         })
         with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
             status = resp.status
+            ctype = (resp.headers.get("Content-Type") or "").lower()
             if method == "GET":
-                body = resp.read(READ_BYTES)  # 必须真正取得首包，空响应不算可用
-                if not body:
-                    return {"response_time": round(time.perf_counter() - t0, 3),
-                            "ok": False, "status": status, "reason": "empty",
-                            "ts": time.time(), "v": CACHE_VERSION}
+                first = resp.read(1)  # 真实的第一个字节才算首包
+                ttfb = round(time.perf_counter() - t0, 3)
+                if not first:
+                    return _fail(status, "empty", ttfb)
+                ok = status in _OK
+                result = {"response_time": ttfb, "ok": ok, "status": status,
+                          "reason": "ok" if ok else f"http_{status}",
+                          "ts": time.time(), "v": CACHE_VERSION}
+                if not ok:
+                    return result
+                path = urllib.parse.urlsplit(url).path.lower()
+                # 音频/广播码率天然很低（64-128kbps ≈ 8-16KB/s），不参与速率下限，
+                # 只按首包时间判定；仍嗅探一小段正文，防止 200 的网页错误页混进来。
+                if (any(hint in ctype for hint in _AUDIO_CTYPES)
+                        or path.endswith(_AUDIO_SUFFIXES)):
+                    head = (first + resp.read(2048)).lstrip()
+                    if head.startswith((b"<", b"{", b"[")):
+                        return _fail(status, "error_page", ttfb)
+                    result["kbps"] = None
+                    return result
+                read_start = time.perf_counter()
+                rest = resp.read(READ_BYTES - 1)  # 速率采样，不含 TTFB
+                read_span = time.perf_counter() - read_start
+                text = (first + rest).lstrip()
+                if text.startswith(_PLAYLIST_MAGIC):
+                    # 播放列表只有几百字节，速率没有意义，只保留首包耗时。
+                    result["kbps"] = None
+                    return result
+                if path.endswith((".m3u8", ".m3u")):
+                    return _fail(status, "playlist_invalid", ttfb)
+                if (text.startswith((b"<", b"{", b"[")) or "text/html" in ctype
+                        or "json" in ctype):
+                    return _fail(status, "error_page", ttfb)
+                if read_span > 0 and rest:
+                    result["kbps"] = round(len(rest) / read_span / 1024, 1)
+                else:
+                    result["kbps"] = 0.0
+                return result
     except urllib.error.HTTPError as e:
         status = e.code
     except Exception:
         if status is None:
             return None
-        return {"response_time": round(time.perf_counter() - t0, 3),
-                "ok": False, "status": status, "reason": "read",
-                "ts": time.time(), "v": CACHE_VERSION}
+        return _fail(status, "read", round(time.perf_counter() - t0, 3))
     rt = round(time.perf_counter() - t0, 3)
     return {"response_time": rt, "ok": status in _OK, "status": status,
             "reason": "ok" if status in _OK else f"http_{status}",
             "ts": time.time(), "v": CACHE_VERSION}
 
 
+def _better(a, b):
+    """两次结果取更好的一个：成功的优先，其次首包更快、速率更高。"""
+    if a is None:
+        return b
+    if b is None:
+        return a
+    if a.get("ok") != b.get("ok"):
+        return a if a.get("ok") else b
+    if not a.get("ok"):
+        return a
+    return a if (a.get("kbps") or 0) >= (b.get("kbps") or 0) else b
+
+
 def _probe(url: str) -> dict:
-    """GET 首包测速；空包、读取异常、HTTP 错误及超时均为失败。"""
-    try:
-        data = _probe_once(url)
-        if data is not None:
+    """GET 首包 + 速率测速；瞬时失败重试一次，避免抖动造成误删。
+
+    首包很快但速率明显偏低时也复核一次，两次取更稳的结果；确定性错误
+    （404/410、HTML 错误页、非法播放列表）不重试，节省预算。
+    """
+    best = None
+    for attempt in range(2):
+        try:
+            data = _probe_once(url)
+        except Exception:
+            data = None
+        if data is None:
+            data = _fail(None, "network")
+        best = _better(best, data)
+        if data.get("ok") and (data.get("kbps") is None
+                               or data["kbps"] >= _RETRY_KBPS):
             return data
-    except Exception:
-        pass
-    return {"response_time": None, "ok": False, "status": None,
-            "reason": "network", "ts": time.time(), "v": CACHE_VERSION}
+        if not data.get("ok") and str(data.get("reason", "")).startswith("http_"):
+            code = str(data.get("status") or "")
+            if code[:1] == "4" and code not in ("408", "429"):
+                return data  # 404/403 等确定性失败不必重试
+        if attempt == 0:
+            time.sleep(0.3)
+    return best or _fail(None, "network")
 
 
 def _uniq_urls(items):

@@ -25,6 +25,7 @@ class FakeResponse:
         self.body = body
         self.error = error
         self.status = status
+        self.headers = {}
 
     def __enter__(self):
         return self
@@ -61,6 +62,58 @@ class SpeedTestTests(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertEqual(request.call_count, 1)
         self.assertEqual(request.call_args.args[0].get_method(), "GET")
+
+    def test_html_error_page_and_invalid_playlist_are_rejected(self):
+        cases = [
+            ("https://media.test/live", b"<html>404 not found</html>", "error_page"),
+            ("https://media.test/live.m3u8", b"error: no stream", "playlist_invalid"),
+        ]
+        for url, body, reason in cases:
+            with self.subTest(url=url):
+                with patch.object(speed_test_lite.urllib.request, "urlopen",
+                                  return_value=FakeResponse(body=body)):
+                    result = speed_test_lite._probe(url)
+                self.assertFalse(result["ok"])
+                self.assertEqual(result["reason"], reason)
+
+    def test_playlist_passes_without_rate_while_media_reports_kbps(self):
+        with patch.object(speed_test_lite.urllib.request, "urlopen",
+                          return_value=FakeResponse(body=b"#EXTM3U\n#EXTINF:5,\nseg.ts\n")):
+            playlist = speed_test_lite._probe("https://media.test/live.m3u8")
+        self.assertTrue(playlist["ok"])
+        self.assertIsNone(playlist["kbps"])
+        with patch.object(speed_test_lite.urllib.request, "urlopen",
+                          return_value=FakeResponse(body=b"G" * 4096)):
+            media = speed_test_lite._probe("https://media.test/live.ts")
+        self.assertTrue(media["ok"])
+        self.assertIsInstance(media["kbps"], float)
+
+    def test_audio_streams_skip_rate_check(self):
+        response = FakeResponse(body=b"ID3" + b"\x00" * 4096)
+        response.headers = {"Content-Type": "audio/mpeg"}
+        with patch.object(speed_test_lite.urllib.request, "urlopen",
+                          return_value=response):
+            result = speed_test_lite._probe("https://media.test/radio.php")
+        self.assertTrue(result["ok"])
+        self.assertIsNone(result["kbps"])
+
+    def test_transient_failure_is_retried_but_definitive_404_is_not(self):
+        ok = {"response_time": 0.1, "ok": True, "status": 200,
+              "reason": "ok", "kbps": None}
+        with patch.object(speed_test_lite, "_probe_once",
+                          side_effect=[None, ok]) as probe, \
+                patch.object(speed_test_lite.time, "sleep"):
+            result = speed_test_lite._probe("https://media.test/live")
+        self.assertTrue(result["ok"])
+        self.assertEqual(probe.call_count, 2)
+        dead = {"response_time": 0.05, "ok": False, "status": 404,
+                "reason": "http_404", "kbps": None}
+        with patch.object(speed_test_lite, "_probe_once",
+                          side_effect=[dead, ok]) as probe, \
+                patch.object(speed_test_lite.time, "sleep"):
+            result = speed_test_lite._probe("https://media.test/live")
+        self.assertFalse(result["ok"])
+        self.assertEqual(probe.call_count, 1)
 
     def test_old_or_invalid_cache_is_rejected(self):
         now = time.time()
@@ -180,6 +233,36 @@ class AggregationRuleTests(unittest.TestCase):
             self.assertNotIn(shared, tested_urls)
         self.assertEqual({url for _, url in speeded.call_args.args[0]},
                          {good, slow, dead, untested})
+
+    def test_strict_speed_stage_drops_low_rate_but_keeps_playlist(self):
+        low = "https://net.test/low-rate"
+        playlist = "https://net.test/playlist"
+        fast = "https://net.test/fast"
+        items = [("央视频道", "CCTV1", low),
+                 ("央视频道", "CCTV1", playlist),
+                 ("央视频道", "CCTV1", fast)]
+        speed_results = {
+            low: {"ok": True, "response_time": 0.2, "kbps": 4.0},
+            playlist: {"ok": True, "response_time": 0.3, "kbps": None},
+            fast: {"ok": True, "response_time": 0.1, "kbps": 300.0},
+        }
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.dict(os.environ, {"EARLY_WRITE": "false", "DISABLE_VALIDATE": "1",
+                                        "DISABLE_PROBE": "1", "DISABLE_SPEED": "0",
+                                        "FIRST_SOURCE_PROBE": "0"}), \
+                patch.object(aggregate, "MIN_HEIGHT", 0), \
+                patch.object(aggregate, "SPEED_MIN_KBPS", 24.0), \
+                patch.object(aggregate, "_LOCAL_URLS", set()), \
+                patch.object(aggregate, "_LOCAL_FORCED_GROUPS", {}), \
+                patch.object(aggregate, "lite_speed_test", return_value=speed_results), \
+                patch.object(aggregate, "cached_heights", return_value={}), \
+                patch.object(output, "local_entries", return_value=set()), \
+                patch.object(rank_lite, "local_urls", return_value=set()):
+            dst = os.path.join(tmp, "tv.txt")
+            aggregate.regroup_and_write(items, dst)
+            with open(dst, encoding="utf-8") as f:
+                actual = parse_txt_groups(f.read())
+        self.assertEqual({url for _, _, url in actual}, {playlist, fast})
 
     def test_no_speed_results_keeps_only_local(self):
         local = "https://local.test/keep"

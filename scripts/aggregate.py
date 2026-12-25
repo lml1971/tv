@@ -58,6 +58,10 @@ USER_AGENT = "Mozilla/5.0 (compatible; IPTV-Aggregator/2.0)"
 # ★ 以下开关都来自仓库根目录 settings.txt（每行都有中文注释）
 MIN_HEIGHT = int(os.environ.get("MIN_HEIGHT", "1080"))
 DELETE_MODE = settings.get("DELETE_MODE", "definitive").strip().lower()
+try:
+    SPEED_MIN_KBPS = float(settings.get("SPEED_MIN_KBPS", "0") or 0)
+except (ValueError, TypeError):
+    SPEED_MIN_KBPS = 0.0
 
 # 本地节目：用户自己实测可播，不参与死链剔除 / 清晰度门槛
 _LOCAL_URLS = set()
@@ -589,7 +593,7 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
     if lag_max > 0:
         before = len(other)
         kept = []
-        drop_fail = drop_slow = drop_untested = 0
+        drop_fail = drop_slow = drop_rate = drop_untested = 0
         for g, nm, url in other:
             if url in _LOCAL_URLS:
                 kept.append((g, nm, url))
@@ -611,10 +615,20 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
             if rt > lag_max:
                 drop_slow += 1
                 continue
+            kbps = r.get("kbps")
+            if SPEED_MIN_KBPS > 0 and kbps is not None:
+                try:
+                    if float(kbps) < SPEED_MIN_KBPS:
+                        drop_rate += 1
+                        continue
+                except (TypeError, ValueError):
+                    pass
             kept.append((g, nm, url))
         other = kept
+        rate_note = f"、速率<{SPEED_MIN_KBPS:g}KB/s {drop_rate}" if SPEED_MIN_KBPS > 0 else ""
         print(f"[SPEED-STRICT] 剔除 {before - len(other)} 条网络源"
-              f"（失败 {drop_fail}、首包>{lag_max}s {drop_slow}、未测/不支持 {drop_untested}），"
+              f"（失败 {drop_fail}、首包>{lag_max}s {drop_slow}{rate_note}、"
+              f"未测/不支持 {drop_untested}），"
               f"保留 {len(other)} 条（含本地免测源）")
 
     # ---- [阶段 4b] 默认首源出图校验（仅当 settings.txt 里 FIRST_SOURCE_PROBE=1）----
