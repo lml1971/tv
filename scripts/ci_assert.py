@@ -29,6 +29,7 @@ from canonical import canonical_name
 from grouping_common import is_genre_line, clean_group_name, MGOU_GROUP
 from output import CANONICAL_GROUPS, classify_channel
 from local_tv import group_names as local_group_names
+from local_tv import preserved_urls as local_preserved_urls
 from speed_test_lite import cached_results
 from probe_resolution import cached_heights
 from rank_lite import rank_key, local_urls
@@ -132,15 +133,18 @@ def main():
                         f"（共 {len(alias_left)} 处，示例：{'；'.join(shown)}）")
 
     # 2. 标准分组（阻断级）：不允许未分组、其他或任意上游组名漏进产物；
-    #    例外是 local_tv.txt 里「模板中没有规则」的分组，约定原样保留。
+    #    例外是 local_tv.txt 里的分组（原样保留），以及其中已分组本地源
+    #    不属于该组语义频道名的情况（约定不参与语义归类）。
     extra_groups = local_group_names()
+    local_kept = local_preserved_urls()
     invalid_groups = [g for g in groups
                       if g != MGOU_GROUP and g not in CANONICAL_GROUPS
                       and g not in extra_groups]
     if invalid_groups:
         failures.append(f"[分组] 存在非标准分组：{'、'.join(invalid_groups[:20])}")
-    invalid_entries = [(g, nm) for g, nm, _ in entries
+    invalid_entries = [(g, nm) for g, nm, url in entries
                        if g != MGOU_GROUP and g not in extra_groups
+                       and url not in local_kept
                        and classify_channel(nm, g) != g]
     if invalid_entries:
         shown = "；".join(f"{g}/{nm}" for g, nm in invalid_entries[:20])
@@ -185,10 +189,19 @@ def main():
         if g != MGOU_GROUP:
             by_channel.setdefault((g, nm), []).append(url)
     bad_speed_order = []
+    bad_local_order = []
     for (g, nm), urls in by_channel.items():
-        keys = [rank_key(url, speed_results, heights) for url in urls]
+        # 已分组本地源保持原顺序且整体在前；新增源（其余条目）按既定规则排序。
+        first_new = next((i for i, u in enumerate(urls) if u not in local_kept), None)
+        if first_new is not None and any(u in local_kept for u in urls[first_new:]):
+            bad_local_order.append(f"{g}/{nm}")
+        fresh_urls = [u for u in urls if u not in local_kept]
+        keys = [rank_key(url, speed_results, heights) for url in fresh_urls]
         if keys != sorted(keys):
             bad_speed_order.append(f"{g}/{nm}")
+    if bad_local_order:
+        failures.append(f"[排序] 已分组本地源未整体排在新增源之前："
+                        f"{'、'.join(bad_local_order[:10])}")
     if bad_speed_order:
         failures.append(f"[排序] 同频道线路未按「本地→清晰度→速度」排序："
                         f"{'、'.join(bad_speed_order[:10])}")

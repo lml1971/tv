@@ -7,8 +7,9 @@
 「未分组」「其他」或任意上游组名。所有来源的同一频道合并到同一标准组。
 
 build_groups() 是产物组装的唯一入口：归类后按 URL 全局去重（置顶区优先），
-组内先按频道名排列，同一频道的多条线路再按首包速度排列。组间顺序由
-GROUP_ORDER 固定，tv.txt 与 tv.m3u 始终使用同一份分组结果。
+组内已有本地源保持原相对顺序排在最前，新增源（本地未分组 + 未与本地重复的
+远程源）按频道名与首包速度追加在后。组间顺序由 GROUP_ORDER 固定，
+tv.txt 与 tv.m3u 始终使用同一份分组结果。
 
 tv.m3u 在表头挂 EPG 节目单地址，并可写 tvg-id / tvg-logo；图标地址来自
 myTVlogo 图库，按随仓库维护的 logo_index.txt 离线匹配，不发网络请求。
@@ -232,12 +233,16 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
 
     归类先于去重：无法归类的条目直接舍弃，不能占用 URL；之后按完整 URL
     全局去重，茂哥TV 置顶区优先，普通条目中同 URL 始终保留本地版本，其余
-    保留首次出现的可归类条目。不同 URL 即使属于同一频道也全部保留，并按
-    rank_lite.rank_key 排序（本地节目优先 → 实测清晰度 → 首包耗时）。
-    调用方负责提前 canonical 归一频道名。
+    保留首次出现的可归类条目。
 
-    forced_groups: {url: 组名} —— 本地节目里「模板中没有规则」的分组，
-    原样保留成独立分组（排在标准分组之后），不参与语义归类。
+    组内顺序分两层：
+      · 既有条目（forced_groups 里的本地已分组源）保持原相对顺序排在最前；
+      · 新增条目（本地未分组源 + 未与本地重复的远程源）按
+        rank_lite.rank_key（本地优先 → 实测清晰度 → 首包耗时）排在既有条目之后。
+    组间顺序仍由 GROUP_ORDER 决定。调用方负责提前 canonical 归一频道名。
+
+    forced_groups: {url: 组名} —— 本地已分组源的原始组名，原样保留该组，
+    组内不重新排序；远程源归入同名组时自动后置。
     """
     speed_results = speed_results or {}
     heights = heights or {}
@@ -264,10 +269,13 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
                          if (canonical_name(item[1], item[0]), item[2]) not in local_entry_set]
         items = local_items + network_items
 
-    buckets = OrderedDict()
+    # 已分组本地源按原顺序固定；其余条目先收集，稍后按既定规则排序。
+    anchored = OrderedDict()   # 组名 -> [(频道名, 地址)]，保持文件内顺序
+    fresh = OrderedDict()      # 组名 -> [(频道名, 地址)]，待排序后追加
     ungrouped_count = 0
     for g, nm, url in items:
         nm = canonical_name(nm, g)
+        is_anchor = url in forced_groups
         target = forced_groups.get(url) or classify_channel(nm, g)
         if target is None:
             ungrouped_count += 1
@@ -276,8 +284,10 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
             duplicate_count += 1
             continue
         seen_urls.add(url)
-        bucket = buckets.setdefault(target, OrderedDict())
-        bucket.setdefault(nm, OrderedDict())[url] = None
+        if is_anchor:
+            anchored.setdefault(target, []).append((nm, url))
+        else:
+            fresh.setdefault(target, []).append((nm, url))
 
     if ungrouped_count:
         print(f"[GROUP] 无法可靠分组，舍弃 {ungrouped_count} 条")
@@ -287,13 +297,16 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
     groups = []
     if pinned:
         groups.append((_MGOU_GROUP, pinned))
-    for g, by_name in buckets.items():
-        flat = [(nm, url) for nm, urls in by_name.items() for url in urls]
+    for g in list(anchored) + [g for g in fresh if g not in anchored]:
+        flat = list(anchored.get(g, []))
+        extra = fresh.get(g, [])
         if sort:
-            flat = sorted(flat, key=lambda nu: (
+            extra = sorted(extra, key=lambda nu: (
                 channel_sort_key(nu[0]),
                 rank_key(nu[1], speed_results, heights)))
-        groups.append((g, flat))
+        flat += extra
+        if flat:
+            groups.append((g, flat))
     return order_groups(groups, pin_first=(_MGOU_GROUP,))
 
 

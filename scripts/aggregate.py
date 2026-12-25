@@ -23,7 +23,7 @@ from collections import OrderedDict
 import settings  # noqa: F401  必须先应用 settings.txt，再读下面的环境变量常量
 from canonical import canonical_name
 from output import (
-    write_txt, write_m3u, build_groups, classify_channel, CANONICAL_GROUPS,
+    write_txt, write_m3u, build_groups, classify_channel,
 )
 from validate_lite import validate_urls, is_definitively_dead
 from speed_test_lite import (
@@ -61,7 +61,7 @@ DELETE_MODE = settings.get("DELETE_MODE", "definitive").strip().lower()
 
 # 本地节目：用户自己实测可播，不参与死链剔除 / 清晰度门槛
 _LOCAL_URLS = set()
-# 本地节目里「模板中没有规则」的分组：url -> 组名，产物中原样保留该分组
+# 本地已分组源：url -> 原组名，产物中保持该组与原顺序，不参与语义分组 / 排序
 _LOCAL_FORCED_GROUPS = {}
 
 
@@ -370,11 +370,12 @@ def _label_height(nm: str) -> int:
 
 
 def _load_local_items():
-    """读取本地节目文件，返回 ([(组名, 频道名, 地址)], {url: 强制分组})。
+    """读取本地节目文件，返回 ([(组名, 频道名, 地址)], {url: 保留分组})。
 
-    这些是用户在自己网络里实测过的源：只与上游节目一起聚合分组，排在每个
-    频道最前面，不参与内容校验、抓流、清晰度门槛或测速。相同 URL 保留本地条目。
-    分组规则见 local_tv.py：标准分组照常重新归类，非标准分组原样保留。
+    这些是用户在自己网络里实测过的源：不参与内容校验、抓流、清晰度门槛
+    或测速。已分组的条目保持原组名与原顺序（远程源归入同名组时后置），
+    未分组的条目与远程聚合源统一参与语义分组与排序；相同 URL 保留本地条目。
+    分组规则见 local_tv.py。
     """
     try:
         items, forced, stats = local_tv.load()
@@ -385,10 +386,8 @@ def _load_local_items():
         print(f"[LOCAL] 未找到本地节目 {local_tv.path()}（可选，在仓库根目录创建即可）")
         return [], {}
     print(f"[LOCAL] 本地节目 {local_tv.path()} -> {stats['items']} 条"
-          f"（重新分组 {stats['regroup']} 条、保留分组 {stats['kept']} 条）")
-    if stats["kept"]:
-        groups = [g for g in stats["groups"] if g not in CANONICAL_GROUPS]
-        print(f"[LOCAL] 模板中没有规则、原样保留的分组：{'、'.join(groups) or '无'}")
+          f"（保留分组 {stats['kept']} 条、参与统一分组 {stats['regroup']} 条、"
+          f"同址去重 {stats['dropped']} 条）")
     return items, forced
 
 
@@ -483,7 +482,7 @@ def regroup_and_write(items, dst: str, mgou_items=None, snapshot=None):
             print(f"[INFO] 名称标签门槛 <{MIN_HEIGHT}p 预筛 {before - len(other)} 条")
 
     # ---- [阶段 0c] 外国 / 不规则条目先舍弃，不占用后续网络探测预算 ----
-    # 本地节目里「模板中没有规则」的分组按约定原样保留，不做归类预筛。
+    # 本地已分组源按约定原样保留分组与顺序，不做归类预筛。
     before = len(other)
     other = [(g, nm, u) for g, nm, u in other
              if u in _LOCAL_FORCED_GROUPS or classify_channel(nm, g) is not None]

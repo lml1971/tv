@@ -3,8 +3,9 @@
 """normalize_tv.py —— tv.txt / tv.m3u 最终归一、分组、去重与排序。
 
 非置顶条目先做 canonical 归一，再交给 output.build_groups 统一处理：
-无法分组的条目舍弃、按 URL 全局去重、同频道按缓存速度排序。茂哥TV 只认
-mgou_tv.txt，保留人工顺序；文件缺失时才回退到当前 tv.txt 的置顶条目。
+无法分组的条目舍弃、按 URL 全局去重；已分组的本地源按 local_tv.txt 保留
+原组名与原顺序，新增源按缓存速度后置排序。茂哥TV 只认 mgou_tv.txt，保留
+人工顺序；文件缺失时才回退到当前 tv.txt 的置顶条目。
 """
 import os
 import sys
@@ -13,6 +14,7 @@ from canonical import canonical_name, split_clarity
 from output import write_txt, write_m3u, build_groups, CANONICAL_GROUPS
 from speed_test_lite import cached_results
 from probe_resolution import cached_heights
+import local_tv
 from grouping_common import (
     VALID_SCHEMES, DIRTY_NAME_MARKERS, MGOU_GROUP, UNGROUPED,
     is_genre_line, clean_group_name, parse_txt_groups,
@@ -21,6 +23,7 @@ from grouping_common import (
 OUTPUT = "tv.txt"
 MGOU_FILE = "mgou_tv.txt"
 KEEP_ORDER_GROUPS = (MGOU_GROUP,)
+LEGACY_UNGROUPED = "未分组频道"   # 旧产物里的兜底组：不再原样保留，回到统一分组
 
 
 def _parse_normalized(path: str):
@@ -102,8 +105,15 @@ def build(path: str = OUTPUT):
     except Exception:
         heights = {}
 
-    # 非标准分组来自本地节目（模板里没有规则，约定原样保留），此处沿用文件里的分组。
-    forced_groups = {url: g for g, _nm, url in other if g not in CANONICAL_GROUPS}
+    # 本地已分组源以 local_tv.txt 为准：保留原组名与原顺序，新增源后置。
+    # 文件里残留的非标准分组同样沿用，避免二次归一丢失本地分组。
+    forced_groups = {url: g for g, _nm, url in other
+                     if g not in CANONICAL_GROUPS and g != LEGACY_UNGROUPED}
+    try:
+        _, local_forced, _ = local_tv.load()
+        forced_groups.update(local_forced)
+    except Exception:
+        pass
 
     # 不在此处提前去重：build_groups 必须先归类，再按 URL 全局去重。
     groups = build_groups(other, mgou_items=mgou_items,

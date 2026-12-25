@@ -188,6 +188,43 @@ class AggregationRuleTests(unittest.TestCase):
         self.assertEqual([url for _, items in groups for _, url in items],
                          [local, fast, slow])
 
+    def test_grouped_local_keeps_group_and_order_then_appends_new_sources(self):
+        l1, l2 = "https://local.test/cctv1", "https://local.test/cctv2"
+        r1, r3 = "https://net.test/cctv1", "https://net.test/cctv3"
+        items = [
+            ("央视频道", "CCTV-2", l2),      # 本地文件内 CCTV-2 先于 CCTV-1
+            ("央视频道", "CCTV-1", l1),
+            ("央视频道", "CCTV-1", r1),
+            ("央视频道", "CCTV-3", r3),
+        ]
+        results = {r1: {"ok": True, "response_time": 0.3},
+                   r3: {"ok": True, "response_time": 0.1}}
+        with patch.object(output, "local_entries",
+                          return_value={("CCTV-1 综合", l1), ("CCTV-2 财经", l2)}), \
+                patch.object(rank_lite, "local_urls", return_value={l1, l2}), \
+                patch.object(rank_lite, "LOCAL_FIRST", True), \
+                patch.object(rank_lite, "SORT_SPEED", True), \
+                patch.object(rank_lite, "SORT_HEIGHT", False):
+            groups = output.build_groups(
+                items, speed_results=results,
+                forced_groups={l1: "央视频道", l2: "央视频道"})
+        self.assertEqual(groups, [("央视频道", [
+            ("CCTV-2 财经", l2), ("CCTV-1 综合", l1),   # 原分组、原顺序
+            ("CCTV-1 综合", r1), ("CCTV-3 综艺", r3),   # 新增源后置并按规则排序
+        ])])
+
+    def test_ungrouped_local_joins_semantic_group_with_speed_sort(self):
+        local, remote = "https://local.test/hunan", "https://net.test/hunan"
+        items = [("未分组", "湖南卫视", local), ("未分组", "湖南卫视", remote)]
+        with patch.object(output, "local_entries", return_value={("湖南卫视", local)}), \
+                patch.object(rank_lite, "local_urls", return_value={local}), \
+                patch.object(rank_lite, "LOCAL_FIRST", True), \
+                patch.object(rank_lite, "SORT_SPEED", True), \
+                patch.object(rank_lite, "SORT_HEIGHT", False):
+            groups = output.build_groups(
+                items, speed_results={remote: {"ok": True, "response_time": 0.5}})
+        self.assertEqual(groups, [("卫视频道", [("湖南卫视", local), ("湖南卫视", remote)])])
+
 
 class CiAssertionTests(unittest.TestCase):
     def test_network_source_without_speed_result_is_blocked(self):
