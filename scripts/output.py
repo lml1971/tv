@@ -3,7 +3,7 @@
 """output.py —— 语义分组、URL 去重、速度排序与双格式写出。
 
 分组只走 classify_channel()：先识别频道名的强特征，再使用可识别的上游组名；
-两者都判断不出时沿用条目的上游组名，不再因「外国台 / 不规则名」舍弃活链。
+有效自定义组可以沿用，省份组并入地方频道；其他/未分组且无有效归属时直接舍弃。
 
 build_groups() 是产物组装的唯一入口：归类后按 URL 全局去重（置顶区优先），
 本地自定义组紧跟置顶，标准组按 GROUP_ORDER 排列，其它上游组置于末尾。
@@ -20,7 +20,7 @@ import unicodedata
 import urllib.parse
 from collections import OrderedDict
 
-from canonical import canonical_name, is_known_alias
+from canonical import canonical_name, is_known_alias, strip_icons
 from grouping_common import UNGROUPED
 from rank_lite import rank_key, local_entries
 
@@ -234,12 +234,33 @@ def _group_merge_key(name: str) -> str:
     return "".join(ch for ch in normalized if ch.isalnum())
 
 
+_PROVINCE_GROUP_RE = re.compile(
+    r"黑龙江|内蒙古|北京|上海|天津|重庆|河北|山西|辽宁|吉林|江苏|浙江|安徽|"
+    r"福建|江西|山东|河南|湖北|湖南|广东|海南|四川|贵州|云南|陕西|甘肃|"
+    r"青海|广西|西藏|宁夏|新疆")
+_DISCARDED_GROUP_KEYS = frozenset(
+    _group_merge_key(g) for g in
+    ("", UNGROUPED, "其他", "其它", "其他频道", "其它频道", "未分类")
+)
+
+
+def _merge_province_group(name: str) -> str:
+    return "地方频道" if _PROVINCE_GROUP_RE.search(_group_merge_key(name)) else name
+
+
+def _usable_upstream_group(group: str, aliases):
+    target = aliases.get(group)
+    if target is None and (group or "").strip():
+        target = group
+    return None if _group_merge_key(target) in _DISCARDED_GROUP_KEYS else target
+
+
 def _upstream_group_aliases(items, local_groups):
     """返回可安全归并的上游组名映射，未命中别名时保留原组名。
 
-    标准组的装饰写法（如「📡地方频道」）并入标准组；其它组仅在归并键
-    相同（如「广东频道」与「☘️广东频道」）时合并，并优先采用无装饰名称。
-    本地自定义组名优先作为显示名，但本地条目自身的组名始终原样保留。
+    标准组的装饰写法（如「📡地方频道」）并入标准组；省份组统一并入
+    「地方频道」；其它组仅在归并键相同时合并，并优先采用无装饰名称。
+    本地自定义组名优先作为显示名，但省份组仍按统一规则并入地方频道。
     """
     standard = {_group_merge_key(g): g for g in GROUP_ORDER}
     short = {}
@@ -257,7 +278,9 @@ def _upstream_group_aliases(items, local_groups):
 
     aliases = {}
     for key, entries in candidates.items():
-        if key in local_by_key:
+        if _PROVINCE_GROUP_RE.search(key):
+            chosen = "地方频道"
+        elif key in local_by_key:
             chosen = local_by_key[key]
         elif key in standard:
             chosen = standard[key]
@@ -279,8 +302,9 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
                  forced_groups=None):
     """把扁平 [(组名, 频道名, 地址), ...] 组装成唯一、有序的分组。
 
-    归类先于去重：无法可靠归类时沿用可安全归并的上游组名；完整 URL 全局
-    去重，茂哥TV 优先，普通条目中同 URL 始终保留本地版本。
+    归类先于去重：有效上游自定义组可沿用并安全归并，省份组进入地方频道；
+    其他/未分组且无法语义归类的条目直接舍弃。完整 URL 全局去重，茂哥TV
+    优先，普通条目中同 URL 始终保留本地版本。
 
     组内始终按频道名排序；同频道本地线路保持 local_tv.txt 的相对顺序，
     不参与清晰度或速度重排，网络线路随后按 rank_lite.rank_key 排序。
@@ -289,12 +313,19 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
     """
     speed_results = speed_results or {}
     heights = heights or {}
-    forced_groups = forced_groups or {}
+    forced_groups = {url: _merge_province_group(group)
+                     for url, group in (forced_groups or {}).items()}
     seen_urls = set()
     duplicate_count = 0
+    dropped_group_count = 0
+    dropped_name_count = 0
 
     pinned = []
     for nm, url in mgou_items or []:
+        nm = strip_icons(nm)
+        if not nm:
+            dropped_name_count += 1
+            continue
         if url in seen_urls:
             duplicate_count += 1
             continue
@@ -324,14 +355,24 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
     for g, nm, url in items:
         local = is_local((g, nm, url))
         nm = canonical_name(nm, g)
+        if not nm:
+            dropped_name_count += 1
+            continue
         target = (forced_groups.get(url) or classify_channel(nm, g)
-                  or group_aliases.get(g, g or UNGROUPED))
+                  or _usable_upstream_group(g, group_aliases))
+        if target is None:
+            dropped_group_count += 1
+            continue
         if url in seen_urls:
             duplicate_count += 1
             continue
         seen_urls.add(url)
         collected.setdefault(target, []).append((nm, url, local))
 
+    if dropped_group_count:
+        print(f"[GROUP] 其他/未分组且无有效归属，剔除 {dropped_group_count} 条")
+    if dropped_name_count:
+        print(f"[CLEAN] 清除图标后节目名为空，剔除 {dropped_name_count} 条")
     if duplicate_count:
         print(f"[DEDUP] 按 URL 全局去重 {duplicate_count} 条")
 
@@ -421,11 +462,11 @@ def _region_from_name(name: str):
 
 
 def classify_channel(name: str, current_group: str):
-    """识别可确认的正规频道；识别不出时返回 None，由调用方沿用上游组名。
+    """识别可确认的正规频道；识别不出时返回 None，由调用方处理上游组名。
 
     内容频道必须命中 channel_groups.txt；电视台可再由别名表配合央视、
-    港澳台、卫视或地名前缀识别。外国台与不规则名同样可以走强特征识别，
-    识别不出也不再被舍弃。
+    港澳台、卫视或地名前缀识别。外国台与不规则名同样可以走强特征识别；
+    未识别时仅沿用有效自定义组，其他/未分组条目直接舍弃。
 
     港澳台判定先于「卫视」，避免凤凰卫视这类境外台被抢进卫视频道；
     「卫视」再先于目录，省级卫视即使被模板重复列进地方频道也一律回归

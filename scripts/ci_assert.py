@@ -9,7 +9,7 @@
     0 = 通过（或仅有警告）
     1 = 存在阻断级违规
 
-本版断言（活链保留模式 —— 无法语义归类的条目沿用上游组名，不再剔除）：
+本版断言（有效上游组保留模式 —— 其他/未分组且无有效归属的条目剔除）：
     1. 名称唯一形态（阻断）：非茂哥TV 组内不允许残留 canonical 别名写法。
     2. URL 唯一（阻断）：tv.txt 全文件不允许重复地址。
     3. 严格测速与顺序（阻断）：网络源必须有合格实测，本地源优先且不参与测速。
@@ -25,7 +25,7 @@ from collections import OrderedDict
 
 import settings
 import local_tv
-from canonical import canonical_name
+from canonical import canonical_name, strip_icons
 from grouping_common import is_genre_line, clean_group_name, MGOU_GROUP
 from output import channel_sort_key, GROUP_ORDER, CANONICAL_GROUPS
 from speed_test_lite import cached_results
@@ -108,7 +108,7 @@ def _load_mgou_names():
             started = clean_group_name(line) == MGOU_GROUP
             continue
         if started and "," in line:
-            names.append(line.split(",", 1)[0].strip())
+            names.append(strip_icons(line.split(",", 1)[0]))
     return names
 
 

@@ -308,7 +308,7 @@ class AggregationRuleTests(unittest.TestCase):
         self.assertEqual([name for name, _ in groups],
                          ["茂哥TV", "4K频道", "📚银河gitv", "央视频道", "上游自定义"])
 
-    def test_mergeable_upstream_group_names_share_one_group(self):
+    def test_province_groups_merge_into_local_channel_group(self):
         items = [
             ("☘️广东频道", "未知1", "https://net.test/a"),
             ("广东频道", "未知2", "https://net.test/b"),
@@ -317,10 +317,10 @@ class AggregationRuleTests(unittest.TestCase):
         ]
         with patch.object(output, "local_entries", return_value=set()):
             groups = output.build_groups(items)
-        self.assertEqual([name for name, _ in groups], ["地方频道", "体育频道", "广东频道"])
-        guangdong = next(urls for name, urls in groups if name == "广东频道")
-        self.assertEqual([url for _, url in guangdong],
-                         ["https://net.test/a", "https://net.test/b"])
+        self.assertEqual([name for name, _ in groups], ["地方频道", "体育频道"])
+        local = next(urls for name, urls in groups if name == "地方频道")
+        self.assertEqual([url for _, url in local],
+                         ["https://net.test/a", "https://net.test/b", "https://net.test/c"])
 
     def test_ungrouped_local_joins_semantic_group_without_reordering_sources(self):
         local1 = "https://local.test/hunan-1"
@@ -355,6 +355,41 @@ class AggregationRuleTests(unittest.TestCase):
             groups = output.build_groups(items)
         self.assertEqual(groups, [("境外频道", [("CNN", foreign)]),
                                   ("自有分组", [("某个不认识的台", unknown)])])
+
+    def test_generic_group_is_dropped_when_no_semantic_or_upstream_group_exists(self):
+        known = "https://net.test/known"
+        foreign = "https://net.test/foreign"
+        items = [
+            ("📺其他频道", "无法识别甲", "https://net.test/drop-other"),
+            ("其它频道", "无法识别乙", "https://net.test/drop-other-2"),
+            ("", "无组名", "https://net.test/drop-empty"),
+            ("未分组", "湖南卫视", known),
+            ("境外频道", "CNN", foreign),
+        ]
+        with patch.object(output, "local_entries", return_value=set()):
+            groups = output.build_groups(items)
+        self.assertEqual(groups, [("卫视频道", [("湖南卫视", known)]),
+                                  ("境外频道", [("CNN", foreign)])])
+
+    def test_icons_are_removed_from_program_names_and_mgou_stays_pinned(self):
+        pin = "https://pin.test/live"
+        cctv = "https://net.test/cctv"
+        fifa = "https://net.test/fifa"
+        items = [("体育频道", "💚FIFA+✌️", fifa),
+                 ("央视频道", "💚CCTV1💚", cctv)]
+        with patch.object(output, "local_entries", return_value=set()):
+            groups = output.build_groups(
+                items, mgou_items=[("💚幸福家🔄", pin)])
+        self.assertEqual(groups[0], ("茂哥TV", [("幸福家", pin)]))
+        self.assertIn(("CCTV-1 综合", cctv), groups[1][1])
+        self.assertIn(("FIFA+", fifa), groups[2][1])
+
+    def test_mgou_is_not_listed_in_group_blacklist(self):
+        path = os.path.join(os.path.dirname(__file__), "..", aggregate.GROUP_BLACKLIST_FILE)
+        with open(path, encoding="utf-8") as f:
+            names = {line.strip() for line in f
+                     if line.strip() and not line.startswith("#")}
+        self.assertNotIn("茂哥TV", names)
 
 
 class CiAssertionTests(unittest.TestCase):
