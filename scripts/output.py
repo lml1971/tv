@@ -6,8 +6,8 @@
 两者都判断不出时沿用条目的上游组名，不再因「外国台 / 不规则名」舍弃活链。
 
 build_groups() 是产物组装的唯一入口：归类后按 URL 全局去重（置顶区优先），
-组内已有本地源保持原相对顺序排在最前，新增源（本地未分组 + 未与本地重复的
-远程源）按频道名与首包速度追加在后。组间顺序由 GROUP_ORDER 固定，
+本地自定义组紧跟置顶，标准组按 GROUP_ORDER 排列，其它上游组置于末尾。
+组内频道按名称排序；同频道本地线路保持文件顺序，网络线路再按速度排序。
 tv.txt 与 tv.m3u 始终使用同一份分组结果。
 
 tv.m3u 在表头挂 EPG 节目单地址，并可写 tvg-id / tvg-logo；图标地址来自
@@ -16,6 +16,7 @@ myTVlogo 图库，按随仓库维护的 logo_index.txt 离线匹配，不发网�
 
 import os
 import re
+import unicodedata
 import urllib.parse
 from collections import OrderedDict
 
@@ -227,22 +228,64 @@ def channel_sort_key(name: str):
     return (1, 0, 0, (name or "").lower())
 
 
+def _group_merge_key(name: str) -> str:
+    """上游组名归并键：忽略 emoji、标点、空白、全半角与大小写。"""
+    normalized = unicodedata.normalize("NFKC", name or "").casefold()
+    return "".join(ch for ch in normalized if ch.isalnum())
+
+
+def _upstream_group_aliases(items, local_groups):
+    """返回可安全归并的上游组名映射，未命中别名时保留原组名。
+
+    标准组的装饰写法（如「📡地方频道」）并入标准组；其它组仅在归并键
+    相同（如「广东频道」与「☘️广东频道」）时合并，并优先采用无装饰名称。
+    本地自定义组名优先作为显示名，但本地条目自身的组名始终原样保留。
+    """
+    standard = {_group_merge_key(g): g for g in GROUP_ORDER}
+    short = {}
+    for key, group in standard.items():
+        if key.endswith("频道"):
+            short.setdefault(key[:-2], group)
+
+    local_by_key = {_group_merge_key(g): g for g in local_groups}
+    candidates = {}
+    names = list(dict.fromkeys(list(local_groups) + [g for g, _, _ in items if g]))
+    for index, group in enumerate(names):
+        key = _group_merge_key(group)
+        if key:
+            candidates.setdefault(key, []).append((index, group))
+
+    aliases = {}
+    for key, entries in candidates.items():
+        if key in local_by_key:
+            chosen = local_by_key[key]
+        elif key in standard:
+            chosen = standard[key]
+        elif key in short:
+            chosen = short[key]
+        else:
+            chosen = min(
+                entries,
+                key=lambda entry: (
+                    sum(not ch.isalnum() for ch in entry[1]),
+                    len(entry[1]), entry[0],
+                ),
+            )[1]
+        aliases.update({group: chosen for _, group in entries})
+    return aliases
+
+
 def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=None,
                  forced_groups=None):
-    """把扁平 [(组名, 频道名, 地址), ...] 组装成唯一、有序的标准分组。
+    """把扁平 [(组名, 频道名, 地址), ...] 组装成唯一、有序的分组。
 
-    归类先于去重：无法可靠归类时沿用条目自带的上游组名，活链一律保留；
-    之后按完整 URL 全局去重，茂哥TV 置顶区优先，普通条目中同 URL 始终保留
-    本地版本，其余保留首次出现的条目。
+    归类先于去重：无法可靠归类时沿用可安全归并的上游组名；完整 URL 全局
+    去重，茂哥TV 优先，普通条目中同 URL 始终保留本地版本。
 
-    组内顺序分两层：
-      · 既有条目（forced_groups 里的本地已分组源）保持原相对顺序排在最前；
-      · 新增条目（本地未分组源 + 未与本地重复的远程源）按
-        rank_lite.rank_key（本地优先 → 实测清晰度 → 首包耗时）排在既有条目之后。
-    组间顺序仍由 GROUP_ORDER 决定。调用方负责提前 canonical 归一频道名。
-
-    forced_groups: {url: 组名} —— 本地已分组源的原始组名，原样保留该组，
-    组内不重新排序；远程源归入同名组时自动后置。
+    组内始终按频道名排序；同频道本地线路保持 local_tv.txt 的相对顺序，
+    不参与清晰度或速度重排，网络线路随后按 rank_lite.rank_key 排序。
+    本地自定义组紧跟置顶组并保持文件内组间顺序，标准组按 GROUP_ORDER
+    排列，其余上游组放在最后。
     """
     speed_results = speed_results or {}
     heights = heights or {}
@@ -258,51 +301,53 @@ def build_groups(items, mgou_items=None, speed_results=None, sort=True, heights=
         seen_urls.add(url)
         pinned.append((nm, url))
 
-    # 不依赖调用方的入场顺序：稳定地把本地条目放到同 URL 网络条目前，
-    # 无法归类的本地条目仍不会阻塞后续可归类的网络条目。
+    local_custom_groups = tuple(dict.fromkeys(
+        g for g in forced_groups.values() if g not in CANONICAL_GROUPS
+    ))
     items = list(items)
-    local_entry_set = local_entries()
-    if local_entry_set:
-        local_items = [item for item in items
-                       if (canonical_name(item[1], item[0]), item[2]) in local_entry_set]
-        network_items = [item for item in items
-                         if (canonical_name(item[1], item[0]), item[2]) not in local_entry_set]
-        items = local_items + network_items
+    group_aliases = _upstream_group_aliases(items, local_custom_groups)
 
-    # 已分组本地源按原顺序固定；其余条目先收集，稍后按既定规则排序。
-    anchored = OrderedDict()   # 组名 -> [(频道名, 地址)]，保持文件内顺序
-    fresh = OrderedDict()      # 组名 -> [(频道名, 地址)]，待排序后追加
+    # 同 URL 冲突时按「规范频道名 + URL」识别本地版本；本地与网络各自
+    # 保持原相对顺序，一次遍历完成分区，避免重复解析本地文件。
+    local_entry_set = local_entries()
+
+    def is_local(item):
+        g, nm, url = item
+        return (canonical_name(nm, g), url) in local_entry_set
+
+    local_items, network_items = [], []
+    for item in items:
+        (local_items if is_local(item) else network_items).append(item)
+    items = local_items + network_items
+
+    collected = OrderedDict()  # 组名 -> [(频道名, 地址, 是否本地)]
     for g, nm, url in items:
+        local = is_local((g, nm, url))
         nm = canonical_name(nm, g)
-        is_anchor = url in forced_groups
-        # 无法可靠归类时沿用上游组名（空组名归「未分组」），不丢弃活链。
-        target = forced_groups.get(url) or classify_channel(nm, g) or (g or UNGROUPED)
+        target = (forced_groups.get(url) or classify_channel(nm, g)
+                  or group_aliases.get(g, g or UNGROUPED))
         if url in seen_urls:
             duplicate_count += 1
             continue
         seen_urls.add(url)
-        if is_anchor:
-            anchored.setdefault(target, []).append((nm, url))
-        else:
-            fresh.setdefault(target, []).append((nm, url))
+        collected.setdefault(target, []).append((nm, url, local))
 
     if duplicate_count:
         print(f"[DEDUP] 按 URL 全局去重 {duplicate_count} 条")
 
-    groups = []
-    if pinned:
-        groups.append((_MGOU_GROUP, pinned))
-    for g in list(anchored) + [g for g in fresh if g not in anchored]:
-        flat = list(anchored.get(g, []))
-        extra = fresh.get(g, [])
+    groups = [(_MGOU_GROUP, pinned)] if pinned else []
+    for group, entries in collected.items():
         if sort:
-            extra = sorted(extra, key=lambda nu: (
-                channel_sort_key(nu[0]),
-                rank_key(nu[1], speed_results, heights)))
-        flat += extra
+            entries.sort(key=lambda entry: (
+                channel_sort_key(entry[0]),
+                0 if entry[2] else 1,
+                () if entry[2] else rank_key(entry[1], speed_results, heights),
+            ))
+        flat = [(nm, url) for nm, url, _ in entries]
         if flat:
-            groups.append((g, flat))
-    return order_groups(groups, pin_first=(_MGOU_GROUP,))
+            groups.append((group, flat))
+    return order_groups(groups, pin_first=(_MGOU_GROUP,),
+                        local_groups=local_custom_groups)
 
 
 # ==================== 语义分组 ====================
@@ -415,17 +460,16 @@ def group_tier(name: str) -> int:
     return _GROUP_RANK.get(name, 99)
 
 
-def order_groups(groups, pin_first=()):
-    """分组按档稳定排序。
-
-    groups: [(组名, [(频道名, 地址), ...]), ...]
-    pin_first 中的组（如「茂哥TV」）钉在最前、组内顺序不变；
-    其余组只调组间顺序，组内条目顺序不动。
-    """
+def order_groups(groups, pin_first=(), local_groups=()):
+    """置顶组 → 本地自定义组 → 标准组 → 其它上游组，组内顺序不动。"""
     pin = tuple(pin_first)
+    local_rank = {name: i for i, name in enumerate(local_groups)}
     pinned = [g for g in groups if g[0] in pin]
     rest = [g for g in groups if g[0] not in pin]
-    rest.sort(key=lambda g: group_tier(g[0]))  # 同档保持原顺序（sorted 稳定）
+    rest.sort(key=lambda g: (
+        (0, local_rank[g[0]]) if g[0] in local_rank
+        else (1, group_tier(g[0]))
+    ))
     return pinned + rest
 
 

@@ -24,12 +24,13 @@ import sys
 from collections import OrderedDict
 
 import settings
+import local_tv
 from canonical import canonical_name
 from grouping_common import is_genre_line, clean_group_name, MGOU_GROUP
-from local_tv import preserved_urls as local_preserved_urls
+from output import channel_sort_key, GROUP_ORDER, CANONICAL_GROUPS
 from speed_test_lite import cached_results
 from probe_resolution import cached_heights
-from rank_lite import rank_key, local_urls
+from rank_lite import rank_key
 
 DEFAULT = "tv.txt"
 STRICT = os.environ.get("CI_STRICT", "0").lower() in ("1", "true", "yes")
@@ -129,9 +130,34 @@ def main():
         failures.append("[名称规范] 仍存在未归一的别名写法"
                         f"（共 {len(alias_left)} 处，示例：{'；'.join(shown)}）")
 
-    # 分组归组不再做白名单校验：无法语义归类的条目沿用上游组名，活链保留。
-    # 已分组本地源（local_tv.txt）用于下方顺序断言：原顺序在前，新增源后置。
-    local_kept = local_preserved_urls()
+    # 本地源的文件顺序用于同频道线路断言；频道名本身仍必须按规则排序。
+    local_items, local_forced, _ = local_tv.load()
+    local_order = {url: i for i, (_, _, url) in enumerate(local_items)}
+    local_url_set = set(local_order)
+
+    bad_channel_order = []
+    for g, names in groups.items():
+        if g == MGOU_GROUP:
+            continue
+        keys = [channel_sort_key(nm) for nm in names]
+        if keys != sorted(keys):
+            bad_channel_order.append(g)
+    if bad_channel_order:
+        failures.append(f"[排序] 组内频道未按名称规则排序：{'、'.join(bad_channel_order[:10])}")
+
+    # 组间顺序：置顶 → 本地自定义组（文件顺序）→ 标准组 → 其它上游组。
+    local_custom = tuple(dict.fromkeys(
+        g for g in local_forced.values() if g not in CANONICAL_GROUPS
+    ))
+    actual_order = list(groups)
+    expected_order = ([MGOU_GROUP] if MGOU_GROUP in groups else [])
+    expected_order += [g for g in local_custom if g in groups]
+    expected_order += [g for g in GROUP_ORDER if g in groups and g not in expected_order]
+    expected_order += [g for g in actual_order if g not in expected_order]
+    if actual_order != expected_order:
+        i = next(i for i, (a, b) in enumerate(zip(actual_order, expected_order)) if a != b)
+        failures.append(f"[排序] 分组顺序错误：第 {i + 1} 组为「{actual_order[i]}」，"
+                        f"应为「{expected_order[i]}」")
 
     # 2. URL 唯一（阻断级）：包括置顶区在内，一个地址只能出现一次
     seen_urls = set()
@@ -151,7 +177,6 @@ def main():
     except (ValueError, TypeError):
         lag_max = 0.0
     if lag_max > 0:
-        local_url_set = local_urls()
         not_passed = []
         for g, nm, url in entries:
             if g == MGOU_GROUP or url in local_url_set:
@@ -173,20 +198,28 @@ def main():
             by_channel.setdefault((g, nm), []).append(url)
     bad_speed_order = []
     bad_local_order = []
+    bad_local_file_order = []
     for (g, nm), urls in by_channel.items():
-        # 已分组本地源保持原顺序且整体在前；新增源（其余条目）按既定规则排序。
-        first_new = next((i for i, u in enumerate(urls) if u not in local_kept), None)
-        if first_new is not None and any(u in local_kept for u in urls[first_new:]):
+        # 本地线路保持文件内相对顺序且整体在前，只有网络线路参与测速排序。
+        first_new = next((i for i, u in enumerate(urls) if u not in local_url_set), None)
+        if first_new is not None and any(u in local_url_set for u in urls[first_new:]):
             bad_local_order.append(f"{g}/{nm}")
-        fresh_urls = [u for u in urls if u not in local_kept]
+        kept_urls = [u for u in urls if u in local_url_set]
+        positions = [local_order[u] for u in kept_urls]
+        if positions != sorted(positions):
+            bad_local_file_order.append(f"{g}/{nm}")
+        fresh_urls = [u for u in urls if u not in local_url_set]
         keys = [rank_key(url, speed_results, heights) for url in fresh_urls]
         if keys != sorted(keys):
             bad_speed_order.append(f"{g}/{nm}")
     if bad_local_order:
-        failures.append(f"[排序] 已分组本地源未整体排在新增源之前："
+        failures.append(f"[排序] 本地源未整体排在网络源之前："
                         f"{'、'.join(bad_local_order[:10])}")
+    if bad_local_file_order:
+        failures.append(f"[排序] 同频道本地线路未保持 local_tv.txt 文件顺序："
+                        f"{'、'.join(bad_local_file_order[:10])}")
     if bad_speed_order:
-        failures.append(f"[排序] 同频道线路未按「本地→清晰度→速度」排序："
+        failures.append(f"[排序] 同频道网络线路未按「清晰度→速度」排序："
                         f"{'、'.join(bad_speed_order[:10])}")
 
     # 4. 不变量：茂哥TV 必须存在、非空、置顶第一、顺序不变（阻断级）

@@ -188,42 +188,98 @@ class AggregationRuleTests(unittest.TestCase):
         self.assertEqual([url for _, items in groups for _, url in items],
                          [local, fast, slow])
 
-    def test_grouped_local_keeps_group_and_order_then_appends_new_sources(self):
-        l1, l2 = "https://local.test/cctv1", "https://local.test/cctv2"
+    def test_grouped_local_sorts_channels_but_preserves_source_order(self):
+        l1a, l1b = "https://local.test/cctv1-a", "https://local.test/cctv1-b"
+        l2a, l2b = "https://local.test/cctv2-a", "https://local.test/cctv2-b"
         r1, r3 = "https://net.test/cctv1", "https://net.test/cctv3"
         items = [
-            ("央视频道", "CCTV-2", l2),      # 本地文件内 CCTV-2 先于 CCTV-1
-            ("央视频道", "CCTV-1", l1),
+            ("央视频道", "CCTV-2", l2a),
+            ("央视频道", "CCTV-1", l1a),
+            ("央视频道", "CCTV-2", l2b),
+            ("央视频道", "CCTV-1", l1b),
             ("央视频道", "CCTV-1", r1),
             ("央视频道", "CCTV-3", r3),
         ]
-        results = {r1: {"ok": True, "response_time": 0.3},
-                   r3: {"ok": True, "response_time": 0.1}}
-        with patch.object(output, "local_entries",
-                          return_value={("CCTV-1 综合", l1), ("CCTV-2 财经", l2)}), \
-                patch.object(rank_lite, "local_urls", return_value={l1, l2}), \
+        results = {
+            l1a: {"ok": True, "response_time": 0.9},
+            l1b: {"ok": True, "response_time": 0.1},
+            l2a: {"ok": True, "response_time": 0.8},
+            l2b: {"ok": True, "response_time": 0.2},
+            r1: {"ok": True, "response_time": 0.3},
+            r3: {"ok": True, "response_time": 0.1},
+        }
+        local_urls = {l1a, l1b, l2a, l2b}
+        with patch.object(output, "local_entries", return_value={
+                ("CCTV-1 综合", l1a), ("CCTV-1 综合", l1b),
+                ("CCTV-2 财经", l2a), ("CCTV-2 财经", l2b)}), \
+                patch.object(rank_lite, "local_urls", return_value=local_urls), \
                 patch.object(rank_lite, "LOCAL_FIRST", True), \
                 patch.object(rank_lite, "SORT_SPEED", True), \
                 patch.object(rank_lite, "SORT_HEIGHT", False):
             groups = output.build_groups(
                 items, speed_results=results,
-                forced_groups={l1: "央视频道", l2: "央视频道"})
+                forced_groups={url: "央视频道" for url in local_urls})
         self.assertEqual(groups, [("央视频道", [
-            ("CCTV-2 财经", l2), ("CCTV-1 综合", l1),   # 原分组、原顺序
-            ("CCTV-1 综合", r1), ("CCTV-3 综艺", r3),   # 新增源后置并按规则排序
+            ("CCTV-1 综合", l1a), ("CCTV-1 综合", l1b), ("CCTV-1 综合", r1),
+            ("CCTV-2 财经", l2a), ("CCTV-2 财经", l2b),
+            ("CCTV-3 综艺", r3),
         ])])
 
-    def test_ungrouped_local_joins_semantic_group_with_speed_sort(self):
-        local, remote = "https://local.test/hunan", "https://net.test/hunan"
-        items = [("未分组", "湖南卫视", local), ("未分组", "湖南卫视", remote)]
-        with patch.object(output, "local_entries", return_value={("湖南卫视", local)}), \
-                patch.object(rank_lite, "local_urls", return_value={local}), \
+    def test_local_custom_groups_follow_pinned_and_upstream_groups_come_last(self):
+        local_4k = "https://local.test/4k"
+        local_galaxy = "https://local.test/galaxy"
+        items = [
+            ("上游自定义", "未知频道", "https://net.test/unknown"),
+            ("央视频道", "CCTV-1", "https://net.test/cctv1"),
+            ("📚银河gitv", "自定义银河台", local_galaxy),
+            ("4K频道", "CCTV-4K", local_4k),
+        ]
+        with patch.object(output, "local_entries", return_value={
+                ("CCTV-4K", local_4k), ("自定义银河台", local_galaxy)}), \
+                patch.object(rank_lite, "local_urls", return_value={local_4k, local_galaxy}):
+            groups = output.build_groups(
+                items, mgou_items=[("置顶", "https://pin.test/live")],
+                forced_groups={local_4k: "4K频道", local_galaxy: "📚银河gitv"})
+        self.assertEqual([name for name, _ in groups],
+                         ["茂哥TV", "4K频道", "📚银河gitv", "央视频道", "上游自定义"])
+
+    def test_mergeable_upstream_group_names_share_one_group(self):
+        items = [
+            ("☘️广东频道", "未知1", "https://net.test/a"),
+            ("广东频道", "未知2", "https://net.test/b"),
+            ("📡地方频道", "未知丙", "https://net.test/c"),
+            ("🏀体育频道", "未知丁", "https://net.test/d"),
+        ]
+        with patch.object(output, "local_entries", return_value=set()):
+            groups = output.build_groups(items)
+        self.assertEqual([name for name, _ in groups], ["地方频道", "体育频道", "广东频道"])
+        guangdong = next(urls for name, urls in groups if name == "广东频道")
+        self.assertEqual([url for _, url in guangdong],
+                         ["https://net.test/a", "https://net.test/b"])
+
+    def test_ungrouped_local_joins_semantic_group_without_reordering_sources(self):
+        local1 = "https://local.test/hunan-1"
+        local2 = "https://local.test/hunan-2"
+        remote = "https://net.test/hunan"
+        local = {local1, local2}
+        items = [("未分组", "湖南卫视", local1),
+                 ("未分组", "湖南卫视", local2),
+                 ("未分组", "湖南卫视", remote)]
+        results = {
+            local1: {"ok": True, "response_time": 0.9},
+            local2: {"ok": True, "response_time": 0.1},
+            remote: {"ok": True, "response_time": 0.5},
+        }
+        with patch.object(output, "local_entries", return_value={
+                ("湖南卫视", local1), ("湖南卫视", local2)}), \
+                patch.object(rank_lite, "local_urls", return_value=local), \
                 patch.object(rank_lite, "LOCAL_FIRST", True), \
                 patch.object(rank_lite, "SORT_SPEED", True), \
                 patch.object(rank_lite, "SORT_HEIGHT", False):
-            groups = output.build_groups(
-                items, speed_results={remote: {"ok": True, "response_time": 0.5}})
-        self.assertEqual(groups, [("卫视频道", [("湖南卫视", local), ("湖南卫视", remote)])])
+            groups = output.build_groups(items, speed_results=results)
+        self.assertEqual(groups, [("卫视频道", [
+            ("湖南卫视", local1), ("湖南卫视", local2), ("湖南卫视", remote),
+        ])])
 
     def test_foreign_and_unknown_sources_keep_upstream_group(self):
         foreign = "https://net.test/cnn"
@@ -237,24 +293,60 @@ class AggregationRuleTests(unittest.TestCase):
 
 
 class CiAssertionTests(unittest.TestCase):
-    def test_network_source_without_speed_result_is_blocked(self):
-        groups = [("茂哥TV", [("置顶", "https://pin.test/live")]),
-                  ("央视频道", [("CCTV-1 综合", "https://bad.test/live")])]
+    def _run_ci(self, groups, *, local_items=(), local_forced=None, lag="0"):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "tv.txt")
             output.write_txt(groups, path)
             output.write_m3u(groups, os.path.join(tmp, "tv.m3u"))
+            stdout = io.StringIO()
             with patch.object(sys, "argv", ["ci_assert.py", path]), \
-                    patch.object(ci_assert.settings, "get", return_value="2"), \
+                    patch.object(ci_assert.settings, "get", return_value=lag), \
                     patch.object(ci_assert, "cached_results", return_value={}), \
                     patch.object(ci_assert, "cached_heights", return_value={}), \
-                    patch.object(ci_assert, "local_urls", return_value=set()), \
-                    patch.object(ci_assert, "local_preserved_urls", return_value=set()), \
+                    patch.object(ci_assert.local_tv, "load",
+                                 return_value=(list(local_items), local_forced or {}, {})), \
                     patch.object(ci_assert, "_load_mgou_names", return_value=["置顶"]), \
-                    contextlib.redirect_stdout(io.StringIO()):
+                    contextlib.redirect_stdout(stdout):
                 with self.assertRaises(SystemExit) as exited:
                     ci_assert.main()
-        self.assertEqual(exited.exception.code, 1)
+        return exited.exception.code, stdout.getvalue()
+
+    def test_network_source_without_speed_result_is_blocked(self):
+        groups = [("茂哥TV", [("置顶", "https://pin.test/live")]),
+                  ("央视频道", [("CCTV-1 综合", "https://bad.test/live")])]
+        code, _ = self._run_ci(groups, lag="2")
+        self.assertEqual(code, 1)
+
+    def test_channel_name_order_is_enforced(self):
+        groups = [("茂哥TV", [("置顶", "https://pin.test/live")]),
+                  ("央视频道", [("CCTV-2 财经", "https://net.test/2"),
+                               ("CCTV-1 综合", "https://net.test/1")])]
+        code, stdout = self._run_ci(groups)
+        self.assertEqual(code, 1)
+        self.assertIn("组内频道未按名称规则排序", stdout)
+
+    def test_group_order_is_enforced(self):
+        local = "https://local.test/custom"
+        groups = [("茂哥TV", [("置顶", "https://pin.test/live")]),
+                  ("央视频道", [("CCTV-1 综合", "https://net.test/1")]),
+                  ("我的本地", [("自定义台", local)])]
+        code, stdout = self._run_ci(
+            groups, local_items=[("我的本地", "自定义台", local)],
+            local_forced={local: "我的本地"})
+        self.assertEqual(code, 1)
+        self.assertIn("分组顺序错误", stdout)
+
+    def test_local_source_file_order_is_enforced(self):
+        first, second = "https://local.test/1", "https://local.test/2"
+        groups = [("茂哥TV", [("置顶", "https://pin.test/live")]),
+                  ("央视频道", [("CCTV-1 综合", second), ("CCTV-1 综合", first)])]
+        local_items = [("央视频道", "CCTV-1 综合", first),
+                       ("央视频道", "CCTV-1 综合", second)]
+        code, stdout = self._run_ci(
+            groups, local_items=local_items,
+            local_forced={first: "央视频道", second: "央视频道"})
+        self.assertEqual(code, 1)
+        self.assertIn("本地线路未保持 local_tv.txt 文件顺序", stdout)
 
 
 if __name__ == "__main__":

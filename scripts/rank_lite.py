@@ -15,43 +15,37 @@
 ★ 一致性：normalize_tv.py 与 ci_assert.py 用同一个函数、读同一份缓存复算，
     所以 CI 的比较断言不会因为排序规则变化而误报。
 """
-import os
-
 import settings  # noqa: F401  确保 settings.txt 已写进 os.environ
+import local_tv
 from canonical import canonical_name
-from grouping_common import (
-    VALID_SCHEMES, looks_like_m3u, parse_m3u_groups, parse_txt_groups,
-)
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LOCAL_FILE = settings.get("LOCAL_TV", "local_tv.txt")
 LOCAL_FIRST = settings.flag("LOCAL_FIRST", True)
 SORT_HEIGHT = settings.flag("SORT_HEIGHT", False)
 SORT_SPEED = settings.flag("SORT_SPEED", False)
 
 _local_entries = None
+_local_urls = None
+
+
+def _load_local():
+    """只解析一次本地文件，派生本地身份与地址两个只读视图。"""
+    global _local_entries, _local_urls
+    if _local_entries is None:
+        items, _, _ = local_tv.load()
+        _local_entries = {(canonical_name(nm, g), url) for g, nm, url in items}
+        _local_urls = {url for _, _, url in items}
 
 
 def local_entries() -> set:
-    """本地节目的 (规范频道名, URL)，只读一次，供本地优先去重与排序共用。"""
-    global _local_entries
-    if _local_entries is not None:
-        return _local_entries
-    path = LOCAL_FILE if os.path.isabs(LOCAL_FILE) else os.path.join(ROOT, LOCAL_FILE)
-    try:
-        with open(path, "r", encoding="utf-8", errors="ignore") as f:
-            text = f.read()
-        parsed = parse_m3u_groups(text) if looks_like_m3u(text) else parse_txt_groups(text)
-        _local_entries = {(canonical_name(nm, g), u) for g, nm, u in parsed
-                          if nm and u.startswith(VALID_SCHEMES)}
-    except OSError:
-        _local_entries = set()
+    """本地节目的 (规范频道名, URL)，用于同地址冲突时识别本地版本。"""
+    _load_local()
     return _local_entries
 
 
 def local_urls() -> set:
-    """local_tv.txt 里的全部地址。"""
-    return {url for _, url in local_entries()}
+    """local_tv.txt 里的有效地址。"""
+    _load_local()
+    return _local_urls
 
 
 def rank_key(url: str, speed_results=None, heights=None) -> tuple:
