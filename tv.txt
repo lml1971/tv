@@ -620,7 +620,6 @@ CGTN-阿拉伯语,http://220.169.100.41:10087/udp/239.76.253.97:9000
 湖北卫视,http://173.208.212.130:8181/1080p/hbwshd.m3u8
 湖北卫视,http://45.192.97.170:8880/play/1629.m3u8
 湖北卫视,http://sagrad.org:8181/3m1080p/hbwshd.m3u8
-湖北卫视,http://63.141.230.178:82/gslb/zbdq5.m3u8?id=hbwshd
 湖北卫视,http://120.76.248.139/live/bfgd/4200000102.m3u8
 湖南卫视,http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/dWlwPTEyNy4wLjAuMSZ1aWQ9cWluZy1jbXMmbm5fdGltZXpvbmU9OCZjZG5leF9pZD1hbF9obHNfbGR2dCZ1dWlkPTliODY4NmU5ZTM2YzYwMmMmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8
 湖南卫视,http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/Y2RuZXhfaWQ9YWxfaGxzX2xkdnQmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8
@@ -1417,6 +1416,7 @@ CHC-影迷电影,http://330459.xyz:8188/rtp/225.1.1.214:5002
 中华特产,http://192.151.150.154/live/zhtc.m3u8
 中华特产,http://107.150.60.122/live/zhtc.m3u8
 中华特产,http://198.204.228.26/live/zhtc.m3u8
+人与自然,http://newcntv.qcloudcdn.com/asp/hls/1200/0303000a/3/default/1425e1d505654cb48ba82b807b221193/1200.m3u8
 游戏风云,http://220.169.100.41:10087/udp/239.76.254.71:9000$湖南电信21
 游戏风云,http://171.8.138.140:8800/rtp/239.16.20.112:11120
 精彩影视,http://www.893224162.xyz:8188/udp/239.94.1.172:5140
@@ -1445,7 +1445,6 @@ NewTV睛彩青少,http://173.208.212.130:8181/720p/jcqs.m3u8
 之江纪录,http://ali-m-l.cztv.com/channels/lantian/channel012/1080p.m3u8
 之江纪录,https://ali-m-l.cztv.com/channels/lantian/channel012/1080p.m3u8
 之江纪录,https://ali-m-l.cztv.com/channels/lantian/channel12/720p.m3u8
-人与自然,http://newcntv.qcloudcdn.com/asp/hls/1200/0303000a/3/default/1425e1d505654cb48ba82b807b221193/1200.m3u8
 传奇母狮,http://newcntv.qcloudcdn.com/asp/hls/1200/0303000a/3/default/c550dc54139b4e619e7d4a1c1ab69e56/1200.m3u8
 北京纪实科教,http://220.169.100.41:10087/udp/239.76.254.65:9000
 北京纪实科教,http://112.109.206.234:9999/rtp/239.255.40.205:8208
