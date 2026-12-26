@@ -548,6 +548,19 @@ class AggregationRuleTests(unittest.TestCase):
         self.assertNotIn("https://net.test/drop-other", by_url)
         self.assertNotIn("https://net.test/drop-foreign", by_url)
 
+    def test_phoenix_legend_is_music_not_hongkong(self):
+        items = [
+            ("港澳台", "凤凰传奇-温柔姑娘", "https://net.test/phoenix-song"),
+            ("港澳台", "凤凰传奇-歌唱二小放牛郎", "https://net.test/phoenix-song2"),
+            ("港澳台", "凤凰中文", "https://net.test/phoenix-tv"),
+        ]
+        with patch.object(output, "local_entries", return_value=set()):
+            groups = output.build_groups(items)
+        by_url = {url: group for group, entries in groups for _, url in entries}
+        self.assertEqual(by_url["https://net.test/phoenix-song"], "音乐频道")
+        self.assertEqual(by_url["https://net.test/phoenix-song2"], "音乐频道")
+        self.assertEqual(by_url["https://net.test/phoenix-tv"], "香港频道")
+
     def test_hongkong_taiwan_split_and_unknown_is_discarded(self):
         items = [
             ("港澳台", "ViuTV", "https://net.test/viu"),
