@@ -20,3 +20,4 @@ https://raw.githubusercontent.com/zilong7728/Collect-IPTV/refs/heads/main/best_s
 https://raw.githubusercontent.com/JE668/m3u-checker-max/refs/heads/main/output/live.m3u
 # https://raw.githubusercontent.com/kakaxi-1/zubo/refs/heads/main/itvlist.txt
 # https://raw.githubusercontent.com/q1017673817/iptvz/refs/heads/main/zubo_all.txt
+https://lml1971.ccwu.cc/live-config
