@@ -30,11 +30,27 @@ jobs:
         uses: actions/checkout@v7
 
       - name: 拉取 maoge_tv 产物
+        env:
+          # maoge_tv 转为私有后必须配置：具备该库 Contents: Read 的 token。
+          # 未配置时按公开库匿名读取，行为与之前一致。
+          MAOGE_TOKEN: ${{ secrets.MAOGE_TOKEN }}
         run: |
           set -euo pipefail
-          base="https://raw.githubusercontent.com/lml1971/maoge_tv/main"
-          curl -fsSL --retry 3 --retry-delay 5 -o tv.txt.new "$base/tv.txt"
-          curl -fsSL --retry 3 --retry-delay 5 -o tv.m3u.new "$base/tv.m3u"
+          repo="lml1971/maoge_tv"
+          fetch() {
+            local name="$1"
+            if [ -n "${MAOGE_TOKEN:-}" ]; then
+              curl -fsSL --retry 3 --retry-delay 5 \
+                -H "Authorization: Bearer ${MAOGE_TOKEN}" \
+                -H "Accept: application/vnd.github.raw" \
+                -o "${name}.new" "https://api.github.com/repos/${repo}/contents/${name}"
+            else
+              curl -fsSL --retry 3 --retry-delay 5 \
+                -o "${name}.new" "https://raw.githubusercontent.com/${repo}/main/${name}"
+            fi
+          }
+          fetch tv.txt || { echo "::error::tv.txt 拉取失败；若 maoge_tv 已转私有，请配置 MAOGE_TOKEN"; exit 1; }
+          fetch tv.m3u || { echo "::error::tv.m3u 拉取失败；若 maoge_tv 已转私有，请配置 MAOGE_TOKEN"; exit 1; }
           [ -s tv.txt.new ] || { echo "::error::tv.txt 下载为空"; exit 1; }
           [ -s tv.m3u.new ] || { echo "::error::tv.m3u 下载为空"; exit 1; }
           mv tv.txt.new tv.txt
