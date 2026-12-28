@@ -6,6 +6,10 @@ on:
   schedule:
     - cron: '30 18 * * *'
   workflow_dispatch:
+  # 本文件改动时立即跑一次，便于改完就能验证
+  push:
+    paths:
+      - ".github/workflows/sync-from-maoge.yml"
 
 concurrency:
   group: sync-from-maoge
