@@ -1,0 +1,57 @@
+name: Sync from maoge_tv
+
+# 定时拉取 lml1971/maoge_tv 的聚合产物 tv.txt / tv.m3u，提交到本仓库根目录。
+# maoge_tv 的聚合在 UTC 17:00 启动（增强阶段最长 30 分钟），这里留出余量后拉取。
+on:
+  schedule:
+    - cron: '30 18 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: sync-from-maoge
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    name: 拉取 → 校验 → 提交
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: 拉取 maoge_tv 产物
+        run: |
+          set -euo pipefail
+          base="https://raw.githubusercontent.com/lml1971/maoge_tv/main"
+          curl -fsSL --retry 3 --retry-delay 5 -o tv.txt.new "$base/tv.txt"
+          curl -fsSL --retry 3 --retry-delay 5 -o tv.m3u.new "$base/tv.m3u"
+          [ -s tv.txt.new ] || { echo "::error::tv.txt 下载为空"; exit 1; }
+          [ -s tv.m3u.new ] || { echo "::error::tv.m3u 下载为空"; exit 1; }
+          mv tv.txt.new tv.txt
+          mv tv.m3u.new tv.m3u
+
+      - name: 基础结构校验
+        run: |
+          set -euo pipefail
+          grep -q '#genre#' tv.txt || { echo "::error::tv.txt 缺少分组头"; exit 1; }
+          grep -q '^#EXTM3U' tv.m3u || { echo "::error::tv.m3u 缺少 #EXTM3U"; exit 1; }
+          echo "- tv.txt 条目：$(awk -F, 'NF>=2 && $2 ~ /^(http|https|rtp|rtsp|udp):\/\// {n++} END{print n+0}' tv.txt)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- tv.m3u 条目：$(grep -c '^#EXTINF' tv.m3u)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 提交并推送
+        run: |
+          set -euo pipefail
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f tv.txt tv.m3u
+          if git diff --cached --quiet; then
+            echo "::notice::产物无变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "chore: 同步 maoge_tv 产物 tv.txt + tv.m3u [$(date -u +%Y-%m-%dT%H:%M:%SZ)]"
+          git push
