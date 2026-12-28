@@ -1,10 +1,11 @@
 name: Sync from maoge_tv
 
 # 定时拉取 lml1971/maoge_tv 的聚合产物 tv.txt / tv.m3u，提交到本仓库根目录。
-# maoge_tv 的聚合在 UTC 17:00 启动（增强阶段最长 30 分钟），这里留出余量后拉取。
+# maoge_tv 的聚合在 UTC 17:00 启动（增强阶段最长 30 分钟）；这里每 2 小时对一次，
+# 既不依赖对方推送权限，也不会因为对方延迟而整天拿不到新产物。
 on:
   schedule:
-    - cron: '30 18 * * *'
+    - cron: '30 */2 * * *'
   workflow_dispatch:
   # 本文件改动时立即跑一次，便于改完就能验证
   push:
